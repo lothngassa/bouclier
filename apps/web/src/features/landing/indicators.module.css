@@ -1,0 +1,100 @@
+/* Indicateurs du marché : une carte par chiffre, jauge pour les pourcentages, source en pied. */
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 2.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.kpi {
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem 1rem 1rem;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--corner-card);
+  background: var(--bg-card);
+  box-shadow: var(--elevation-card);
+}
+.value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  margin: 0;
+}
+.number {
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.unit {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.gauge {
+  height: 6px;
+  margin-top: 1.1rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--ring-track);
+}
+.gauge span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ring-from), var(--ring-to));
+}
+.label {
+  margin: 1rem 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+/* Sur téléphone, l'éditeur passe sous « Source : » pour tenir dans la demi-largeur. */
+.kpi .source {
+  display: block;
+  margin-top: auto;
+  padding-top: 0.9rem;
+  line-height: 1.45;
+}
+.kpi .source a {
+  display: block;
+}
+.kpi .source svg {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .kpis {
+    gap: 1.25rem;
+  }
+  .kpi {
+    padding: 1.6rem 1.6rem 1.3rem;
+  }
+  .number {
+    font-size: 3.4rem;
+  }
+  .label {
+    font-size: 15px;
+  }
+  .kpi .source {
+    display: inline-flex;
+    padding-top: 1.2rem;
+  }
+  .kpi .source a {
+    display: inline-flex;
+  }
+  .kpi .source svg {
+    display: block;
+  }
+}
+
+@media (min-width: 64rem) {
+  .kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
