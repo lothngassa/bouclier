@@ -87,18 +87,24 @@ export function buildReviewContext({ request, findings }: MessageReviewInput): s
 export interface ClaudeReviewerOptions {
   readonly apiKey: string;
   readonly model?: string;
+  /** Budget total de la relecture, relance comprise. */
   readonly timeoutMs?: number;
+  /** Accès réseau, remplaçable pour les tests. */
+  readonly fetch?: typeof fetch;
 }
 
 export class ClaudeMessageReviewer implements MessageReviewer {
   private readonly client: Anthropic;
   private readonly model: string;
+  private readonly timeoutMs: number;
 
   constructor(options: ClaudeReviewerOptions) {
+    this.timeoutMs = options.timeoutMs ?? 45_000;
     this.client = new Anthropic({
       apiKey: options.apiKey,
-      timeout: options.timeoutMs ?? 45_000,
+      timeout: this.timeoutMs,
       maxRetries: 1,
+      ...(options.fetch ? { fetch: options.fetch } : {}),
     });
     this.model = options.model ?? REVIEW_MODEL;
   }
@@ -120,15 +126,21 @@ export class ClaudeMessageReviewer implements MessageReviewer {
     }
     content.push({ type: "text", text: buildReviewContext(input) });
 
-    const response = await this.client.beta.messages.parse({
-      model: this.model,
-      max_tokens: 16000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      system: SYSTEM_PROMPT,
-      output_config: { effort: "low", format: betaZodOutputFormat(ReviewSchema) },
-      messages: [{ role: "user", content }],
-    });
+    // Le délai du client vaut par tentative : sans ce signal, une API qui ne répond pas
+    // coûterait deux délais et la relance, au-delà des 60 s de la route. L'analyse serait
+    // coupée au lieu de basculer sur les règles.
+    const response = await this.client.beta.messages.parse(
+      {
+        model: this.model,
+        max_tokens: 16000,
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        system: SYSTEM_PROMPT,
+        output_config: { effort: "low", format: betaZodOutputFormat(ReviewSchema) },
+        messages: [{ role: "user", content }],
+      },
+      { signal: AbortSignal.timeout(this.timeoutMs) },
+    );
 
     if (response.stop_reason === "refusal") throw new Error("Revue IA déclinée : analyse par règles.");
     if (!response.parsed_output) throw new Error("Réponse IA illisible : analyse par règles.");
