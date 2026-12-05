@@ -1,83 +1,100 @@
-import { type AnalysisReport, THRESHOLDS } from "@bouclier/core";
-import { Stamp } from "@/components/ui/stamp";
+import { type AnalysisReport, type Category, NO_GUARANTEE } from "@bouclier/core";
+import Link from "next/link";
+import type { ComponentType, Ref, SVGProps } from "react";
+import {
+  AlertMarkIcon,
+  BankIcon,
+  CheckIcon,
+  GlobeIcon,
+  MessageIcon,
+  SenderIcon,
+  SirenIcon,
+} from "@/components/ui/icons";
+import { ScoreRing, VERDICT_HEADLINE, VerdictBadge } from "@/features/overview/parts";
+import styles from "./atelier.module.css";
+import { InfoIcon } from "./icons";
+import { alertsByCategory, formatDuration, isAlert, plural } from "./report-text";
 
-const TONE = { stop: "text-stop", verify: "text-verify", clear: "text-clear" } as const;
+export const CATEGORY_ICON: Record<Category, ComponentType<SVGProps<SVGSVGElement>>> = {
+  iban: BankIcon,
+  sender: SenderIcon,
+  domain: GlobeIcon,
+  message: MessageIcon,
+};
 
-/** Indice de risque : le chiffre est le héros, la jauge situe les deux seuils de décision. */
-function RiskIndex({ score, verdict }: Pick<AnalysisReport, "score" | "verdict">) {
+/**
+ * Verdict, premier écran du rapport : la composition de la Vue d'ensemble (anneau, bouclier,
+ * titre), avec à droite les quatre contrôles du téléphone de référence, chacun relié à sa
+ * preuve plus bas (proofs donne l'ancre de chaque contrôle).
+ */
+export function VerdictHero({
+  report,
+  proofs,
+  headingRef,
+}: Readonly<{
+  report: AnalysisReport;
+  proofs: Readonly<Record<Category, string>>;
+  headingRef?: Ref<HTMLHeadingElement>;
+}>) {
+  const { verdict, meta } = report;
+  const alerts = report.findings.filter(isAlert).length;
+  const raised = alerts ? plural(alerts, "signal relevé", "signaux relevés") : "aucun signal relevé";
+
   return (
-    <div className="min-w-[15rem] flex-1">
-      <p className="kicker">Indice de risque</p>
-      <p className="mt-1 flex items-baseline gap-1">
-        <span className={`font-serif text-7xl leading-none tabular-nums ${TONE[verdict]}`}>{score}</span>
-        <span className="font-mono text-sm text-ink-3">/ 100</span>
-      </p>
-      <div
-        className="relative mt-4 h-2 rounded-full bg-rule-2"
-        role="meter"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={score}
-        aria-label="Indice de risque"
-      >
-        <div
-          className="absolute inset-y-0 left-0 animate-grow-x rounded-full bg-ink"
-          style={{ width: `${score}%` }}
-        />
-        {[THRESHOLDS.verify, THRESHOLDS.stop].map((t) => (
-          <span key={t} className="absolute -top-1 h-4 w-px bg-ink-3" style={{ left: `${t}%` }} aria-hidden />
-        ))}
+    <section className={styles.hero} aria-labelledby="verdict-title">
+      <div className={styles.heroRing}>
+        <ScoreRing score={report.score} />
       </div>
-      <div className="relative mt-1.5 h-4 font-mono text-[10px] text-ink-3" aria-hidden>
-        <span className="absolute" style={{ left: `${THRESHOLDS.verify}%`, transform: "translateX(-50%)" }}>
-          vérifier
-        </span>
-        <span className="absolute" style={{ left: `${THRESHOLDS.stop}%`, transform: "translateX(-50%)" }}>
-          stop
-        </span>
+      <span className={styles.heroDivider} aria-hidden="true" />
+      <div className={styles.heroText}>
+        <VerdictBadge verdict={verdict} className={styles.badge} />
+        <h2 id="verdict-title" ref={headingRef} tabIndex={-1} className={styles.heroTitle}>
+          {VERDICT_HEADLINE[verdict]}
+        </h2>
+        {verdict === "clear" && (
+          <p className={styles.guarantee}>
+            <InfoIcon />
+            {NO_GUARANTEE}
+          </p>
+        )}
+        <p className={styles.heroLead}>{report.summary}</p>
+        <p className={styles.heroMeta}>
+          {meta.rulesEvaluated} règles évaluées en {formatDuration(meta.durationMs)}, {raised}
+        </p>
+        {verdict !== "clear" && (
+          <Link href="/urgence" className={styles.urgent}>
+            <SirenIcon />
+            Le virement est déjà parti ? Procédure d&apos;urgence
+          </Link>
+        )}
       </div>
-    </div>
-  );
-}
-
-export function VerdictPanel({ report }: { report: AnalysisReport }) {
-  return (
-    <section aria-label="Verdict" className="sheet relative overflow-hidden rounded-[3px] p-6 sm:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-8">
-        <div className="max-w-xl">
-          <p className="kicker">Verdict</p>
-          <h2
-            className={`mt-2 font-serif text-5xl leading-[1.02] tracking-tight sm:text-6xl ${TONE[report.verdict]}`}
-          >
-            {report.headline}
-          </h2>
-          <p className="mt-4 text-[17px] leading-relaxed text-ink-2">{report.summary}</p>
-        </div>
-        <div className="pt-2 pr-2">
-          <Stamp verdict={report.verdict} size="lg" />
-        </div>
-      </div>
-      <div className="mt-8 flex flex-wrap items-end gap-x-10 gap-y-6 border-t border-rule pt-6">
-        <RiskIndex score={report.score} verdict={report.verdict} />
-        <dl className="grid grid-cols-3 gap-8 font-mono text-[12px]">
-          <div>
-            <dt className="kicker">Règles</dt>
-            <dd className="mt-1 text-2xl text-ink tabular-nums">{report.meta.rulesEvaluated}</dd>
-          </div>
-          <div>
-            <dt className="kicker">Signaux</dt>
-            <dd className="mt-1 text-2xl text-ink tabular-nums">
-              {report.findings.filter((f) => f.severity !== "pass").length}
-            </dd>
-          </div>
-          <div>
-            <dt className="kicker">Durée</dt>
-            <dd className="mt-1 text-2xl text-ink tabular-nums">
-              {(report.meta.durationMs / 1000).toFixed(1)} s
-            </dd>
-          </div>
-        </dl>
-      </div>
+      <ul className={styles.checks} aria-label="Contrôles">
+        {alertsByCategory(report.findings).map(({ category, label, alerts: count }) => {
+          const Icon = CATEGORY_ICON[category];
+          return (
+            <li key={category}>
+              <a href={`#${proofs[category]}`} className={styles.check}>
+                <Icon />
+                <span>
+                  <span className={styles.checkName}>{label}</span>
+                  <span className={styles.checkCount}>
+                    {count ? plural(count, "signal", "signaux") : "conforme"}
+                  </span>
+                </span>
+                {count ? (
+                  <span className={styles.checkAlert}>
+                    <AlertMarkIcon strokeWidth={4} />
+                  </span>
+                ) : (
+                  <span className={styles.checkOk}>
+                    <CheckIcon strokeWidth={2.8} />
+                  </span>
+                )}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

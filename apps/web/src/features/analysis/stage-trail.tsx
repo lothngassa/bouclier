@@ -1,6 +1,9 @@
 import type { StageId } from "@bouclier/core";
+import type { Ref } from "react";
+import { CheckIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
-import { type AnalysisState, STAGE_ORDER } from "./use-analysis";
+import styles from "./atelier.module.css";
+import { type AnalysisState, STAGE_ORDER, type StageStatus } from "./use-analysis";
 
 const LABELS: Record<StageId, string> = {
   parse: "Lecture du message",
@@ -11,45 +14,45 @@ const LABELS: Record<StageId, string> = {
   verdict: "Verdict",
 };
 
-/** Fil de l'enquête : chaque étape s'allume quand le serveur la termine réellement. */
-export function StageTrail({ stages }: { stages: AnalysisState["stages"] }) {
+const WORDS: Record<StageStatus, string> = {
+  done: "fait",
+  running: "en cours",
+  pending: "à venir",
+  skipped: "sans objet",
+};
+
+/**
+ * Trajet de l'analyse : chaque étape s'allume quand le serveur la termine réellement. Une fois
+ * le verdict rendu, il se réduit à une ligne (masquée sur téléphone, où le verdict suit).
+ */
+export function StageTrail({
+  stages,
+  compact = false,
+  ref,
+}: Readonly<{
+  stages: AnalysisState["stages"];
+  compact?: boolean;
+  ref?: Ref<HTMLOListElement>;
+}>) {
   return (
     <ol
-      className="grid grid-cols-3 gap-px overflow-hidden rounded-md border border-rule bg-rule sm:grid-cols-6"
+      ref={ref}
+      tabIndex={-1}
+      className={cn(styles.trail, compact && styles.trailCompact, "no-print")}
       aria-label="Progression de l'analyse"
     >
       {STAGE_ORDER.map((id, i) => {
         const { status, note } = stages[id];
         return (
-          <li
-            key={id}
-            className={cn("bg-sheet px-3 py-2.5 transition-colors", status === "running" && "bg-accent-soft")}
-          >
-            <div className="flex items-center gap-1.5">
-              <span
-                className={cn(
-                  "grid h-4 w-4 place-items-center rounded-full font-mono text-[9px]",
-                  status === "done" && "bg-ink text-sheet",
-                  status === "running" && "animate-pulse bg-accent text-sheet",
-                  status === "skipped" && "border border-rule text-ink-3",
-                  status === "pending" && "border border-rule text-ink-3",
-                )}
-                aria-hidden
-              >
-                {status === "done" ? "✓" : i + 1}
-              </span>
-              <span className="kicker !text-[9.5px]">
-                {status === "skipped"
-                  ? "sans objet"
-                  : status === "done"
-                    ? "fait"
-                    : status === "running"
-                      ? "en cours"
-                      : "à venir"}
-              </span>
-            </div>
-            <p className="mt-1 text-[12.5px] leading-tight font-medium">{LABELS[id]}</p>
-            {note && <p className="mt-0.5 text-[11px] leading-tight text-ink-3">{note}</p>}
+          <li key={id} data-status={status}>
+            <span className={styles.trailDot} aria-hidden="true">
+              {status === "done" ? <CheckIcon strokeWidth={2.8} /> : i + 1}
+            </span>
+            <span className={styles.trailText}>
+              <span className={styles.trailWord}>{WORDS[status]}</span>
+              <span className={styles.trailLabel}>{LABELS[id]}</span>
+              {note && !compact && <span className={styles.trailNote}>{note}</span>}
+            </span>
           </li>
         );
       })}
