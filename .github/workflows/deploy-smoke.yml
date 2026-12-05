@@ -1,21 +1,44 @@
 name: Smoke test du déploiement
 
-# Vercel signale chaque déploiement à GitHub. Dès que la production est en ligne,
-# on rejoue pages, API et trois scénarios contre l'URL réelle (#19).
-on: deployment_status
+# Dès que la production est en ligne, on rejoue pages, API et trois scénarios contre l'URL
+# publique, celle que voit le jury (#19, #45).
+#
+# Vercel ne crée pas de déploiement GitHub sur ce dépôt : l'événement deployment_status
+# n'arrivait jamais. Vercel envoie en revanche un repository_dispatch à chaque changement
+# d'état d'un déploiement (https://vercel.com/docs/git/vercel-for-github).
+on:
+  repository_dispatch:
+    types: [vercel.deployment.success]
+  workflow_dispatch:
+    inputs:
+      url:
+        description: URL à tester
+        default: https://bouclier-jet.vercel.app
 
 permissions:
   contents: read
 
+env:
+  PRODUCTION_URL: https://bouclier-jet.vercel.app
+
 jobs:
   smoke:
-    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    # Seulement la production : les aperçus de PR sont protégés et testés par la CI.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      contains(fromJSON('["production", "Production"]'), github.event.client_payload.environment)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Le script de smoke test de la version déployée, pas celui de la tête de main.
+          ref: ${{ github.event.client_payload.git.sha || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
       - name: Pages, API et scénarios sur la production
-        run: node --experimental-strip-types --no-warnings scripts/smoke.ts "${{ github.event.deployment_status.environment_url }}"
+        # Valeurs passées par l'environnement, jamais interpolées dans le script.
+        env:
+          TARGET_URL: ${{ inputs.url || env.PRODUCTION_URL }}
+        run: node --experimental-strip-types --no-warnings scripts/smoke.ts "$TARGET_URL"
