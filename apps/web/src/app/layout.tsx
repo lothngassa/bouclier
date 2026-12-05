@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, IBM_Plex_Mono } from "next/font/google";
-import { SiteFooter } from "@/components/site/site-footer";
-import { SiteHeader } from "@/components/site/site-header";
 import { THEME_INIT_SCRIPT } from "@/design/theme";
 import { colorValue } from "@/design/tokens";
 import "@/styles/globals.css";
@@ -45,18 +43,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Pose le thème avant le premier affichage : aucun flash de l'autre thème. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="flex min-h-dvh flex-col font-sans">
+      <body className="min-h-dvh font-sans">
         <a
           href="#contenu"
           className="sr-only z-50 rounded bg-ink px-3 py-2 text-sheet focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
         >
           Aller au contenu
         </a>
-        <SiteHeader />
-        <main id="contenu" className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
+        {children}
       </body>
     </html>
   );
