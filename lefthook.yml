@@ -11,7 +11,7 @@ pre-commit:
 commit-msg:
   commands:
     commitlint:
-      run: pnpm exec commitlint --edit {1}
+      run: node scripts/commitlint-edit.mjs {1}
 
 pre-push:
   commands:
