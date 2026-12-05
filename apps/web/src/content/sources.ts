@@ -51,7 +51,7 @@ export const SOURCES = {
   epc: {
     id: "epc",
     publisher: "European Payments Council",
-    title: "SEPA Credit Transfer Rulebook 2025, section 4.4",
+    title: "SEPA Credit Transfer Rulebook 2025, section 4.3.2.3",
     date: "novembre 2024",
     url: "https://europeanpaymentscouncil.eu/sites/default/files/kb/file/2024-11/EPC125-05%202025%20SCT%20Rulebook%20version%201.0.pdf",
   },
