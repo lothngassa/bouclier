@@ -29,9 +29,17 @@ describe("red team : chaque contournement trouvé a son test", () => {
 
   it("RT-03 : les caractères invisibles ne cachent plus l'IBAN ni les mots surveillés", async () => {
     const { report, alerts } = await attack("RT-03");
-    expect(alerts).toEqual(expect.arrayContaining(["BCL-IBAN-002", "BCL-MSG-002"]));
+    expect(alerts).toEqual(expect.arrayContaining(["BCL-IBAN-002", "BCL-MSG-001", "BCL-MSG-002"]));
     const urgency = report.findings.find((f) => f.ruleId === "BCL-MSG-002");
     expect(urgency?.evidence?.quote).toBe(`Ur\u200bgent`);
     expect(report.verdict).toBe("stop");
+  });
+
+  it("RT-09 : synonymes et apostrophes courbes déclenchent les mêmes règles", async () => {
+    const { report, alerts } = await attack("RT-09");
+    expect(alerts).toEqual(expect.arrayContaining(["BCL-MSG-001", "BCL-MSG-002", "BCL-MSG-003"]));
+    const urgency = report.findings.find((f) => f.ruleId === "BCL-MSG-002");
+    expect(urgency?.evidence?.quote).toBe("dès aujourd’hui");
+    expect(report.verdict).not.toBe("clear");
   });
 });
