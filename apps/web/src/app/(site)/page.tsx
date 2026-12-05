@@ -5,6 +5,10 @@ import { HowItReads } from "@/features/landing/how-it-reads";
 import page from "@/features/landing/landing.module.css";
 import { MarketIndicators } from "@/features/landing/market-indicators";
 
+/**
+ * Accueil et page publique : le produit sur un vrai rapport du moteur, les chiffres du marché
+ * sourcés, l'angle mort de la vérification du bénéficiaire, le principe « l'IA explique ».
+ */
 export default function HomePage() {
   return (
     <>
@@ -13,11 +17,8 @@ export default function HomePage() {
         <Pledges />
         <MarketIndicators />
         <BlindSpot />
-      </div>
+        <HowItReads />
 
-      <HowItReads />
-
-      <div className={page.wrap}>
         <section className={page.final}>
           <h2 className={page.finalTitle}>
             La prochaine demande de changement de RIB passe d&apos;abord par Bouclier.
