@@ -55,6 +55,7 @@
   --text-primary: #00020f;
   --text-secondary: #2a3c5e;
   --text-muted: #606e84;
+  --text-nav: #00020f;
   --text-on-brand: #ffffff;
 
   --brand-ink: #0040f6;
@@ -110,6 +111,7 @@
   --text-primary: #ffffff;
   --text-secondary: #c7d7ef;
   --text-muted: #7f8a9e;
+  --text-nav: #dcebf9;
   --text-on-brand: #ffffff;
 
   --brand-ink: #03a4ff;
@@ -168,6 +170,7 @@
   --color-fg: var(--text-primary);
   --color-fg-2: var(--text-secondary);
   --color-fg-3: var(--text-muted);
+  --color-fg-nav: var(--text-nav);
   --color-on-brand: var(--text-on-brand);
 
   --color-brand: var(--brand-primary);

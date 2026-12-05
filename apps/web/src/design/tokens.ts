@@ -149,6 +149,14 @@ export const COLOR_TOKENS: readonly ThemedToken[] = [
     source: "absent des maquettes : teinte du document, assombrie (clair) ou éclaircie (sombre) jusqu'à AA",
   },
   {
+    name: "text-nav",
+    group: "text",
+    role: "Libellés de navigation",
+    light: "#00020f",
+    dark: "#dcebf9",
+    source: `${PC}, « Analyses », « Règles » dans la barre latérale`,
+  },
+  {
     name: "text-on-brand",
     group: "text",
     role: "Texte sur bleu",
@@ -342,6 +350,7 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { fg: "text-primary", bg: PAGE, min: 4.5, usage: "titres et données" },
   { fg: "text-secondary", bg: PAGE, min: 4.5, usage: "descriptions" },
   { fg: "text-muted", bg: PAGE, min: 4.5, usage: "métadonnées" },
+  { fg: "text-nav", bg: PAGE, min: 4.5, usage: "navigation" },
   { fg: "brand-ink", bg: PAGE, min: 4.5, usage: "liens" },
   { fg: "brand-strong", bg: PAGE, min: 3, usage: "grands chiffres, logo, courbe" },
   { fg: "verdict-stop-ink", bg: PAGE, min: 4.5, usage: "texte STOP" },
