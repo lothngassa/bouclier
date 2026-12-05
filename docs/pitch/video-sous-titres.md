@@ -10,6 +10,8 @@ donc par l'image et par les sous-titres.
 - Tournage : par Loth, dimanche matin, sur la production, une fois l'atelier (#14) et la page publique
   fusionnés (vague 3 du plan). Ce document ne suppose aucun tournage fait.
 - Intégration : fichier déposé par Loth dans `apps/web/public/`, intégré à la page par la session G.
+- Libellés et gestes relus sur la production le 6 décembre 2026, après la fusion de l'atelier (#14,
+  PR #64), en 1440 x 900 et en thème sombre.
 
 ## Décisions à prendre avant de filmer
 
@@ -51,24 +53,24 @@ montre.
 
 ## Le découpage
 
-| Plan | Temps     | Ce qu'on filme et le geste                                                                             | Recadrage                                              | Sous-titre (n°) |
-| ---- | --------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | --------------- |
-| 1    | 0:00 0:06 | Carton titre : « Bouclier », puis « Un second regard sur chaque RIB, avant le virement. »              | Plein cadre, texte en grand                            | aucun           |
-| 2    | 0:06 0:12 | Atelier vierge. Clic sur « DÉMO 01, Le faux fournisseur » : les champs se remplissent.                 | Les trois boutons de démo, puis le formulaire          | 1               |
-| 3    | 0:12 0:20 | Le mail chargé : objet « URGENT », nouvel IBAN `LT66`, phrase « merci de ne pas appeler nos bureaux ». | Le champ « Message », zoom lent vers la phrase         | 2               |
-| 4    | 0:20 0:24 | Clic sur « Analyser la demande » : les étapes défilent.                                                | Le bouton, puis la frise des étapes                    | 3               |
-| 5    | 0:24 0:32 | Le verdict : « Stop. Ne payez pas. », indice 99 / 100, signaux.                                        | Le cartouche « Verdict » et l'indice de risque         | 4               |
-| 6    | 0:32 0:40 | Le bloc « Le domaine sosie, à la loupe » : la lettre fautive marquée.                                  | Les deux lignes « Vrai fournisseur » et « Expéditeur » | 5               |
-| 7    | 0:40 0:47 | Le mail annoté, puis le bloc « Âge du domaine expéditeur ».                                            | La ligne « Répondre à », puis l'âge du domaine         | 6               |
-| 8    | 0:47 0:54 | Le bloc « Procédure ».                                                                                 | Les deux premières consignes                           | 7               |
-| 9    | 0:54 1:00 | Retour en haut. Clic sur « DÉMO 02, La boîte mail piratée », puis « Analyser la demande ».             | Les boutons de démo, puis le bouton d'analyse          | 8               |
-| 10   | 1:00 1:08 | « Journal des vérifications » : domaine habituel, créé il y a 10 ans, protégé.                         | Les lignes du domaine et de l'expéditeur               | 9               |
-| 11   | 1:08 1:16 | Le verdict : Stop, indice 73 ; le constat « Le RIB a changé ».                                         | Cartouche « Verdict », puis la ligne du RIB            | 10              |
-| 12   | 1:16 1:24 | Clic sur « DÉMO 03, La vraie facture », « Analyser la demande » : indice 0.                            | L'indice 0 et « Aucun signal majeur détecté. »         | 11              |
-| 13   | 1:24 1:30 | Page du test de domaine. Saisie du domaine choisi, Entrée.                                             | Le champ et le bouton « Tester »                       | 12              |
-| 14   | 1:30 1:38 | La note sur l'échelle A à F et la phrase « N'importe qui peut envoyer un email... ».                   | L'échelle et la phrase                                 | 13              |
-| 15   | 1:38 1:45 | Le correctif, clic sur « Copier » : le bouton affiche « Copié ».                                       | Le bloc du correctif                                   | 14              |
-| 16   | 1:45 1:52 | Carton de fin : « Bouclier », l'adresse du site, « Avant chaque virement. »                            | Plein cadre, texte en grand                            | aucun           |
+| Plan | Temps     | Ce qu'on filme et le geste                                                                                                                                                                                  | Recadrage                                                          | Sous-titre (n°) |
+| ---- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | --------------- |
+| 1    | 0:00 0:06 | Carton titre : « Bouclier », puis « Un second regard sur chaque RIB, avant le virement. »                                                                                                                   | Plein cadre, texte en grand                                        | aucun           |
+| 2    | 0:06 0:12 | Atelier vierge. Clic sur « DÉMO 01, Le faux fournisseur » : les champs se remplissent.                                                                                                                      | Les trois boutons de démo, puis le formulaire                      | 1               |
+| 3    | 0:12 0:20 | Le mail chargé, dans le bloc « Le message reçu » : objet « URGENT », nouvel IBAN `LT66`, puis le champ « Message » défilé jusqu'à la phrase « merci de ne pas appeler nos bureaux » (sous le bas du champ). | Le champ « Message », zoom lent vers la phrase                     | 2               |
+| 4    | 0:20 0:24 | Clic sur « Analyser la demande » : la saisie se replie en une ligne « Demande analysée », les étapes défilent.                                                                                              | Le bouton, puis la frise des étapes                                | 3               |
+| 5    | 0:24 0:32 | Le verdict : bouclier « STOP », « Ne payez pas. », anneau 99 / 100, les quatre contrôles à droite.                                                                                                          | L'anneau, le bouclier « STOP » et le titre                         | 4               |
+| 6    | 0:32 0:40 | Le bloc « Le domaine sosie, à la loupe » (clic sur le contrôle « Expéditeur » du verdict) : la lettre fautive marquée.                                                                                      | Les deux lignes « Vrai fournisseur » et « Expéditeur »             | 5               |
+| 7    | 0:40 0:47 | Le bloc « Âge du domaine expéditeur » (clic sur le contrôle « Domaine » du verdict), puis, plus bas, « L'email, annoté ».                                                                                   | « 3 jours », puis la ligne « Répondre à »                          | 6               |
+| 8    | 0:47 0:54 | Le bloc « Que faire maintenant », juste sous le verdict.                                                                                                                                                    | Les deux premières consignes                                       | 7               |
+| 9    | 0:54 1:00 | Retour en haut, clic sur « Modifier la demande » : les démos reviennent. Clic sur « DÉMO 02, La boîte mail piratée », puis « Analyser la demande ».                                                         | Les boutons de démo, puis le bouton d'analyse                      | 8               |
+| 10   | 1:00 1:08 | « Journal des vérifications », au bas du rapport : domaine habituel, créé il y a 10 ans, protégé.                                                                                                           | Les lignes du domaine et de l'expéditeur                           | 9               |
+| 11   | 1:08 1:16 | Le verdict : bouclier « STOP », anneau 73, contrôles « Expéditeur » et « Domaine » « conforme » ; puis le bloc « Le RIB a changé ».                                                                         | L'anneau et les contrôles, puis la ligne du RIB                    | 10              |
+| 12   | 1:16 1:24 | « Modifier la demande », clic sur « DÉMO 03, La vraie facture », « Analyser la demande » : anneau à 0.                                                                                                      | L'anneau à 0, « Aucun signal majeur détecté. » et la mise en garde | 11              |
+| 13   | 1:24 1:30 | Page du test de domaine. Saisie du domaine choisi, Entrée.                                                                                                                                                  | Le champ et le bouton « Tester »                                   | 12              |
+| 14   | 1:30 1:38 | La note sur l'échelle A à F et la phrase « N'importe qui peut envoyer un email... ».                                                                                                                        | L'échelle et la phrase                                             | 13              |
+| 15   | 1:38 1:45 | Le correctif, clic sur « Copier le correctif » : le bouton affiche « Copié ».                                                                                                                               | Le bloc du correctif                                               | 14              |
+| 16   | 1:45 1:52 | Carton de fin : « Bouclier », l'adresse du site, « Avant chaque virement. »                                                                                                                                 | Plein cadre, texte en grand                                        | aucun           |
 
 ## Les sous-titres
 
@@ -151,15 +153,16 @@ prêt à copier.
 
 ## Ce que chaque plan doit montrer à l'écran
 
-Mesuré en production le 5 décembre 2026 ([chiffres-et-sources.md](chiffres-et-sources.md), partie B).
-Si l'écran du jour dit autre chose, c'est le sous-titre qui s'adapte, jamais l'inverse.
+Relu en production le 6 décembre 2026, après la fusion de l'atelier (#14, PR #64) ; mesures du produit
+dans [chiffres-et-sources.md](chiffres-et-sources.md), partie B. Si l'écran du jour dit autre chose,
+c'est le sous-titre qui s'adapte, jamais l'inverse.
 
-| Plan | Valeur attendue à l'écran                                                                                    |
-| ---- | ------------------------------------------------------------------------------------------------------------ |
-| 5    | Indice 99 / 100, « Stop. Ne payez pas. », 11 signaux                                                         |
-| 6    | `lumen-impression.fr` contre `lumen-impresslon.fr`, « 1 caractère de différence »                            |
-| 7    | « Domaine créé il y a 2 jours » (donnée simulée), réponse vers `gmail.com`                                   |
-| 10   | « Domaine habituel du fournisseur », « Domaine créé il y a 10 ans », « Domaine protégé contre l'usurpation » |
-| 11   | Indice 73, Stop, « Le RIB a changé », « Nouvelle banque »                                                    |
-| 12   | Indice 0, « Aucun signal majeur détecté. »                                                                   |
-| 14   | Note du domaine choisi, relue le matin du tournage                                                           |
+| Plan | Valeur attendue à l'écran                                                                                                        |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 5    | Anneau 99 / 100, bouclier « STOP », « Ne payez pas. », « 11 signaux d'alerte »                                                   |
+| 6    | `lumen-impression.fr` contre `lumen-impresslon.fr`, « 1 caractère de différence »                                                |
+| 7    | « 3 jours » (donnée simulée, domaine fictif de démonstration), réponse vers `gmail.com` sur la ligne « Répondre à »              |
+| 10   | « Domaine habituel du fournisseur », « Domaine créé il y a 10 ans », « Domaine protégé contre l'usurpation », chacun « Vérifié » |
+| 11   | Anneau 73, bouclier « STOP », « Expéditeur » et « Domaine » « conforme », « Le RIB a changé », « Nouvelle banque »               |
+| 12   | Anneau 0, « Aucun signal majeur détecté. », « Ce résultat ne garantit pas l'absence de fraude. »                                 |
+| 14   | Note du domaine choisi, relue le matin du tournage (`iana.org` : C, 65 / 100, « Usurpable par email », le 6 décembre)            |
