@@ -8,12 +8,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@bouclier/core": "workspace:*",
     "@bouclier/infra": "workspace:*",
-    "motion": "^12.0.0",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
