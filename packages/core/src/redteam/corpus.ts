@@ -24,10 +24,10 @@ export interface RedTeamCase {
 /** Fournisseur dont le registre ne connaît que le nom et le domaine : le cas le plus courant. */
 const SUPPLIER_WITHOUT_IBAN = { name: SUPPLIER.name, domain: SUPPLIER.domain } as const;
 
-const ZWSP = "​";
-const NBSP = " ";
+const ZWSP = "\u200b";
+const NBSP = "\u00a0";
 /** « o » cyrillique (U+043E), identique à l'œil au « o » latin. */
-const CYRILLIC_O = "о";
+const CYRILLIC_O = "\u043e";
 
 const lines = (...parts: string[]) => parts.join("\n");
 
