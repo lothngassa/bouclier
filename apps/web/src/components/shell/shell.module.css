@@ -80,7 +80,7 @@
   height: calc(29 * var(--u));
 }
 
-/* ---------------------------------------------------------------- Ligne haute des écrans */
+/* ---------------------------------------------------------------- Ligne haute et contenu des écrans */
 
 .screenBar {
   display: flex;
@@ -92,6 +92,20 @@
 }
 .screenActions {
   display: none;
+}
+
+/*
+ * Contenu des écrans, bord gauche aligné sur la Vue d'ensemble. Le titre de l'écran, son
+ * unique h1, prend l'échelle des titres de la Vue d'ensemble (28,3 sur téléphone, 41,5 sur PC).
+ */
+.screen {
+  padding: calc(22 * var(--u)) calc(20.2 * var(--u)) calc(40 * var(--u));
+}
+.screen h1 {
+  font-size: calc(28.3 * var(--u));
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 /* Onglets d'une section, dans le dégradé de l'entrée active de la barre latérale. */
@@ -148,6 +162,15 @@
   .screenActions {
     display: flex;
     margin-left: auto;
+  }
+  .screen {
+    padding: calc(30 * var(--u)) calc(40 * var(--u)) calc(90 * var(--u)) calc(50 * var(--u));
+  }
+  .screen h1 {
+    font-size: calc(41.5 * var(--u));
+    font-weight: 650;
+    line-height: 1.15;
+    letter-spacing: -0.04em;
   }
   .tabs {
     display: inline-flex;

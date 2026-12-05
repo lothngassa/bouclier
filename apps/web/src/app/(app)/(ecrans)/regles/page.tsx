@@ -33,13 +33,11 @@ export default function ReglesPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-7xl px-5 pt-14 sm:px-8">
+    <div>
       <div className="grid gap-10 lg:grid-cols-[1fr_22rem] lg:items-end">
         <div>
           <p className="kicker">Transparence</p>
-          <h1 className="mt-3 max-w-3xl font-serif text-5xl leading-[1.02] tracking-tight sm:text-6xl">
-            {rules.length} règles, aucune boîte noire.
-          </h1>
+          <h1 className="mt-3 max-w-3xl">{rules.length} règles, aucune boîte noire.</h1>
           <p className="mt-5 max-w-2xl text-[16px] leading-relaxed text-ink-2">
             Le verdict de Bouclier vient de règles déterministes, lisibles et testées. Chacune a un
             identifiant stable, cité dans chaque rapport. L&apos;IA relit le message, mais ne décide pas.
