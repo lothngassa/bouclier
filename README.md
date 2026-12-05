@@ -182,4 +182,4 @@ Chaque changement part d'un ticket et arrive par une pull request : le cycle com
 
 ---
 
-Projet de la Vibe Coding Arena II, Arena 3 Cyber. Licence MIT.
+Projet de la Vibe Coding Arena II, Arena 3 Cyber. Sous [licence MIT](LICENSE).
