@@ -182,7 +182,7 @@ export function findIbans(text: string): IbanMatch[] {
     const normalized = normalizeIban(match[0]);
     if (normalized.length < 15 || seen.has(normalized)) continue;
     seen.add(normalized);
-    const start = match.index ?? 0;
+    const start = match.index;
     found.push({ raw: text.slice(start, start + match[0].length), normalized });
   }
   return found;

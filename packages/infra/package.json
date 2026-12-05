@@ -18,6 +18,7 @@
     "zod": "^4.1.0"
   },
   "devDependencies": {
-    "@types/node": "^22"
+    "@types/node": "^22",
+    "eslint": "^10.16.0"
   }
 }

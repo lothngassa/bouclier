@@ -52,9 +52,9 @@ export function isFreeMailProvider(domain: string): boolean {
 /** Extrait l'adresse d'un en-tête "Nom <adresse>" ou d'une adresse seule. */
 export function parseEmailAddress(header: string | undefined): EmailAddress | null {
   if (!header) return null;
-  const angle = header.match(/<([^>]+)>/);
+  const angle = /<([^>]+)>/.exec(header);
   const candidate = (angle?.[1] ?? header).trim().toLowerCase();
-  const match = candidate.match(/^[a-z0-9._%+'-]+@([a-z0-9.-]+\.[a-z]{2,})$/);
+  const match = /^[a-z0-9._%+'-]+@([a-z0-9.-]+\.[a-z]{2,})$/.exec(candidate);
   if (!match?.[1]) return null;
   const domain = toDomain(match[1]);
   return domain ? { address: candidate, domain } : null;

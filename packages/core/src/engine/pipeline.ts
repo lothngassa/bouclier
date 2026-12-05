@@ -93,7 +93,7 @@ export async function analyzePayment(
   options: AnalyzeOptions = {},
 ): Promise<AnalysisReport> {
   const started = Date.now();
-  const emit = options.onEvent ?? (() => {});
+  const emit = options.onEvent ?? (() => undefined);
   const findings: Finding[] = [];
   let rulesEvaluated = 0;
 
@@ -214,11 +214,13 @@ export async function analyzePayment(
   emit({ type: "stage", stage: "verdict", status: "running" });
   const score = riskScore(findings);
   const verdict = verdictFor(score);
+  // Un résumé vide de l'IA bascule aussi sur le résumé déterministe.
+  const aiSummary = review?.summary.trim();
   const report: AnalysisReport = {
     score,
     verdict,
     headline: HEADLINES[verdict],
-    summary: review?.summary.trim() || fallbackSummary(verdict, findings),
+    summary: aiSummary?.length ? aiSummary : fallbackSummary(verdict, findings),
     actions: playbook(verdict, findings),
     findings,
     iban: ctx.requestedIban?.info ?? null,

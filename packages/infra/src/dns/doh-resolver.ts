@@ -31,7 +31,7 @@ export interface DohOptions {
 }
 
 export function parseSpfPolicy(record: string): SpfPolicy {
-  const qualifier = record.match(/([~?+-])?all\b/i);
+  const qualifier = /([~?+-])?all\b/i.exec(record);
   if (!qualifier) return "soft";
   switch (qualifier[1]) {
     case "-":
@@ -46,7 +46,7 @@ export function parseSpfPolicy(record: string): SpfPolicy {
 }
 
 export function parseDmarcPolicy(record: string): DmarcPolicy {
-  const p = record.match(/;\s*p\s*=\s*(\w+)/i)?.[1]?.toLowerCase();
+  const p = /;\s*p\s*=\s*(\w+)/i.exec(record)?.[1]?.toLowerCase();
   return p === "reject" || p === "quarantine" ? p : "none";
 }
 

@@ -1,0 +1,26 @@
+name: Fonctionnalité
+description: Un besoin utilisateur à livrer, avec ses critères d'acceptation.
+labels: ["type: feature"]
+body:
+  - type: textarea
+    id: why
+    attributes:
+      label: Pourquoi
+      description: Quel problème de l'utilisateur cela résout-il ?
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Ce qu'on livre
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critères d'acceptation
+      description: Une case par critère vérifiable.
+      value: |
+        - [ ]
+    validations:
+      required: true

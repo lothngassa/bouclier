@@ -60,7 +60,9 @@ describe("politiques SPF et DMARC", () => {
     ["v=spf1 ?all", "neutral"],
     ["v=spf1 +all", "open"],
     ["v=spf1 include:x", "soft"],
-  ] as const)("%s => %s", (record, policy) => expect(parseSpfPolicy(record)).toBe(policy));
+  ] as const)("%s => %s", (record, policy) => {
+    expect(parseSpfPolicy(record)).toBe(policy);
+  });
 
   it("lit la politique DMARC", () => {
     expect(parseDmarcPolicy("v=DMARC1; p=quarantine")).toBe("quarantine");
@@ -96,7 +98,7 @@ describe("fixtures de démonstration", () => {
   } as const;
 
   it("servent les domaines fictifs sans réseau et délèguent les autres", async () => {
-    const real = { inspect: vi.fn(async () => null) };
+    const real = { inspect: vi.fn(() => Promise.resolve(null)) };
     const dns = withDnsFixtures(real, { "demo.fr": fixture });
     expect((await dns.inspect("demo.fr"))?.exists).toBe(true);
     await dns.inspect("vrai.fr");
@@ -104,7 +106,7 @@ describe("fixtures de démonstration", () => {
 
     const now = new Date("2026-12-05T00:00:00Z");
     const registry = withRegistryFixtures(
-      { registeredAt: async () => "real" },
+      { registeredAt: () => Promise.resolve("real") },
       { "demo.fr": fixture },
       () => now,
     );

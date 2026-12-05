@@ -1,0 +1,22 @@
+name: Règle de détection
+description: Proposer une nouvelle règle (ou un contournement d'une règle existante).
+labels: ["type: rule", "area: core"]
+body:
+  - type: input
+    id: id
+    attributes:
+      label: Identifiant proposé
+      placeholder: BCL-MSG-005
+  - type: textarea
+    id: signal
+    attributes:
+      label: Signal de fraude
+      description: Ce que fait le fraudeur, avec un exemple anonymisé.
+    validations:
+      required: true
+  - type: textarea
+    id: false-positives
+    attributes:
+      label: Risque de faux positifs
+    validations:
+      required: true

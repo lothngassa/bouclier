@@ -34,17 +34,24 @@ export const DNS_FIXTURES: Readonly<Record<string, DnsFacts & { ageDays: number 
 export function fixtureDependencies(overrides: Partial<EngineDependencies> = {}): EngineDependencies {
   return {
     dns: {
-      inspect: async (domain) => {
+      inspect: (domain) => {
         const facts = DNS_FIXTURES[domain];
-        if (!facts) return { exists: false, mx: false, spf: { present: false }, dmarc: { present: false } };
+        if (!facts) {
+          return Promise.resolve({
+            exists: false,
+            mx: false,
+            spf: { present: false },
+            dmarc: { present: false },
+          });
+        }
         const { ageDays: _ignored, ...dns } = facts;
-        return dns;
+        return Promise.resolve(dns);
       },
     },
     registry: {
-      registeredAt: async (domain) => {
+      registeredAt: (domain) => {
         const facts = DNS_FIXTURES[domain];
-        return facts ? daysBefore(facts.ageDays) : null;
+        return Promise.resolve(facts ? daysBefore(facts.ageDays) : null);
       },
     },
     clock: { now: () => FIXED_NOW },
@@ -55,13 +62,14 @@ export function fixtureDependencies(overrides: Partial<EngineDependencies> = {})
 
 export function stubReviewer(review: Partial<MessageReview> = {}): MessageReviewer {
   return {
-    review: async () => ({
-      signals: [],
-      summary: "Résumé de test.",
-      actions: [],
-      extracted: { iban: null, amount: null, supplierName: null },
-      ...review,
-    }),
+    review: () =>
+      Promise.resolve({
+        signals: [],
+        summary: "Résumé de test.",
+        actions: [],
+        extracted: { iban: null, amount: null, supplierName: null },
+        ...review,
+      }),
   };
 }
 

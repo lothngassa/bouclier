@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SCENARIO_REQUESTS, fixtureDependencies, stubReviewer } from "../testing/fixtures.ts";
+import { SCENARIO_REQUESTS, fixtureDependencies, stubReviewer } from "../demo/scenarios.ts";
 import { analyzePayment, type PipelineEvent } from "./pipeline.ts";
 
 const ids = (report: Awaited<ReturnType<typeof analyzePayment>>) =>
@@ -127,8 +127,8 @@ describe("robustesse et événements", () => {
 
   it("supporte un DNS injoignable", async () => {
     const deps = fixtureDependencies({
-      dns: { inspect: async () => null },
-      registry: { registeredAt: async () => Promise.reject(new Error("x")) },
+      dns: { inspect: () => Promise.resolve(null) },
+      registry: { registeredAt: () => Promise.reject(new Error("x")) },
     });
     const report = await analyzePayment(SCENARIO_REQUESTS.fakeSupplier, deps);
     expect(report.domain).toBeNull();
