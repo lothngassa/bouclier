@@ -1,0 +1,99 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ComponentType, SVGProps } from "react";
+import {
+  ClockIcon,
+  HomeIcon,
+  HomeSolidIcon,
+  LayersIcon,
+  SearchIcon,
+  SlidersIcon,
+} from "@/components/ui/icons";
+import styles from "./shell.module.css";
+
+type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
+
+interface NavEntry {
+  readonly label: string;
+  /** Libellé court de la barre d'onglets ; absent : l'entrée n'y figure pas. */
+  readonly tab?: string;
+  /** Absent : écran pas encore livré, affiché sans lien. */
+  readonly href?: string;
+  readonly icon: IconComponent;
+  readonly activeIcon?: IconComponent;
+}
+
+const ENTRIES: readonly NavEntry[] = [
+  {
+    label: "Vue d’ensemble",
+    tab: "Accueil",
+    href: "/vue-d-ensemble",
+    icon: HomeIcon,
+    activeIcon: HomeSolidIcon,
+  },
+  { label: "Analyses", tab: "Analyses", href: "/analyser", icon: SearchIcon },
+  { label: "Fournisseurs", tab: "Fournis.", icon: LayersIcon },
+  { label: "Règles", tab: "Règles", href: "/regles", icon: SlidersIcon },
+  { label: "Historique", icon: ClockIcon },
+];
+
+const SOON = "Bientôt disponible";
+
+function Entry({
+  entry,
+  className,
+  label,
+}: {
+  entry: NavEntry;
+  className: string | undefined;
+  label: string;
+}) {
+  const pathname = usePathname();
+  const active = entry.href !== undefined && pathname === entry.href;
+  const Glyph = active && entry.activeIcon ? entry.activeIcon : entry.icon;
+  const content = (
+    <>
+      <Glyph />
+      <span>{label}</span>
+    </>
+  );
+  if (!entry.href) {
+    return (
+      <span className={className} aria-disabled="true" title={SOON}>
+        {content}
+        <span className="sr-only"> ({SOON.toLowerCase()})</span>
+      </span>
+    );
+  }
+  return (
+    <Link href={entry.href} className={className} aria-current={active ? "page" : undefined}>
+      {content}
+    </Link>
+  );
+}
+
+export function SideNav() {
+  return (
+    <nav aria-label="Navigation principale">
+      <ul className={styles.nav}>
+        {ENTRIES.map((entry) => (
+          <li key={entry.label}>
+            <Entry entry={entry} className={styles.navItem} label={entry.label} />
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+export function TabBar() {
+  return (
+    <nav aria-label="Navigation principale" className={styles.tabbar}>
+      {ENTRIES.filter((entry) => entry.tab).map((entry) => (
+        <Entry key={entry.label} entry={entry} className={styles.tab} label={entry.tab ?? entry.label} />
+      ))}
+    </nav>
+  );
+}
