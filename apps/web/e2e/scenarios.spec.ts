@@ -1,5 +1,6 @@
-import { NO_GUARANTEE, THRESHOLDS } from "@bouclier/core";
-import { SCENARIOS, analyser, expect, ligneDeRegle, test } from "./fixtures";
+import { NO_GUARANTEE } from "@bouclier/core";
+import type { Locator } from "@playwright/test";
+import { SCENARIOS, type Scenario, analyser, expect, ligneDeRegle, test } from "./fixtures";
 
 /**
  * Les trois scénarios de la démo, joués comme au pitch : un clic sur le scénario, un clic sur
@@ -10,13 +11,7 @@ test.describe("atelier d'analyse", () => {
   test("01, le faux fournisseur : arrêté, domaine sosie mis en évidence", async ({ page }) => {
     const verdict = await analyser(page, SCENARIOS.fauxFournisseur);
 
-    await expect(verdict.getByRole("heading", { name: "Stop. Ne payez pas." })).toBeVisible();
-    await expect(verdict.getByRole("img", { name: "Verdict : Stop, ne pas payer" })).toBeVisible();
-    const score = Number(
-      await verdict.getByRole("meter", { name: "Indice de risque" }).getAttribute("aria-valuenow"),
-    );
-    expect(score).toBeGreaterThanOrEqual(THRESHOLDS.stop);
-
+    await verdictAttendu(verdict, SCENARIOS.fauxFournisseur);
     await expect(page.getByRole("region", { name: "Le domaine sosie, à la loupe" })).toBeVisible();
     for (const ruleId of ["BCL-SND-001", "BCL-IBAN-002", "BCL-DOM-002", "BCL-MSG-001"]) {
       await expect(ligneDeRegle(page, ruleId), ruleId).toBeVisible();
@@ -27,9 +22,7 @@ test.describe("atelier d'analyse", () => {
   test("02, la boîte mail piratée : arrêtée alors que l'expéditeur est authentique", async ({ page }) => {
     const verdict = await analyser(page, SCENARIOS.boitePiratee);
 
-    await expect(verdict.getByRole("heading", { name: "Stop. Ne payez pas." })).toBeVisible();
-    await expect(verdict.getByRole("img", { name: "Verdict : Stop, ne pas payer" })).toBeVisible();
-
+    await verdictAttendu(verdict, SCENARIOS.boitePiratee);
     // L'angle mort des banques : le domaine est le bon, seul le RIB a changé.
     await expect(ligneDeRegle(page, "BCL-SND-001")).toContainText("Vérifié");
     await expect(page.getByRole("region", { name: "Le domaine sosie, à la loupe" })).toHaveCount(0);
@@ -42,13 +35,8 @@ test.describe("atelier d'analyse", () => {
   test("03, la vraie facture : aucun signal, jamais présenté comme une garantie", async ({ page }) => {
     const verdict = await analyser(page, SCENARIOS.vraieFacture);
 
-    await expect(verdict.getByRole("heading", { name: "Aucun signal majeur détecté." })).toBeVisible();
-    await expect(verdict.getByRole("img", { name: "Verdict : Aucun signal, majeur détecté" })).toBeVisible();
-    const score = Number(
-      await verdict.getByRole("meter", { name: "Indice de risque" }).getAttribute("aria-valuenow"),
-    );
-    expect(score).toBeLessThan(THRESHOLDS.verify);
-
+    await verdictAttendu(verdict, SCENARIOS.vraieFacture);
+    await expect(verdict).toContainText(NO_GUARANTEE);
     await expect(page.getByRole("region", { name: "Que faire maintenant" })).toContainText(NO_GUARANTEE);
     const lignes = page
       .getByRole("region", { name: "Journal des vérifications" })
@@ -58,3 +46,17 @@ test.describe("atelier d'analyse", () => {
     for (const ligne of await lignes.all()) await expect(ligne).toContainText("Vérifié");
   });
 });
+
+/** Le verdict tel que la démo le montre : titre, badge, anneau, urgence, puis la marche à suivre. */
+async function verdictAttendu(verdict: Locator, { verdict: attendu }: Scenario) {
+  await expect(verdict.getByRole("heading", { level: 2, name: attendu.titre, exact: true })).toBeVisible();
+  await expect(verdict.getByText(attendu.badge, { exact: true })).toBeVisible();
+  await expect(
+    verdict.getByRole("img", { name: `Score de risque : ${attendu.score} sur 100` }),
+  ).toBeVisible();
+  // La procédure d'urgence accompagne chaque STOP, jamais un résultat sans signal.
+  const urgence = verdict.getByRole("link", { name: /Procédure d'urgence/ });
+  if (attendu.badge === "STOP") await expect(urgence).toHaveAttribute("href", "/urgence");
+  else await expect(urgence).toHaveCount(0);
+  await expect(verdict.page().getByRole("region", { name: "Que faire maintenant" })).toBeVisible();
+}
