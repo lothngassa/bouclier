@@ -81,6 +81,16 @@ export function playbook(verdict: Verdict, findings: readonly Finding[]): string
   return actions;
 }
 
+/**
+ * Titre d'un constat inséré au milieu d'une phrase : seule sa première lettre baisse, pour
+ * garder les sigles et les noms propres (« le RIB a changé », « compte en Lituanie »). Un
+ * titre qui s'ouvre sur un sigle reste tel quel (« IBAN invalide »).
+ */
+export function inSentence(title: string): string {
+  if (/^\p{Lu}{2,}(?!\p{Ll})/u.test(title)) return title;
+  return title.charAt(0).toLowerCase() + title.slice(1);
+}
+
 export function fallbackSummary(verdict: Verdict, findings: readonly Finding[]): string {
   const alerts = findings
     .filter((f) => f.severity !== "pass" && f.severity !== "low")
@@ -90,7 +100,7 @@ export function fallbackSummary(verdict: Verdict, findings: readonly Finding[]):
   }
   const top = alerts
     .slice(0, 3)
-    .map((f) => f.title.toLowerCase())
+    .map((f) => inSentence(f.title))
     .join(", ");
   const count = alerts.length;
   return `${count} ${count > 1 ? "signaux" : "signal"} d'alerte, dont : ${top}. ${
