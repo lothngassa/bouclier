@@ -28,6 +28,14 @@ const rules = await fetch(`${base}/api/v1/rules`);
 const catalog = (await rules.json()) as { rules: unknown[] };
 check(rules.ok && catalog.rules.length > 0, "GET /api/v1/rules", `${catalog.rules.length} règles`);
 
+const home = await fetch(`${base}/`);
+const csp = home.headers.get("content-security-policy") ?? "";
+check(
+  csp.includes("frame-ancestors 'none'"),
+  "GET / porte une Content-Security-Policy",
+  csp ? "" : "absente",
+);
+
 const invalid = await fetch(`${base}/api/v1/analyses`, {
   method: "POST",
   headers: { "content-type": "application/json" },
