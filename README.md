@@ -43,6 +43,7 @@ Un verdict favorable porte toujours la mention « Ce résultat ne garantit pas l
 
 Autour de l'analyse :
 
+- **[Vue d'ensemble](https://bouclier-jet.vercel.app/vue-d-ensemble)** : le tableau de bord de l'application, marqué « Démonstration ». Les trois demandes du fournisseur fictif y sont réellement analysées par le moteur ; seule la courbe des verdicts sur 30 jours est une série de démonstration.
 - **[Tester mon domaine](https://bouclier-jet.vercel.app/domaine)** : peut-on envoyer un faux email au nom de votre entreprise ? Une note de A à F, lue dans le DNS public, et les enregistrements à ajouter pour corriger.
 - **[Catalogue des règles](https://bouclier-jet.vercel.app/regles)** : chaque règle, ce qu'elle vérifie et la fraude qu'elle déjoue, généré depuis le code du moteur.
 - **[J'ai déjà payé](https://bouclier-jet.vercel.app/urgence)** : les cinq gestes à faire tout de suite, à commencer par demander à sa banque le rappel des fonds.
