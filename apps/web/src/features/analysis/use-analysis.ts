@@ -18,6 +18,12 @@ export const STAGE_ORDER: readonly StageId[] = ["parse", "iban", "sender", "doma
 const pendingStages = () =>
   Object.fromEntries(STAGE_ORDER.map((s) => [s, { status: "pending" as const }])) as AnalysisState["stages"];
 
+/** Refus expliqué par le serveur : son message, déjà rédigé pour l'utilisateur, est montré tel quel. */
+class ServerRefusal extends Error {}
+
+/** Hors ligne ou flux coupé : le navigateur ne donne qu'un message technique en anglais. */
+const CONNECTION_LOST = "Connexion impossible. Réessayez.";
+
 const INITIAL: AnalysisState = {
   phase: "idle",
   stages: pendingStages(),
@@ -71,7 +77,7 @@ export function useAnalysis() {
         });
         if (!res.ok || !res.body) {
           const problem = (await res.json().catch(() => null)) as { detail?: string; title?: string } | null;
-          throw new Error(problem?.detail ?? problem?.title ?? "Le serveur a refusé la demande.");
+          throw new ServerRefusal(problem?.detail ?? problem?.title ?? "Le serveur a refusé la demande.");
         }
         const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
         let buffer = "";
@@ -88,7 +94,7 @@ export function useAnalysis() {
         setState((s) => ({
           ...s,
           phase: "error",
-          error: error instanceof Error ? error.message : "Erreur inattendue.",
+          error: error instanceof ServerRefusal ? error.message : CONNECTION_LOST,
         }));
       }
     },
