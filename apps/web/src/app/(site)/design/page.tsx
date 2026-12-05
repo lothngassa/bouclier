@@ -147,7 +147,7 @@ function ThemePanel({ theme }: { theme: ThemeName }) {
         {GROUPS.map(({ group, title }) => (
           <div key={group}>
             <p className="mb-3 font-mono text-[11px] tracking-[0.16em] text-fg-3 uppercase">{title}</p>
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {COLOR_TOKENS.filter((token) => token.group === group).map((token) => (
                 <Swatch
                   key={token.name}
@@ -211,7 +211,7 @@ export default function DesignPage() {
 
       <section className="mb-16">
         <SectionTitle index="02" title="Couleurs des deux thèmes" />
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {THEMES.map((theme) => (
             <ThemePanel key={theme} theme={theme} />
           ))}
@@ -287,7 +287,7 @@ export default function DesignPage() {
 
       <section id="contrastes">
         <SectionTitle index="05" title="Contrastes mesurés, WCAG 2.2 AA" />
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {THEMES.map((theme) => (
             <div
               key={theme}
