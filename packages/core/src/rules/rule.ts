@@ -55,8 +55,10 @@ export interface DetectionRule {
   /** Pourquoi c'est un signal de fraude : le mode opératoire qu'elle déjoue. */
   readonly rationale: string;
   readonly maxSeverity: AlertSeverity;
-  /** Étape du pipeline. local : instantané ; domain : après l'enquête DNS ; message : repli sans IA. */
+  /** Étape du pipeline. local : instantané ; domain : après l'enquête DNS ; message : texte. */
   readonly stage: "local" | "domain" | "message";
+  /** Vrai si la règle ne sert qu'en l'absence de relecture par l'IA (pièce jointe non lue). */
+  readonly onlyWithoutReview?: boolean;
   evaluate(ctx: RuleContext): RuleHit | null;
 }
 
