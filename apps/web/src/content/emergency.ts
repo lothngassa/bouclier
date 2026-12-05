@@ -62,6 +62,6 @@ export const EMERGENCY_STEPS: readonly EmergencyStep[] = [
       "Prévenez votre assureur si vous avez une garantie fraude ou cyber.",
       "La banque n'est pas tenue de rembourser un virement que vous avez vous-même autorisé : la rapidité de l'étape 1 compte plus que tout.",
     ],
-    sources: ["cybermalveillance", "bdfFaq"],
+    sources: ["cybermalveillance", "ficheReflexe", "bdfFaq"],
   },
 ];
