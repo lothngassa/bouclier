@@ -4,12 +4,6 @@ Les changements notables de Bouclier, du plus récent au plus ancien. Le format 
 
 Les versions sont celles du moteur de détection (`ENGINE_VERSION` dans [`packages/core/src/engine/pipeline.ts`](packages/core/src/engine/pipeline.ts)), affichées en pied de page du site et dans chaque rapport. L'application est déployée à chaque fusion sur `main` : chaque entrée est rangée sous la version du moteur en production au moment de sa fusion, avec son ticket, sa pull request et ses commits.
 
-## [Non publié]
-
-### Documentation
-
-- README qui présente le produit, chaque affirmation reliée au code ; architecture C4 en Mermaid ; décisions d'architecture ADR-0001 à ADR-0004 ; ce journal ; guide de contribution complété (#23, PR #51).
-
 ## [1.2.0] : 5 décembre 2026, durcissement de sécurité
 
 Ticket #25, PR #48. Chaque mesure est reliée à sa preuve dans le [modèle de menaces](docs/security/threat-model.md).
@@ -30,6 +24,24 @@ Ticket #25, PR #48. Chaque mesure est reliée à sa preuve dans le [modèle de m
 
 - Modèle de menaces STRIDE, une preuve par mesure (`f98033e`).
 - Politique de signalement des vulnérabilités, [SECURITY.md](SECURITY.md) (`96b8a1d`).
+
+### Ajouté
+
+Tickets #11, #22, #33 et #23, PR #49, #54, #50 et #51, fusionnées sous le moteur 1.2.0 :
+
+- Design system reproduit des quatre maquettes de référence : couleurs mesurées au pixel, thèmes clair et sombre, polices Geist et IBM Plex Mono, page `/design` (`185ac20`) ; cadre de l'application, barre latérale sur ordinateur et onglets sur téléphone (`81816c0`) ; écran Vue d'ensemble (`96ab5e8`) ; pages existantes dans ce cadre, adresses et texte inchangés ; page 404 en français (`3473522`). PR #49, 24 commits de `7e011bb` à `3473522`.
+- Outillage Claude Code du dépôt : `CLAUDE.md`, hooks testés (garde-fou shell, fichiers protégés, format après édition), skills et agents du projet. PR #54, 7 commits de `6497e26` à `a28b513`.
+- Pitch : scripts du duel, de la démo et de la finale, questions probables du jury, chiffres vérifiés dans leurs sources, découpage et sous-titres de la vidéo. PR #50, 8 commits de `0fede07` à `f27319b`.
+- README qui présente le produit, chaque affirmation reliée au code ; architecture C4 en Mermaid ; décisions d'architecture ADR-0001 à ADR-0004 ; ce journal ; guide de contribution complété ; licence MIT. PR #51.
+
+### Corrigé
+
+Tickets #11, #56 et #55, PR #49, #58 et #57 :
+
+- Un formulaire envoyé vide est refusé (422, message en français) au lieu de recevoir « Aucun signal majeur détecté » (`66459ae`).
+- Hors ligne, l'atelier affiche « Connexion impossible. Réessayez. » au lieu de « Failed to fetch » (`1950292`).
+- Le résumé du verdict garde les sigles et les noms propres : « le RIB a changé », « compte en Lituanie » (`18c62ae`).
+- L'âge d'un domaine de démonstration ne varie plus d'un jour selon la milliseconde de l'analyse (`c892940`).
 
 ## [1.1.0] : 5 décembre 2026, red team
 
