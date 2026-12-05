@@ -126,6 +126,7 @@ export async function analyzePayment(
     authentication: parseAuthenticationResults(request.email.authenticationResults),
     domain: null,
     domainSimulated: false,
+    attachmentName: options.attachment?.name ?? null,
     now: deps.clock?.now() ?? new Date(),
   };
   emit({ type: "stage", stage: "parse", status: "done" });

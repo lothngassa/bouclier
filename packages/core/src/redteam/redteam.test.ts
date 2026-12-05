@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SCENARIO_REQUESTS } from "../demo/scenarios.ts";
+import { SCENARIO_REQUESTS, stubReviewer } from "../demo/scenarios.ts";
 import { analyzePayment } from "../engine/pipeline.ts";
 import { RED_TEAM_CORPUS, redTeamDependencies } from "./corpus.ts";
 
@@ -105,6 +105,23 @@ describe("red team : chaque contournement trouvé a son test", () => {
       evidence: { field: "replyTo", quote: "lumen-impresion.fr" },
     });
     expect(report.verdict).toBe("stop");
+  });
+
+  it("RT-10 : une facture jointe non lue n'obtient plus de feu vert", async () => {
+    const { report, alerts } = await attack("RT-10");
+    expect(alerts).toEqual(["BCL-MSG-005"]);
+    expect(report.verdict).toBe("verify");
+    expect(report.actions.join(" ")).toMatch(/RIB de la facture jointe/);
+  });
+
+  it("RT-10 : avec la relecture IA, la pièce jointe est lue et la règle de repli se tait", async () => {
+    const c = RED_TEAM_CORPUS.find((x) => x.id === "RT-10");
+    const report = await analyzePayment(
+      c?.request ?? SCENARIO_REQUESTS.genuineInvoice,
+      redTeamDependencies({ reviewer: stubReviewer() }),
+      { attachment: { name: "f.pdf", mediaType: "application/pdf", data: "JVBERi0=" } },
+    );
+    expect(report.findings.some((f) => f.ruleId === "BCL-MSG-005")).toBe(false);
   });
 
   it("RT-09 : synonymes et apostrophes courbes déclenchent les mêmes règles", async () => {

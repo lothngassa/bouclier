@@ -116,9 +116,30 @@ export const messagePretext = patternRule({
   weight: 0.1,
 });
 
+export const messageUnreadAttachment: DetectionRule = {
+  id: "BCL-MSG-005",
+  category: "message",
+  name: "Pièce jointe non lue",
+  checks: "Signale une facture jointe que le moteur n'a pas pu lire, faute de relecture par l'IA.",
+  rationale:
+    "Le RIB frauduleux peut ne figurer que sur la facture jointe : sans la lire, un message anodin ne prouve rien.",
+  maxSeverity: "medium",
+  stage: "message",
+  evaluate(ctx) {
+    if (!ctx.attachmentName) return null;
+    return {
+      severity: "medium",
+      title: "Facture jointe non lue",
+      detail: `${ctx.attachmentName} n'a pas pu être lue : le RIB qu'elle porte n'a pas été vérifié.`,
+      weight: 0.2,
+    };
+  },
+};
+
 export const MESSAGE_RULES = [
   messageBankChange,
   messageUrgency,
   messageDiscouragesVerification,
   messagePretext,
+  messageUnreadAttachment,
 ] as const;
