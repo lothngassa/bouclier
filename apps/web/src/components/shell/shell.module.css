@@ -53,6 +53,33 @@
   color: var(--text-secondary);
 }
 
+/* ---------------------------------------------------------------- Boutons ronds des écrans */
+
+.actions {
+  display: flex;
+  gap: calc(22 * var(--u));
+}
+.round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(69 * var(--u));
+  height: calc(69 * var(--u));
+  border-radius: 50%;
+  border: 1px solid var(--round-line);
+  background: var(--round-bg);
+  color: var(--text-primary);
+  box-shadow: var(--round-shadow);
+  transition: background-color var(--motion-base) var(--motion-ease);
+}
+.round:hover {
+  background: var(--bg-secondary);
+}
+.roundIcon {
+  width: calc(29 * var(--u));
+  height: calc(29 * var(--u));
+}
+
 /* ---------------------------------------------------------------- Barre latérale (ordinateur) */
 
 .sidebar {
@@ -296,12 +323,18 @@ a.navItem:hover {
  * sombre, textes secondaires gris neutre ; en clair, barre d'onglets blanche et plate.
  */
 :global([data-theme="dark"]) .app {
+  --round-bg: #040a16;
+  --round-line: #1a2337;
+  --round-shadow: none;
   --phone-bg: #040a1b;
   --phone-text-soft: #e6e9ef;
   --tabbar-bg: color-mix(in srgb, #040a1b 92%, transparent);
   --tabbar-line: var(--border-primary);
 }
 :global([data-theme="light"]) .app {
+  --round-bg: #fbfcfe;
+  --round-line: #e3eaf5;
+  --round-shadow: 0 6px 18px rgb(16 40 80 / 0.06);
   --phone-bg: #f8fafe;
   --header-rule: #e1e7f0;
   --tabbar-bg: rgb(255 255 255 / 0.94);
