@@ -60,7 +60,8 @@ où, et pourquoi c'est grave. Les règles se testent une par une, et il n'existe
 vrais mails de fraude pour entraîner un modèle. L'IA vient en second lecteur, pas en juge.
 
 **10. Ça marche sur un vrai mail, pas seulement sur vos démos ?**
-Oui : l'onglet « Email original » accepte le mail brut copié depuis la messagerie, en-têtes compris.
+Oui : le bouton « Email original », dans le bloc « Le message reçu », accepte le mail brut copié
+depuis la messagerie, en-têtes compris.
 Bouclier y lit le chemin de retour et les résultats d'authentification (SPF, DKIM, DMARC) posés par
 le serveur de réception. Les domaines inconnus sont interrogés en direct, dans le DNS public et le
 registre.
@@ -88,7 +89,8 @@ directe dans la messagerie est la suite logique, une fois le moteur éprouvé.
 **15. Où est l'IA ?**
 Le verdict vient de dix-neuf règles déterministes. Une relecture par Claude est codée et testée avec
 des relecteurs simulés (`packages/infra/src/ai/claude-reviewer.test.ts`) ; son activation en
-production est le ticket #21, ce qui explique la mention « Revue IA non configurée » sous le rapport.
+production est le ticket #21, ce qui explique la mention « Revue IA non configurée » au bas du
+rapport, et la ligne « Relecture IA (Claude) » à « +0 point » dans « Ce qui fait monter le risque ».
 Elle peut ajouter une alerte, jamais en retirer une.
 **[si #21]** : « Claude relit chaque message en production : il peut ajouter une alerte, jamais en
 retirer une. »
