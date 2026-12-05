@@ -264,7 +264,7 @@ export function Workbench() {
             className="group flex w-full items-center justify-between rounded-md bg-ink px-5 py-3.5 text-[15px] font-medium text-sheet transition hover:bg-ink-2 disabled:opacity-60"
           >
             <span>{state.phase === "running" ? "Analyse en cours…" : "Analyser la demande"}</span>
-            <kbd className="font-mono text-[11px] text-sheet/50">Ctrl ↵</kbd>
+            <kbd className="font-mono text-[11px] text-sheet/60">Ctrl ↵</kbd>
           </button>
           {state.error && (
             <p
