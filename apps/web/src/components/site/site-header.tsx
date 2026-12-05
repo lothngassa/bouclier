@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import styles from "./site.module.css";
 import { Wordmark } from "./wordmark";
 
 const NAV = [
@@ -8,27 +10,28 @@ const NAV = [
   { href: "/urgence", label: "J'ai déjà payé" },
 ] as const;
 
+/**
+ * En-tête du site. Les quatre liens n'apparaissent qu'à partir de 1 024 px, où ils tiennent sur
+ * une ligne : en dessous, l'en-tête débordait (recette de #11, 770 px de contenu à 768).
+ */
 export function SiteHeader() {
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-rule bg-paper/85 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
+    <header className={styles.header}>
+      <div className={`${styles.wrap} ${styles.headerRow}`}>
         <Wordmark />
-        <nav
-          aria-label="Navigation principale"
-          className="hidden items-center gap-7 text-[13.5px] text-ink-2 md:flex"
-        >
+        <nav aria-label="Navigation principale" className={styles.nav}>
           {NAV.map((item) => (
-            <Link key={item.href} href={item.href} className="transition-colors hover:text-ink">
+            <Link key={item.href} href={item.href}>
               {item.label}
             </Link>
           ))}
         </nav>
-        <Link
-          href="/analyser"
-          className="rounded-full bg-ink px-4 py-1.5 text-[13px] font-medium text-sheet transition hover:bg-ink-2"
-        >
-          Vérifier un RIB
-        </Link>
+        <div className={styles.actions}>
+          <ThemeToggle className={styles.round} iconClassName={styles.roundIcon} />
+          <Link href="/analyser" className={styles.cta}>
+            Vérifier un RIB
+          </Link>
+        </div>
       </div>
     </header>
   );

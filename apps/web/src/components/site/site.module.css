@@ -1,0 +1,210 @@
+/*
+ * En-tête et pied du site public (accueil, /design, page 404), dans le langage du design system :
+ * logo de l'application, bouton clair / sombre rond, appel en bouton bleu. Planche validée par Loth
+ * le 6 décembre 2026 (benchmark-design/planches/13-accueil).
+ */
+
+.wrap {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 2rem;
+}
+
+/* ---------------------------------------------------------------- Marque */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.brandShield {
+  width: 1.9rem;
+  height: 2.2rem;
+  flex: none;
+}
+.brandText {
+  display: flex;
+  flex-direction: column;
+}
+.brandName {
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.brandTag {
+  margin-top: 0.3rem;
+  font-size: 0.56rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.32em;
+  color: var(--text-secondary);
+}
+
+/* ---------------------------------------------------------------- En-tête */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-primary) 82%, transparent);
+  backdrop-filter: blur(12px);
+}
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  height: 4.5rem;
+}
+.nav {
+  display: none;
+  gap: 2rem;
+  font-size: 14.5px;
+  color: var(--text-secondary);
+}
+.nav a {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--motion-base) var(--motion-ease);
+}
+.nav a:hover {
+  color: var(--text-primary);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--border-primary);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color var(--motion-base) var(--motion-ease);
+}
+.round:hover {
+  background: var(--bg-secondary);
+}
+.roundIcon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.cta {
+  display: none;
+  align-items: center;
+  height: 2.5rem;
+  padding: 0 1.15rem;
+  border-radius: 999px;
+  background: var(--gradient-button);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-on-brand);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: filter var(--motion-base) var(--motion-ease);
+}
+.cta:hover {
+  filter: brightness(1.08);
+}
+
+/* ---------------------------------------------------------------- Pied */
+
+.footer {
+  margin-top: 6rem;
+  border-top: 1px solid var(--border-subtle);
+}
+.footerGrid {
+  display: grid;
+  gap: 1.8rem;
+  padding-top: 3rem;
+  padding-bottom: 3.5rem;
+}
+.footerNote {
+  max-width: 24rem;
+  margin-top: 1rem;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+.footerTitle {
+  margin-bottom: 0.9rem;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.footerLinks {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.footerLinks a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color var(--motion-base) var(--motion-ease);
+}
+.footerLinks a:hover {
+  color: var(--text-primary);
+}
+.footerMuted {
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------- Téléphone */
+
+@media (max-width: 47.99rem) {
+  .wrap {
+    padding-inline: 1.25rem;
+  }
+  .headerRow {
+    height: 4rem;
+  }
+  .brandName {
+    font-size: 1.3rem;
+  }
+}
+
+/* ---------------------------------------------------------------- Tablette et plus */
+
+@media (min-width: 48rem) {
+  .cta {
+    display: inline-flex;
+  }
+  .footerGrid {
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 2.5rem;
+  }
+}
+
+/* Les quatre liens tiennent avec le logo et les deux actions à partir de 1 024 px. */
+@media (min-width: 64rem) {
+  .nav {
+    display: flex;
+    gap: 1.5rem;
+  }
+}
+@media (min-width: 80rem) {
+  .nav {
+    gap: 2rem;
+  }
+}
+
+@media print {
+  .header,
+  .footer {
+    display: none;
+  }
+}
