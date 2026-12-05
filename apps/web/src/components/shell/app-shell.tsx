@@ -8,7 +8,7 @@ import styles from "./shell.module.css";
 
 /**
  * Cadre de l'application : barre latérale sur ordinateur, en-tête et barre d'onglets sur
- * téléphone (maquettes de référence). Les pages existantes du site gardent leur propre cadre.
+ * téléphone (maquettes de référence). La page de présentation garde le cadre du site.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
