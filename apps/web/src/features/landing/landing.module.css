@@ -1,0 +1,208 @@
+/*
+ * Page d'accueil : éléments communs aux sections (largeur, sur-titres, titres, boutons, sources).
+ * Planche validée par Loth le 6 décembre 2026 (benchmark-design/planches/13-accueil, variante B).
+ * Toutes les couleurs viennent des jetons de globals.css ; rouge, ambre et vert restent aux verdicts.
+ */
+
+.wrap {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 2rem;
+}
+
+.kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------- Sections */
+
+.section {
+  padding-top: 6.5rem;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+}
+.title {
+  max-width: 36rem;
+  margin: 0.8rem 0 0;
+  font-size: 2.6rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.intro {
+  max-width: 34rem;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+/* ---------------------------------------------------------------- Boutons et liens */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  height: 3.25rem;
+  padding: 0 1.6rem;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    filter var(--motion-base) var(--motion-ease),
+    background-color var(--motion-base) var(--motion-ease);
+}
+.btn svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+}
+.btnPrimary {
+  background: var(--gradient-button);
+  box-shadow: var(--elevation-raised);
+  color: var(--text-on-brand);
+}
+.btnPrimary:hover {
+  filter: brightness(1.08);
+}
+.btnGhost {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+.btnGhost:hover {
+  background: var(--bg-secondary);
+}
+.linkArrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.linkArrow svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  transition: transform var(--motion-base) var(--motion-ease);
+}
+.linkArrow:hover svg {
+  transform: translateX(3px);
+}
+
+/* ---------------------------------------------------------------- Source d'un chiffre */
+
+.source {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.35rem;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.source a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 500;
+  color: var(--brand-ink);
+  text-decoration: none;
+}
+.source a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.source svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex: none;
+}
+
+/* ---------------------------------------------------------------- Appel final */
+
+.final {
+  position: relative;
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  margin-top: 6.5rem;
+  padding: 3.6rem 3.4rem;
+  overflow: hidden;
+  border: 1px solid var(--border-band);
+  border-radius: 1.5rem;
+  background: var(--gradient-band);
+}
+.final::after {
+  content: "";
+  position: absolute;
+  top: -10rem;
+  right: -6rem;
+  width: 34rem;
+  height: 34rem;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, var(--brand-glow), transparent);
+  pointer-events: none;
+}
+.finalTitle {
+  position: relative;
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.finalActions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.1rem 1.6rem;
+}
+
+@media (min-width: 64rem) {
+  .final {
+    grid-template-columns: 1.4fr 1fr;
+  }
+  .finalActions {
+    justify-content: flex-end;
+  }
+}
+
+/* ---------------------------------------------------------------- Téléphone */
+
+@media (max-width: 47.99rem) {
+  .wrap {
+    padding-inline: 1.25rem;
+  }
+  .section {
+    padding-top: 4.5rem;
+  }
+  .title {
+    font-size: 2rem;
+  }
+  .final {
+    margin-top: 4.5rem;
+    padding: 2.2rem 1.4rem;
+  }
+  .finalTitle {
+    font-size: 1.9rem;
+  }
+  .finalActions .btn {
+    width: 100%;
+  }
+}
