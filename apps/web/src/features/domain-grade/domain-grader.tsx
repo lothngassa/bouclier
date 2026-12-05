@@ -10,6 +10,7 @@ import { AlertCircleIcon, InboxIcon, RetryIcon, SendIcon, ShieldCheckIcon } from
 import {
   type CheckCard,
   checkCards,
+  EMPTY_DOMAIN,
   fixesHeading,
   fixesMessage,
   type GradeResult,
@@ -46,7 +47,12 @@ export function DomainGrader() {
 
   async function check(value: string) {
     const target = value.trim();
-    if (!target) return;
+    if (!target) {
+      setFieldError(EMPTY_DOMAIN);
+      setState({ phase: "idle" });
+      input.current?.focus();
+      return;
+    }
     const id = ++run.current;
     setDomain(target);
     setFieldError(null);
