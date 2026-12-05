@@ -13,7 +13,7 @@ export {
   type StageId,
 } from "./engine/pipeline.ts";
 export { riskScore, verdictFor, noisyOr, THRESHOLDS, AI_RISK_CAP } from "./engine/scoring.ts";
-export { HEADLINES, playbook } from "./engine/explain.ts";
+export { HEADLINES, NO_GUARANTEE, playbook } from "./engine/explain.ts";
 
 export { RULES, ruleCatalog } from "./rules/registry.ts";
 export type { DetectionRule, RuleContext, RuleHit } from "./rules/rule.ts";
