@@ -57,8 +57,11 @@ export interface DetectionRule {
   readonly maxSeverity: AlertSeverity;
   /** Étape du pipeline. local : instantané ; domain : après l'enquête DNS ; message : texte. */
   readonly stage: "local" | "domain" | "message";
-  /** Vrai si la règle ne sert qu'en l'absence de relecture par l'IA (pièce jointe non lue). */
-  readonly onlyWithoutReview?: boolean;
+  /**
+   * Vrai si la règle ne sert que tant que la facture jointe n'est pas lue : pas de relecture par
+   * l'IA, ou une relecture qui n'en a tiré aucun IBAN.
+   */
+  readonly onlyIfInvoiceUnread?: boolean;
   evaluate(ctx: RuleContext): RuleHit | null;
 }
 

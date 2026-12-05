@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { SCENARIO_REQUESTS, stubReviewer } from "../demo/scenarios.ts";
+import { SCENARIO_REQUESTS, SUPPLIER, stubReviewer } from "../demo/scenarios.ts";
 import { analyzePayment } from "../engine/pipeline.ts";
 import { RED_TEAM_CORPUS, redTeamDependencies } from "./corpus.ts";
+
+const INVOICE = { name: "f.pdf", mediaType: "application/pdf", data: "JVBERi0=" } as const;
+const RT10 = RED_TEAM_CORPUS.find((x) => x.id === "RT-10")?.request ?? SCENARIO_REQUESTS.genuineInvoice;
 
 async function attack(id: string) {
   const c = RED_TEAM_CORPUS.find((x) => x.id === id);
@@ -35,18 +38,22 @@ describe("red team : le corpus entier", () => {
   });
 
   it("injection de prompt : une IA réduite au silence ne fait jamais baisser le risque", async () => {
-    // Un email piégé peut obtenir de l'IA « aucun signal ». Les règles du texte tournent
-    // quand même : le score avec cette IA ne descend jamais sous le score sans IA.
+    // Un email ou une facture piégés peuvent obtenir de l'IA « aucun signal » et aucun IBAN.
+    // Les règles du texte tournent quand même, et la facture reste « non lue » : le score avec
+    // cette IA ne descend jamais sous le score sans IA, facture jointe ou non.
     const silenced = stubReviewer({ summary: "", signals: [] });
     const cases = [
       ...RED_TEAM_CORPUS.map((c) => [c.id, c.request] as const),
       ...Object.entries(SCENARIO_REQUESTS),
     ];
     for (const [id, request] of cases) {
-      const without = await analyzePayment(request, redTeamDependencies());
-      const muted = await analyzePayment(request, redTeamDependencies({ reviewer: silenced }));
-      expect(muted.score, id).toBeGreaterThanOrEqual(without.score);
-      expect(RANK[muted.verdict], id).toBeGreaterThanOrEqual(RANK[without.verdict]);
+      for (const options of [{}, { attachment: INVOICE }]) {
+        const label = `${id}${options.attachment ? " + facture" : ""}`;
+        const without = await analyzePayment(request, redTeamDependencies(), options);
+        const muted = await analyzePayment(request, redTeamDependencies({ reviewer: silenced }), options);
+        expect(muted.score, label).toBeGreaterThanOrEqual(without.score);
+        expect(RANK[muted.verdict], label).toBeGreaterThanOrEqual(RANK[without.verdict]);
+      }
     }
   });
 
@@ -159,14 +166,20 @@ describe("red team : chaque contournement trouvé a son test", () => {
     expect(report.actions.join(" ")).toMatch(/RIB de la facture jointe/);
   });
 
-  it("RT-10 : avec la relecture IA, la pièce jointe est lue et la règle de repli se tait", async () => {
-    const c = RED_TEAM_CORPUS.find((x) => x.id === "RT-10");
-    const report = await analyzePayment(
-      c?.request ?? SCENARIO_REQUESTS.genuineInvoice,
-      redTeamDependencies({ reviewer: stubReviewer() }),
-      { attachment: { name: "f.pdf", mediaType: "application/pdf", data: "JVBERi0=" } },
-    );
+  it("RT-10 : un IBAN lu par l'IA sur la facture fait taire la règle de repli", async () => {
+    const reader = stubReviewer({ extracted: { iban: SUPPLIER.iban, amount: null, supplierName: null } });
+    const report = await analyzePayment(RT10, redTeamDependencies({ reviewer: reader }), {
+      attachment: INVOICE,
+    });
     expect(report.findings.some((f) => f.ruleId === "BCL-MSG-005")).toBe(false);
+  });
+
+  it("RT-10 : une relecture qui ne lit aucun IBAN sur la facture garde l'alerte", async () => {
+    const report = await analyzePayment(RT10, redTeamDependencies({ reviewer: stubReviewer() }), {
+      attachment: INVOICE,
+    });
+    expect(report.findings.some((f) => f.ruleId === "BCL-MSG-005")).toBe(true);
+    expect(report.verdict).toBe("verify");
   });
 
   it("RT-09 : synonymes et apostrophes courbes déclenchent les mêmes règles", async () => {
