@@ -13,6 +13,35 @@ async function attack(id: string) {
   return { report, alerts };
 }
 
+const RANK = { clear: 0, verify: 1, stop: 2 } as const;
+
+describe("red team : le corpus entier", () => {
+  it.each(RED_TEAM_CORPUS.map((c) => [c.id, c.technique, c.expected] as const))(
+    "%s (%s) atteint au moins le verdict « %s »",
+    async (id, _technique, expected) => {
+      const { report } = await attack(id);
+      expect(RANK[report.verdict]).toBeGreaterThanOrEqual(RANK[expected]);
+    },
+  );
+
+  it("chaque preuve citée figure mot pour mot dans le message", async () => {
+    for (const c of RED_TEAM_CORPUS) {
+      const { report } = await attack(c.id);
+      for (const f of report.findings) {
+        if (!f.evidence || f.evidence.field === "iban") continue;
+        expect(c.request.email[f.evidence.field] ?? "", `${c.id} ${f.ruleId}`).toContain(f.evidence.quote);
+      }
+    }
+  });
+
+  it("aucune régression : la vraie facture reste sans alerte", async () => {
+    const report = await analyzePayment(SCENARIO_REQUESTS.genuineInvoice, redTeamDependencies());
+    expect(report.verdict).toBe("clear");
+    expect(report.score).toBe(0);
+    expect(report.findings.filter((f) => f.severity !== "pass")).toEqual([]);
+  });
+});
+
 describe("red team : chaque contournement trouvé a son test", () => {
   it("RT-01 : un IBAN coupé par des tirets est lu et comparé au RIB habituel", async () => {
     const { report, alerts } = await attack("RT-01");
