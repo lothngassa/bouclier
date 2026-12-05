@@ -40,10 +40,10 @@ export function BrandShield({ className }: { className?: string }) {
 
 export function BrandMark() {
   return (
-    <Link href="/" className={styles.brand} aria-label="Bouclier, accueil du site">
+    <Link href="/" className={styles.brand} aria-label="Bouclier Proof Engine, accueil du site">
       <BrandShield className={styles.brandShield} />
       <span className={styles.brandText}>
-        <span className={styles.brandName}>Bouclier</span>
+        <span className={styles.brandName}>Bouclier</span>{" "}
         <span className={styles.brandTag}>PROOF ENGINE</span>
       </span>
     </Link>

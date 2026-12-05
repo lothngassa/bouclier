@@ -22,7 +22,6 @@ import {
   ScoreRing,
   TrendChart,
   VERDICT_HEADLINE,
-  VERDICT_LABEL,
   VerdictBadge,
   VerdictPill,
 } from "@/features/overview/parts";
@@ -146,14 +145,10 @@ export default async function OverviewPage() {
                 const Glyph = ROW_ICON[row.icon];
                 return (
                   <li key={row.id}>
-                    <Link
-                      href="/analyser"
-                      className={styles.row}
-                      aria-label={`${row.name}, ${formatEuros(row.amount)}, ${VERDICT_LABEL[row.verdict]}`}
-                    >
+                    <Link href="/analyser" className={styles.row}>
                       <Glyph className={styles.rowIcon} strokeWidth={1.6} />
-                      <span className={styles.rowName}>{row.name}</span>
-                      <span className={styles.rowAmount}>{formatEuros(row.amount)}</span>
+                      <span className={styles.rowName}>{row.name}</span>{" "}
+                      <span className={styles.rowAmount}>{formatEuros(row.amount)}</span>{" "}
                       <VerdictPill verdict={row.verdict} className={styles.rowPill} />
                       <ChevronRightIcon className={styles.rowChevron} strokeWidth={2} />
                     </Link>
