@@ -244,8 +244,10 @@ a.navItem:hover {
   color: var(--text-on-brand);
   box-shadow: var(--elevation-raised);
 }
+/* Écran pas encore livré : grisé, pour qu'un clic sans effet ne passe pas pour un bogue. */
 .navItem[aria-disabled="true"] {
   cursor: default;
+  opacity: 0.45;
 }
 
 .sideFoot {
@@ -368,6 +370,7 @@ a.navItem:hover {
 }
 .tab[aria-disabled="true"] {
   cursor: default;
+  opacity: 0.45;
 }
 
 /* ---------------------------------------------------------------- Ordinateur */
