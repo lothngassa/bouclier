@@ -32,10 +32,11 @@ réponse s'y ajoutent, d'où l'écart avec la cible.
 ## Liste de contrôle, le matin du passage
 
 1. **Production** : ouvrir `https://bouclier-jet.vercel.app`, lancer « DÉMO 01 » dans l'atelier,
-   vérifier l'indice 99, « Stop. Ne payez pas. » et 11 signaux. Si une valeur a changé, corriger les
-   scripts avant de répéter.
-2. **Libellés** : après la fusion de l'atelier (#14) et de la page publique (#13, #31), relire les
-   libellés cités entre guillemets dans [demo-2-minutes.md](demo-2-minutes.md).
+   vérifier l'anneau à 99, « STOP », « Ne payez pas. » et « 11 signaux relevés ». Si une valeur a
+   changé, corriger les scripts avant de répéter.
+2. **Libellés** : relus le 6 décembre 2026 après la fusion de l'atelier (#14). À relire après la
+   fusion de la page publique (#13, #31), dans [demo-2-minutes.md](demo-2-minutes.md) et
+   [duel-1-minute.md](duel-1-minute.md) (section « l'angle mort » de l'accueil).
 3. **Domaine de la démo** : le tester en production, relire sa note, adapter les deux phrases du test
    de domaine si elle a changé.
 4. **Relecture IA** : si le ticket #21 est fusionné, rechronométrer la démo et dire les lignes
