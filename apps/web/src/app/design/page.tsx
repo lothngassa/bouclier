@@ -43,7 +43,17 @@ function SectionTitle({ index, title, children }: { index: string; title: string
   );
 }
 
-function Swatch({ name, role, value }: { name: string; role: string; value: string }) {
+function Swatch({
+  name,
+  role,
+  value,
+  source,
+}: {
+  name: string;
+  role: string;
+  value: string;
+  source: string;
+}) {
   return (
     <li className="flex items-center gap-3">
       <span
@@ -54,6 +64,9 @@ function Swatch({ name, role, value }: { name: string; role: string; value: stri
         <span className="block truncate text-[13px] font-medium text-fg">{role}</span>
         <span className="block font-mono text-[11.5px] text-fg-3">
           --{name} <span className="text-fg-2">{value.toUpperCase()}</span>
+        </span>
+        <span className="block truncate text-[11px] text-fg-3" title={source}>
+          {source}
         </span>
       </span>
     </li>
@@ -136,7 +149,13 @@ function ThemePanel({ theme }: { theme: ThemeName }) {
             <p className="mb-3 font-mono text-[11px] tracking-[0.16em] text-fg-3 uppercase">{title}</p>
             <ul className="grid gap-3 sm:grid-cols-2">
               {COLOR_TOKENS.filter((token) => token.group === group).map((token) => (
-                <Swatch key={token.name} name={token.name} role={token.role} value={token[theme]} />
+                <Swatch
+                  key={token.name}
+                  name={token.name}
+                  role={token.role}
+                  value={token[theme]}
+                  source={token.source}
+                />
               ))}
             </ul>
           </div>
