@@ -51,7 +51,7 @@ flowchart TB
 
   subgraph bouclier ["Bouclier"]
     direction TB
-    web["<b>Application web</b><br/>[Conteneur : React 19, dans le navigateur]<br/>Atelier d'analyse, test de domaine,<br/>catalogue des règles, procédure d'urgence"]:::system
+    web["<b>Application web</b><br/>[Conteneur : React 19, dans le navigateur]<br/>Vue d'ensemble, atelier d'analyse, test de domaine,<br/>catalogue des règles, procédure d'urgence"]:::system
     server["<b>Serveur Next.js 16</b><br/>[Conteneur : fonctions Vercel]<br/>Rend les pages et sert l'API publique /api/v1,<br/>exécute le moteur de détection"]:::system
   end
 
@@ -204,22 +204,24 @@ La branche `main` n'accepte que des pull requests, fusionnées par rebase, aprè
 
 ## Où vit le code
 
-| Dossier                          | Contenu                                                                                                    |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `packages/core/src/model`        | Vocabulaire du domaine : demande de paiement, constat, rapport                                             |
-| `packages/core/src/parsing`      | Lecture de l'email original, des IBAN et RIB, des adresses et des domaines                                 |
-| `packages/core/src/similarity`   | Détection des domaines sosies : extension, sous-domaine, lettres confondables, faute de frappe, mot ajouté |
-| `packages/core/src/rules`        | Les 19 règles et leur registre, source du catalogue public                                                 |
-| `packages/core/src/engine`       | Pipeline, score, explications                                                                              |
-| `packages/core/src/domain-grade` | Note d'usurpabilité d'un domaine, de A à F                                                                 |
-| `packages/core/src/ports`        | Interfaces vers le DNS, le registre, le relecteur et l'horloge                                             |
-| `packages/core/src/demo`         | Doublures déterministes et les trois scénarios de démonstration                                            |
-| `packages/core/src/redteam`      | Corpus de dix emails de contournement et leurs tests                                                       |
-| `packages/infra/src`             | Adaptateurs DNS-over-HTTPS, RDAP, Claude, décorateurs de démonstration, assemblage                         |
-| `apps/web/src/app`               | Pages et routes de l'API                                                                                   |
-| `apps/web/src/server`            | Racine de composition, gardes de requête, schémas, erreurs et limitation de débit                          |
-| `apps/web/src/features`          | Écrans : atelier d'analyse, test de domaine, accueil                                                       |
-| `scripts`                        | Smoke test, garde-fou contre les secrets, crochet commitlint                                               |
+| Dossier                                      | Contenu                                                                                                                         |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/core/src/model`                    | Vocabulaire du domaine : demande de paiement, constat, rapport                                                                  |
+| `packages/core/src/parsing`                  | Lecture de l'email original, des IBAN et RIB, des adresses et des domaines                                                      |
+| `packages/core/src/similarity`               | Détection des domaines sosies : extension, sous-domaine, lettres confondables, faute de frappe, mot ajouté                      |
+| `packages/core/src/rules`                    | Les 19 règles et leur registre, source du catalogue public                                                                      |
+| `packages/core/src/engine`                   | Pipeline, score, explications                                                                                                   |
+| `packages/core/src/domain-grade`             | Note d'usurpabilité d'un domaine, de A à F                                                                                      |
+| `packages/core/src/ports`                    | Interfaces vers le DNS, le registre, le relecteur et l'horloge                                                                  |
+| `packages/core/src/demo`                     | Doublures déterministes et les trois scénarios de démonstration                                                                 |
+| `packages/core/src/redteam`                  | Corpus de dix emails de contournement et leurs tests                                                                            |
+| `packages/infra/src`                         | Adaptateurs DNS-over-HTTPS, RDAP, Claude, décorateurs de démonstration, assemblage                                              |
+| `apps/web/src/app`                           | Pages et routes de l'API : `(site)` pour l'accueil et `/design`, `(app)` pour les écrans de l'application, `api` pour `/api/v1` |
+| `apps/web/src/server`                        | Racine de composition, gardes de requête, schémas, erreurs et limitation de débit                                               |
+| `apps/web/src/features`                      | Écrans : Vue d'ensemble, atelier d'analyse, test de domaine, accueil                                                            |
+| `apps/web/src/components/shell`              | Cadre de l'application : barre latérale, onglets du téléphone, ligne haute de chaque écran                                      |
+| `apps/web/src/design`, `apps/web/src/styles` | Design system : couleurs mesurées sur les maquettes, thèmes clair et sombre, contrastes calculés et testés ; page `/design`     |
+| `scripts`                                    | Smoke test, garde-fou contre les secrets, crochet commitlint                                                                    |
 
 ## Limites connues
 
