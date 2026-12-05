@@ -62,6 +62,11 @@ describe("parseRawEmail", () => {
     expect(parseRawEmail(html).body).toBe("Bonjour\nRIB joint");
   });
 
+  it("décode les entités HTML une seule fois, comme un client mail", () => {
+    const email = "From: a@b.fr\nContent-Type: text/html\n\n<p>A &amp;lt; B &lt; C &amp; D</p>";
+    expect(parseRawEmail(email).body).toBe("A &lt; B < C & D");
+  });
+
   it("supporte un email sans corps", () => {
     expect(parseRawEmail("From: a@b.fr\nSubject: vide").body).toBe("");
   });
