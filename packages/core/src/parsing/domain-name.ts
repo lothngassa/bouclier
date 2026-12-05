@@ -73,9 +73,31 @@ export function isFreeMailProvider(domain: string): boolean {
  * l'adresse du vrai fournisseur dans le nom affiché, "Lumen <factures@lumen.fr>" <x@autre.com>,
  * pour que la première adresse lue soit la bonne.
  */
+/**
+ * Retire les passages entre guillemets, échappements compris, en un seul passage linéaire.
+ * Une expression régulière relancerait la recherche à chaque guillemet échappé : quadratique
+ * sur un en-tête piégé. Un guillemet jamais refermé laisse la suite telle quelle.
+ */
+function withoutQuotedStrings(header: string): string {
+  let out = "";
+  let quoteStart = -1;
+  for (let i = 0; i < header.length; i++) {
+    const ch = header.charAt(i);
+    if (quoteStart >= 0) {
+      if (ch === "\\") i++;
+      else if (ch === '"') quoteStart = -1;
+    } else if (ch === '"') {
+      quoteStart = i;
+    } else {
+      out += ch;
+    }
+  }
+  return quoteStart >= 0 ? out + header.slice(quoteStart) : out;
+}
+
 export function parseEmailAddress(header: string | undefined): EmailAddress | null {
   if (!header) return null;
-  const outsideQuotes = header.replace(/"(?:[^"\\]|\\.)*"/g, "");
+  const outsideQuotes = withoutQuotedStrings(header);
   const angle = [...outsideQuotes.matchAll(/<([^<>]+)>/g)].at(-1);
   const candidate = (angle?.[1] ?? header).trim().toLowerCase();
   const match = /^[^\s@<>"]+@([^\s@<>"]+\.[^\s@<>".]{2,})$/.exec(candidate);
@@ -93,7 +115,10 @@ export function displayedAddresses(header: string | undefined): EmailAddress[] {
   const real = header.lastIndexOf("<");
   if (real <= 0) return [];
   const display = header.slice(0, real);
-  return [...display.matchAll(/[^\s<>"@]+@[^\s<>"@]+\.[^\s<>"@.]{2,}/g)]
+  // Une adresse commence au début d'un mot : sans cette ancre, chaque position d'un long mot
+  // sans « @ » relancerait une lecture jusqu'à sa fin (quadratique). Les adresses trouvées
+  // restent les mêmes, puisque la recherche part de toute façon du début du mot.
+  return [...display.matchAll(/(?<![^\s<>"@])[^\s<>"@]+@[^\s<>"@]+\.[^\s<>"@.]{2,}/g)]
     .map((m) => parseEmailAddress(m[0]))
     .filter((a): a is EmailAddress => a !== null);
 }
