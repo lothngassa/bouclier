@@ -34,6 +34,22 @@ describe("red team : le corpus entier", () => {
     }
   });
 
+  it("injection de prompt : une IA réduite au silence ne fait jamais baisser le risque", async () => {
+    // Un email piégé peut obtenir de l'IA « aucun signal ». Les règles du texte tournent
+    // quand même : le score avec cette IA ne descend jamais sous le score sans IA.
+    const silenced = stubReviewer({ summary: "", signals: [] });
+    const cases = [
+      ...RED_TEAM_CORPUS.map((c) => [c.id, c.request] as const),
+      ...Object.entries(SCENARIO_REQUESTS),
+    ];
+    for (const [id, request] of cases) {
+      const without = await analyzePayment(request, redTeamDependencies());
+      const muted = await analyzePayment(request, redTeamDependencies({ reviewer: silenced }));
+      expect(muted.score, id).toBeGreaterThanOrEqual(without.score);
+      expect(RANK[muted.verdict], id).toBeGreaterThanOrEqual(RANK[without.verdict]);
+    }
+  });
+
   it("aucune régression : la vraie facture reste sans alerte", async () => {
     const report = await analyzePayment(SCENARIO_REQUESTS.genuineInvoice, redTeamDependencies());
     expect(report.verdict).toBe("clear");

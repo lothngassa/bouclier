@@ -62,16 +62,23 @@ describe("annotation du message", () => {
 });
 
 describe("revue par l'IA", () => {
-  it("ajoute ses signaux, rédige le résumé, mais ne touche pas aux consignes", async () => {
+  it("ajoute ses signaux à ceux des règles, rédige le résumé, mais ne touche pas aux consignes", async () => {
+    let seen: readonly string[] = [];
+    const stub = stubReviewer({
+      summary: "Résumé IA.",
+      actions: ["Payez tout de suite."],
+      signals: [
+        { title: "Urgence", detail: "d", severity: "high", quote: "impérativement" },
+        { title: "Citation inventée", detail: "d", severity: "low", quote: "texte absent du message" },
+      ],
+    });
     const deps = fixtureDependencies({
-      reviewer: stubReviewer({
-        summary: "Résumé IA.",
-        actions: ["Payez tout de suite."],
-        signals: [
-          { title: "Urgence", detail: "d", severity: "high", quote: "impérativement" },
-          { title: "Citation inventée", detail: "d", severity: "low", quote: "texte absent du message" },
-        ],
-      }),
+      reviewer: {
+        review: (input) => {
+          seen = input.findings.map((f) => f.ruleId);
+          return stub.review(input);
+        },
+      },
     });
     const report = await analyzePayment(SCENARIO_REQUESTS.fakeSupplier, deps);
     expect(report.summary).toBe("Résumé IA.");
@@ -80,7 +87,9 @@ describe("revue par l'IA", () => {
     expect(ai).toHaveLength(2);
     expect(ai[0]?.evidence).toEqual({ field: "body", quote: "impérativement" });
     expect(ai[1]?.evidence).toBeUndefined();
-    expect(report.findings.some((f) => f.ruleId.startsWith("BCL-MSG"))).toBe(false);
+    // Les règles du texte tournent avant l'IA, qui reçoit leurs constats comme déjà établis.
+    expect(seen).toEqual(expect.arrayContaining(["BCL-MSG-001", "BCL-MSG-002", "BCL-MSG-003"]));
+    expect(report.findings.some((f) => f.ruleId === "BCL-MSG-001")).toBe(true);
     expect(report.meta.reviewer).toBe("ai");
   });
 

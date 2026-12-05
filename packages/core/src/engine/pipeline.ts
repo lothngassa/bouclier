@@ -16,7 +16,7 @@ import type { DetectionRule, RuleContext } from "../rules/rule.ts";
 import { HEADLINES, fallbackSummary, playbook, summaryContradicts } from "./explain.ts";
 import { AI_WEIGHTS, riskScore, verdictFor } from "./scoring.ts";
 
-export const ENGINE_VERSION = "1.1.0";
+export const ENGINE_VERSION = "1.2.0";
 
 /**
  * Pipeline d'analyse : lecture, compte bancaire, expéditeur, domaine, message, verdict.
@@ -171,8 +171,15 @@ export async function analyzePayment(
     emit({ type: "stage", stage: "domain", status: "skipped" });
   }
 
-  // 5. Message : revue IA, ou règles de repli
+  // 5. Message : les règles du texte tournent toujours, puis l'IA relit. Elle reçoit leurs
+  // constats comme déjà établis et ne peut qu'en ajouter : un email piégé qui fait taire l'IA
+  // n'efface aucun signal déterministe.
   emit({ type: "stage", stage: "message", status: "running" });
+  const messageRules = byStage("message");
+  run(
+    messageRules.filter((r) => !r.onlyWithoutReview),
+    ctx,
+  );
   let review: MessageReview | null = null;
   let reviewerNote: string | undefined;
   if (deps.reviewer) {
@@ -207,7 +214,10 @@ export async function analyzePayment(
       run(byStage("local", "iban"), ctx);
     }
   } else {
-    run(byStage("message"), ctx);
+    run(
+      messageRules.filter((r) => r.onlyWithoutReview),
+      ctx,
+    );
   }
   emit({ type: "stage", stage: "message", status: "done", ...(reviewerNote ? { note: reviewerNote } : {}) });
 

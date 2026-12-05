@@ -2,10 +2,11 @@ import { findInText } from "../parsing/text.ts";
 import type { DetectionRule, RuleContext } from "./rule.ts";
 
 /**
- * Règles de repli sur le texte du message.
+ * Règles sur le texte du message.
  *
- * Elles ne s'exécutent que si la revue par l'IA est indisponible : le produit doit rester
- * utile sans réseau ni clé d'API. Chacune cite le passage exact qui l'a déclenchée.
+ * Elles s'exécutent toujours, avant la relecture par l'IA : le produit reste utile sans réseau
+ * ni clé d'API, et un email piégé qui ferait taire l'IA n'efface aucun de ces signaux.
+ * Chacune cite le passage exact qui l'a déclenchée.
  */
 
 interface PatternRuleSpec {
@@ -125,6 +126,7 @@ export const messageUnreadAttachment: DetectionRule = {
     "Le RIB frauduleux peut ne figurer que sur la facture jointe : sans la lire, un message anodin ne prouve rien.",
   maxSeverity: "medium",
   stage: "message",
+  onlyWithoutReview: true,
   evaluate(ctx) {
     if (!ctx.attachmentName) return null;
     return {
