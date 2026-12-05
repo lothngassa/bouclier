@@ -1,3 +1,4 @@
+import { analyzePayment } from "@bouclier/core";
 import { describe, expect, it, vi } from "vitest";
 import { DohDnsResolver, parseDmarcPolicy, parseSpfPolicy } from "./dns/doh-resolver.ts";
 import { withDnsFixtures, withRegistryFixtures } from "./fixtures/fixture-decorators.ts";
@@ -112,6 +113,32 @@ describe("fixtures de démonstration", () => {
     );
     expect(await registry.registeredAt("demo.fr")).toBe("2026-12-02T00:00:00.000Z");
     expect(await registry.registeredAt("vrai.fr")).toBe("real");
+  });
+
+  it("donnent le même âge quel que soit l'ordre des horloges (#55)", async () => {
+    // Le moteur lit son horloge avant celle des fixtures : 5 ms d'écart suffisaient à
+    // annoncer « 2 jours » pour un domaine de 3 jours.
+    const fixturesNow = new Date("2026-12-05T21:30:00.123Z");
+    const registry = withRegistryFixtures(
+      { registeredAt: () => Promise.resolve(null) },
+      { "demo.fr": fixture },
+      () => fixturesNow,
+    );
+    const report = await analyzePayment(
+      {
+        supplier: { domain: "demo.fr" },
+        email: { from: "compta@demo.fr", subject: "Facture", body: "Bonjour" },
+      },
+      {
+        dns: withDnsFixtures({ inspect: () => Promise.resolve(null) }, { "demo.fr": fixture }),
+        registry,
+        clock: { now: () => new Date(fixturesNow.getTime() - 5) },
+      },
+    );
+    expect(report.findings.find((f) => f.ruleId === "BCL-DOM-002")?.title).toBe(
+      "Domaine créé il y a 3 jours",
+    );
+    expect(report.domain?.registeredAt).toBe("2026-12-02T00:00:00.000Z");
   });
 
   it("la racine de composition active l'IA seulement avec une clé", () => {
