@@ -96,6 +96,17 @@ Le jury note sur 25 : l'idée, le produit, la démo, le pitch, le design et l'ex
 > Votre banque vérifie le nom. Bouclier lit le mail. Un second regard sur chaque RIB, avant le
 > virement.
 
+## Si le temps file
+
+À couper dans cet ordre, sans rien changer au reste :
+
+1. « Cybermalveillance.gouv.fr voit ces fraudes au virement bondir de 170 %, souvent après le
+   piratage d'une boîte mail. » (7 s)
+2. « Puis viendra la lecture directe dans la messagerie, avant même d'ouvrir le mail. » (5 s)
+3. « Et si l'on rappelle le numéro écrit dans le mail, on appelle le fraudeur. » (4 s)
+4. En dernier recours, le scénario 03 se dit sans le montrer : « La vraie facture du même
+   fournisseur sort à zéro. » (gain : 5 s de gestes)
+
 ## Les chiffres dits, et d'où ils viennent
 
 | Dit sur scène                                               | Source ([chiffres-et-sources.md](chiffres-et-sources.md))                                                              |

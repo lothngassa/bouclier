@@ -79,6 +79,14 @@ un fraudeur peut écrire en son nom**.
 > Un mail, une seconde pour savoir s'il faut payer. Un domaine, un enregistrement pour ne plus servir
 > d'appât. C'est Bouclier.
 
+## Si le temps file
+
+À couper dans cet ordre, sans rien changer au reste :
+
+1. « Et chaque signal est surligné dans le mail lui-même. » (3 s)
+2. « Je teste un domaine réel, en direct. » (2 s) : taper le domaine en silence.
+3. « Les réponses partent vers une adresse Gmail. » (2 s)
+
 ## Ce que la démo affiche, mesuré en production
 
 Scénario 01, « Le faux fournisseur » (domaines fictifs, données DNS simulées et signalées comme
