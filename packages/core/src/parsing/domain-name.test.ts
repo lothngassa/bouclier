@@ -8,6 +8,11 @@ describe("parseEmailAddress", () => {
       domain: "lumen-impression.fr",
     });
   });
+  it("lit l'adresse réelle, pas celle glissée dans le nom affiché (RT-05)", () => {
+    const header = '"Lumen <factures@lumen-impression.fr>" <factures@lumen-reglements.com>';
+    expect(parseEmailAddress(header)?.domain).toBe("lumen-reglements.com");
+    expect(parseEmailAddress("Lumen <factures@lumen-impression.fr> <x@autre.fr>")?.domain).toBe("autre.fr");
+  });
   it("lit une adresse seule", () => {
     expect(parseEmailAddress("a.b@exemple.com")?.domain).toBe("exemple.com");
   });
