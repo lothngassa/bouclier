@@ -37,10 +37,13 @@ export function EmailDocument({
   email,
   iban,
   annotations,
+  settled,
 }: {
   email: EmailInput;
   iban?: string | undefined;
   annotations: readonly Annotation[];
+  /** Analyse terminée : avant, l'absence d'annotation ne prouve rien. */
+  settled: boolean;
 }) {
   const header: { label: string; field: EvidenceField; value: string | undefined }[] = [
     { label: "De", field: "from", value: email.from },
@@ -76,7 +79,9 @@ export function EmailDocument({
 
       <aside aria-label="Annotations" className="space-y-3">
         <p className="kicker">Annotations</p>
-        {annotations.length === 0 && <p className="text-sm text-ink-3">Aucun passage suspect relevé.</p>}
+        {settled && annotations.length === 0 && (
+          <p className="text-sm text-ink-3">Aucun passage suspect relevé.</p>
+        )}
         <ol className="space-y-3">
           {annotations.map(({ n, finding }) => (
             <li key={n} className="animate-rise border-l-2 border-stop/60 pl-3 text-[13px]">

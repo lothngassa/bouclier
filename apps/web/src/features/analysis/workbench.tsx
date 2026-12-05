@@ -285,7 +285,12 @@ export function Workbench() {
                 <StageTrail stages={state.stages} />
               </div>
               {report && <VerdictPanel report={report} />}
-              <EmailDocument email={shownEmail} iban={iban || undefined} annotations={annotations} />
+              <EmailDocument
+                email={shownEmail}
+                iban={iban || undefined}
+                annotations={annotations}
+                settled={report !== null}
+              />
               {report && (
                 <>
                   <RiskBreakdown findings={report.findings} />
