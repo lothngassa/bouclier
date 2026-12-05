@@ -3,10 +3,14 @@ name: Smoke test du déploiement
 # Dès que la production est en ligne, on rejoue pages, API et trois scénarios contre l'URL
 # publique, celle que voit le jury (#19, #45).
 #
-# Vercel ne crée pas de déploiement GitHub sur ce dépôt : l'événement deployment_status
-# n'arrivait jamais. Vercel envoie en revanche un repository_dispatch à chaque changement
-# d'état d'un déploiement (https://vercel.com/docs/git/vercel-for-github).
+# Déclencheurs, du plus sûr au plus rare :
+# - status : Vercel publie le statut de commit « Vercel » à chaque déploiement ; « success »
+#   sur un commit de main signifie que la production est en ligne. C'est le déclencheur fiable.
+# - repository_dispatch : le mécanisme que recommande Vercel, s'il est activé sur le projet.
+# - workflow_dispatch : lancement manuel.
+# L'ancien deployment_status n'arrivait jamais : Vercel ne crée pas de déploiement GitHub ici.
 on:
+  status:
   repository_dispatch:
     types: [vercel.deployment.success]
   workflow_dispatch:
@@ -23,17 +27,24 @@ env:
 
 jobs:
   smoke:
-    # Seulement la production : les aperçus de PR sont protégés et testés par la CI.
+    # Seulement la production : les aperçus de PR sont testés par la CI.
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      contains(fromJSON('["production", "Production"]'), github.event.client_payload.environment)
+      (github.event_name == 'status' && github.event.context == 'Vercel' &&
+        github.event.state == 'success' && contains(github.event.branches.*.name, 'main')) ||
+      (github.event_name == 'repository_dispatch' &&
+        contains(fromJSON('["production", "Production"]'), github.event.client_payload.environment))
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # Deux déclencheurs pour le même déploiement passent l'un après l'autre, jamais en même temps.
+    concurrency:
+      group: smoke-${{ github.event.sha || github.event.client_payload.git.sha || github.sha }}
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
         with:
           # Le script de smoke test de la version déployée, pas celui de la tête de main.
-          ref: ${{ github.event.client_payload.git.sha || github.sha }}
+          ref: ${{ github.event.sha || github.event.client_payload.git.sha || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
