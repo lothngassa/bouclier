@@ -45,9 +45,26 @@ describe("red team : chaque contournement trouvé a son test", () => {
   it("RT-05 : l'adresse glissée dans le nom affiché ne remplace plus l'adresse réelle", async () => {
     const { report, alerts } = await attack("RT-05");
     expect(report.sender?.domain).toBe("lumen-reglements.com");
-    expect(alerts).toContain("BCL-SND-002");
+    expect(alerts).toEqual(expect.arrayContaining(["BCL-SND-002", "BCL-SND-007"]));
     expect(alerts).not.toContain("BCL-SND-001");
+    const spoof = report.findings.find((f) => f.ruleId === "BCL-SND-007");
+    expect(spoof).toMatchObject({
+      severity: "critical",
+      evidence: { quote: "factures@lumen-impression.fr" },
+    });
+    expect(report.actions.join(" ")).toMatch(/Ne répondez pas/);
     expect(report.verdict).toBe("stop");
+  });
+
+  it("BCL-SND-007 reste « élevé » quand l'adresse affichée n'est pas celle du fournisseur", async () => {
+    const report = await analyzePayment(
+      {
+        supplier: {},
+        email: { from: '"support@banque.fr" <x@autre-domaine.fr>', subject: "Info", body: "Bonjour." },
+      },
+      redTeamDependencies(),
+    );
+    expect(report.findings.find((f) => f.ruleId === "BCL-SND-007")?.severity).toBe("high");
   });
 
   it("RT-09 : synonymes et apostrophes courbes déclenchent les mêmes règles", async () => {

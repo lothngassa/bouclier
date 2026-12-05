@@ -67,6 +67,17 @@ export function parseEmailAddress(header: string | undefined): EmailAddress | nu
   return domain ? { address: candidate, domain } : null;
 }
 
+/** Adresses email écrites dans le nom affiché d'un en-tête "Nom <adresse>". */
+export function displayedAddresses(header: string | undefined): EmailAddress[] {
+  if (!header) return [];
+  const real = header.lastIndexOf("<");
+  if (real <= 0) return [];
+  const display = header.slice(0, real);
+  return [...display.matchAll(/[^\s<>"@]+@[^\s<>"@]+\.[^\s<>"@.]{2,}/g)]
+    .map((m) => parseEmailAddress(m[0]))
+    .filter((a): a is EmailAddress => a !== null);
+}
+
 const SECOND_LEVEL_SUFFIXES = new Set(["co", "com", "net", "org", "gouv", "asso"]);
 
 /** "Marque" d'un domaine, sans extension : lumen-impression.fr devient lumen-impression. */

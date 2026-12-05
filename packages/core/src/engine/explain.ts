@@ -33,7 +33,7 @@ export function playbook(verdict: Verdict, findings: readonly Finding[]): string
   actions.push(
     "Appelez le fournisseur au numéro de votre fichier ou d'une ancienne facture, jamais celui de cet email.",
   );
-  if (has(findings, "BCL-SND-004") || has(findings, "BCL-SND-001") || has(findings, "BCL-SND-003")) {
+  if (["BCL-SND-001", "BCL-SND-003", "BCL-SND-004", "BCL-SND-007"].some((id) => has(findings, id))) {
     actions.push("Ne répondez pas à cet email : votre réponse arriverait chez le fraudeur.");
   }
   if (has(findings, "BCL-IBAN-002") || has(findings, "BCL-IBAN-003")) {
