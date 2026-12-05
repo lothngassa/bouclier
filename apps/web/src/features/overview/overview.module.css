@@ -346,31 +346,10 @@
     color: var(--text-muted);
     text-transform: uppercase;
   }
+  /* Boutons ronds du cadre (ScreenActions), recalés sur la maquette. */
   .actions {
-    display: flex;
-    gap: calc(22 * var(--u));
     margin-top: calc(-2 * var(--u));
     margin-right: calc(-1 * var(--u));
-  }
-  .round {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: calc(69 * var(--u));
-    height: calc(69 * var(--u));
-    border-radius: 50%;
-    border: 1px solid var(--round-line);
-    background: var(--round-bg);
-    color: var(--text-primary);
-    box-shadow: var(--round-shadow);
-    transition: background-color var(--motion-base) var(--motion-ease);
-  }
-  .round:hover {
-    background: var(--bg-secondary);
-  }
-  .roundIcon {
-    width: calc(29 * var(--u));
-    height: calc(29 * var(--u));
   }
 
   /* Bandeau des indicateurs : x 392 à 1632, y 136 à 260. */
@@ -672,9 +651,6 @@
   --ring-glow: rgb(8 102 255 / 0.5);
   --ring-halo: rgb(8 102 255 / 0.07);
   --ring-core: radial-gradient(circle at 50% 38%, #0b1734 0%, #040b1c 62%, #020713 100%);
-  --round-bg: #040a16;
-  --round-line: #1a2337;
-  --round-shadow: none;
   --kpi-divider: #2d3a52;
   --detail-bg: rgb(8 102 255 / 0.1);
   --detail-fg: var(--text-primary);
@@ -687,9 +663,6 @@
   --ring-glow: rgb(8 102 255 / 0.28);
   --ring-halo: rgb(8 102 255 / 0.06);
   --ring-core: radial-gradient(circle at 50% 40%, #ffffff 0%, #f6faff 70%, #eaf3fe 100%);
-  --round-bg: #fbfcfe;
-  --round-line: #e3eaf5;
-  --round-shadow: 0 6px 18px rgb(16 40 80 / 0.06);
   --kpi-divider: #b9c8e2;
   --detail-bg: #ffffff;
   --detail-fg: var(--brand-ink);

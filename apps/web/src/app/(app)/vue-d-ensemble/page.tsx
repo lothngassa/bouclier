@@ -12,10 +12,9 @@ import {
   LayersIcon,
   MessageIcon,
   ReportIcon,
-  SearchIcon,
   SenderIcon,
 } from "@/components/ui/icons";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { ScreenActions } from "@/components/shell/screen-actions";
 import { formatEuros, loadOverview, type RequestRow } from "@/features/overview/data";
 import { DotWave } from "@/features/overview/dot-wave";
 import styles from "@/features/overview/overview.module.css";
@@ -98,12 +97,7 @@ export default async function OverviewPage() {
               <span className={styles.demoChip}>Démonstration</span>
             </p>
           </div>
-          <div className={styles.actions}>
-            <Link href="/analyser" className={styles.round} aria-label="Analyser une demande">
-              <SearchIcon className={styles.roundIcon} />
-            </Link>
-            <ThemeToggle className={styles.round} iconClassName={styles.roundIcon} />
-          </div>
+          <ScreenActions className={styles.actions} />
         </header>
 
         <dl className={styles.kpis}>
