@@ -24,6 +24,14 @@ export function withDnsFixtures(
   };
 }
 
+const DAY_MS = 86_400_000;
+
+/**
+ * Un domaine fictif « de N jours » est enregistré à minuit (UTC), N jours avant aujourd'hui.
+ * Ancrer la date sur minuit rend l'âge stable : le moteur lit sa propre horloge, parfois
+ * quelques millisecondes avant celle-ci, et arrondit à l'entier inférieur ; « maintenant
+ * moins N jours » donnait alors parfois N - 1 jours.
+ */
 export function withRegistryFixtures(
   real: DomainRegistry,
   fixtures: Readonly<Record<string, DomainFixture>>,
@@ -33,7 +41,8 @@ export function withRegistryFixtures(
     registeredAt: async (domain) => {
       const fixture = fixtures[domain];
       if (!fixture) return real.registeredAt(domain);
-      return new Date(now().getTime() - fixture.ageDays * 86_400_000).toISOString();
+      const midnight = Math.floor(now().getTime() / DAY_MS) * DAY_MS;
+      return new Date(midnight - fixture.ageDays * DAY_MS).toISOString();
     },
   };
 }
