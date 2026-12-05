@@ -1,6 +1,14 @@
 import { NO_GUARANTEE } from "@bouclier/core";
 import type { Locator } from "@playwright/test";
-import { SCENARIOS, type Scenario, analyser, expect, ligneDeRegle, test } from "./fixtures";
+import {
+  SCENARIOS,
+  type Scenario,
+  analyser,
+  envoyerDemandeVide,
+  expect,
+  ligneDeRegle,
+  test,
+} from "./fixtures";
 
 /**
  * Les trois scénarios de la démo, joués comme au pitch : un clic sur le scénario, un clic sur
@@ -44,6 +52,20 @@ test.describe("atelier d'analyse", () => {
       .filter({ has: page.getByRole("cell") });
     await expect(lignes.first()).toBeVisible();
     for (const ligne of await lignes.all()) await expect(ligne).toContainText("Vérifié");
+  });
+
+  test("une demande vide est refusée par le serveur, sans verdict (#53)", async ({ page }) => {
+    const reponse = await envoyerDemandeVide(page);
+
+    expect(reponse.status()).toBe(422);
+    await expect(
+      page.getByRole("form", { name: "Demande de paiement à analyser" }).getByRole("alert"),
+    ).toHaveText("Fournissez au moins l'email reçu, l'email original, un IBAN ou une facture.");
+    await expect(page.getByRole("status")).toHaveText("");
+    await expect(page.getByRole("img", { name: /^Score de risque/ })).toHaveCount(0);
+    for (const titre of ["Ne payez pas.", "Vérifiez avant de payer.", "Aucun signal majeur détecté."]) {
+      await expect(page.getByRole("heading", { name: titre }), titre).toHaveCount(0);
+    }
   });
 });
 

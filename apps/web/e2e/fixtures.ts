@@ -1,6 +1,6 @@
 import { type DnsFacts, type DomainGrade, gradeDomain } from "@bouclier/core";
 import { DNS_FIXTURES, SCENARIO_REQUESTS } from "@bouclier/core/demo";
-import { test as base, expect, type Locator, type Page } from "@playwright/test";
+import { test as base, expect, type Locator, type Page, type Response } from "@playwright/test";
 
 /**
  * Chaque test se présente comme un client distinct. L'API limite le débit par adresse IP
@@ -81,6 +81,23 @@ export async function analyser(page: Page, scenario: Scenario): Promise<Locator>
   const verdict = page.getByRole("region", { name: scenario.verdict.titre, exact: true });
   await expect(verdict).toBeVisible();
   return verdict;
+}
+
+/**
+ * Envoie le formulaire de l'atelier tel quel, sans rien saisir ; rend la réponse de l'API.
+ * Un clic avant l'hydratation soumet le formulaire en HTML pur (rechargement, aucun appel à
+ * l'API) : il est rejoué jusqu'à ce que l'API réponde.
+ */
+export async function envoyerDemandeVide(page: Page): Promise<Response> {
+  await page.goto("/analyser");
+  let reponse: Response | undefined;
+  await expect(async () => {
+    const attendue = page.waitForResponse((r) => r.url().endsWith("/api/v1/analyses"), { timeout: 2_000 });
+    await page.getByRole("button", { name: "Analyser la demande" }).click();
+    reponse = await attendue;
+  }).toPass();
+  if (!reponse) throw new Error("l'API d'analyse n'a pas répondu");
+  return reponse;
 }
 
 /** Ligne du journal des vérifications produite par une règle publique (BCL-…). */
