@@ -10,8 +10,14 @@ import type { Finding, Verdict } from "../model/types.ts";
 export const HEADLINES: Record<Verdict, string> = {
   stop: "Stop. Ne payez pas.",
   verify: "Vérifiez avant de payer.",
-  clear: "Rien d'anormal détecté.",
+  clear: "Aucun signal majeur détecté.",
 };
+
+/**
+ * Mention qui accompagne toujours le verdict favorable : Bouclier ne voit que ce qu'on lui
+ * montre, un résultat favorable n'est donc jamais une garantie. Texte fixe, jamais écrit par l'IA.
+ */
+export const NO_GUARANTEE = "Ce résultat ne garantit pas l'absence de fraude.";
 
 const has = (findings: readonly Finding[], ruleId: string) =>
   findings.some((f) => f.ruleId === ruleId && f.severity !== "pass");
@@ -19,6 +25,7 @@ const has = (findings: readonly Finding[], ruleId: string) =>
 export function playbook(verdict: Verdict, findings: readonly Finding[]): string[] {
   if (verdict === "clear") {
     return [
+      `${NO_GUARANTEE} Bouclier n'a relevé aucun signal majeur, mais il ne voit que ce message.`,
       "Vous pouvez traiter ce paiement selon votre procédure habituelle.",
       "Gardez le réflexe : un changement de RIB se confirme toujours par téléphone.",
     ];
@@ -53,14 +60,14 @@ export function fallbackSummary(verdict: Verdict, findings: readonly Finding[]):
     .filter((f) => f.severity !== "pass" && f.severity !== "low")
     .toSorted((a, b) => b.weight - a.weight);
   if (verdict === "clear" || alerts.length === 0) {
-    return "L'expéditeur, son domaine et le compte bancaire correspondent à ce que vous connaissez de ce fournisseur.";
+    return "Aucune règle n'a relevé de signal majeur sur l'expéditeur, son domaine, le compte bancaire ni le texte du message.";
   }
   const top = alerts
     .slice(0, 3)
     .map((f) => f.title.toLowerCase())
     .join(", ");
   const count = alerts.length;
-  return `${count} signal${count > 1 ? "aux" : ""} d'alerte, dont : ${top}. ${
+  return `${count} ${count > 1 ? "signaux" : "signal"} d'alerte, dont : ${top}. ${
     verdict === "stop"
       ? "Ce sont les marques d'une tentative de fraude au faux RIB."
       : "Une confirmation par téléphone s'impose avant de payer."
