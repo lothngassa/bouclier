@@ -1,19 +1,25 @@
 "use client";
 
-import { type EmailInput, parseRawEmail, toDomain } from "@bouclier/core";
+import { type Category, type EmailInput, parseEmailAddress, parseRawEmail, toDomain } from "@bouclier/core";
 import { SCENARIO_REQUESTS } from "@bouclier/core/demo";
-import { useMemo, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRightIcon, ReportIcon } from "@/components/ui/icons";
+import { VERDICT_HEADLINE, VERDICT_LABEL } from "@/features/overview/parts";
 import { cn } from "@/lib/cn";
 import { ActionPlan } from "./action-plan";
+import styles from "./atelier.module.css";
 import { DomainAge } from "./domain-age";
 import { EmailDocument } from "./email-document";
 import { FindingsTable } from "./findings-table";
 import { annotationsOf } from "./highlight";
+import { IbanCompare } from "./iban-compare";
+import { EditIcon, PaperclipIcon, RefreshIcon } from "./icons";
 import { LookalikeDiff } from "./lookalike-diff";
+import { CATEGORY_LABEL, CATEGORY_ORDER, isAlert, maskIban, plural } from "./report-text";
 import { RiskBreakdown } from "./risk-breakdown";
 import { StageTrail } from "./stage-trail";
 import { useAnalysis } from "./use-analysis";
-import { VerdictPanel } from "./verdict-panel";
+import { CATEGORY_ICON, VerdictHero } from "./verdict-panel";
 
 type Attachment = {
   name: string;
@@ -21,46 +27,144 @@ type Attachment = {
   data: string;
 };
 
+type ScenarioId = (typeof SCENARIOS)[number]["id"];
+
+/** La demande telle qu'elle a été envoyée : le rapport s'y réfère, même si la saisie change ensuite. */
+interface Submitted {
+  readonly supplierName: string;
+  readonly supplierDomain: string;
+  readonly supplierIban: string;
+  readonly email: EmailInput;
+  readonly iban: string;
+}
+
 const SCENARIOS = [
   { id: "fakeSupplier", n: "01", title: "Le faux fournisseur", tag: "Domaine sosie, compte à l'étranger" },
   { id: "hijackedMailbox", n: "02", title: "La boîte mail piratée", tag: "L'angle mort des banques" },
   { id: "genuineInvoice", n: "03", title: "La vraie facture", tag: "Tout est en ordre" },
 ] as const;
 
+const CHECKS: Record<Category, string> = {
+  iban: "Clé de contrôle, pays, changement par rapport à votre référentiel.",
+  sender: "Adresse sosie, messagerie gratuite, réponses détournées, authentification.",
+  domain: "Existence, date de création, protections contre l'usurpation.",
+  message: "Urgence, dissuasion d'appeler, prétextes : la signature des fraudeurs.",
+};
+
+const EMPTY_SUPPLIER = { name: "", domain: "", iban: "" };
 const EMPTY_EMAIL = { from: "", replyTo: "", subject: "", body: "" };
 const ACCEPTED = ["application/pdf", "image/png", "image/jpeg", "image/webp"] as const;
+const MAX_ATTACHMENT = 3 * 1024 * 1024;
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+/** Contenu d'un fichier en base 64, sans l'en-tête « data: » que FileReader ajoute. */
+function readBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).replace(/^data:[^,]*,/, ""));
+    reader.onerror = () => reject(reader.error ?? new Error("Lecture du fichier impossible."));
+    reader.readAsDataURL(file);
+  });
+}
+
+function Field({ label, hint, children }: Readonly<{ label: string; hint?: string; children: ReactNode }>) {
   return (
-    <label className="block">
-      <span className="mb-1 flex items-baseline justify-between">
-        <span className="text-[12.5px] font-medium text-ink-2">{label}</span>
-        {hint && <span className="text-[11px] text-ink-3">{hint}</span>}
+    <label className={styles.field}>
+      <span className={styles.label}>
+        {label}
+        {hint && <span className={styles.hint}>{hint}</span>}
       </span>
       {children}
     </label>
   );
 }
 
+function BlockHead({
+  n,
+  id,
+  title,
+  children,
+}: Readonly<{ n: string; id: string; title: string; children?: ReactNode }>) {
+  return (
+    <div className={styles.blockHead}>
+      <span className={styles.step} aria-hidden="true">
+        {n}
+      </span>
+      <h2 id={id} className={styles.blockTitle}>
+        {title}
+      </h2>
+      {children}
+    </div>
+  );
+}
+
+/** Avant toute analyse : les quatre contrôles que Bouclier va mener. */
+function ChecksPreview() {
+  return (
+    <section className={cn(styles.preview, "no-print")} aria-labelledby="preview-title">
+      <p id="preview-title" className={styles.previewLead}>
+        Choisissez une démo, ou collez un email réel. Bouclier l&apos;annote, puis tranche.
+      </p>
+      <ol className={styles.previewList}>
+        {CATEGORY_ORDER.map((category, i) => {
+          const Icon = CATEGORY_ICON[category];
+          return (
+            <li key={category}>
+              <span className={styles.previewIcon} aria-hidden="true">
+                <Icon />
+              </span>
+              <span className={styles.previewNumber} aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span className={styles.previewName}>{CATEGORY_LABEL[category]}</span>
+              <span className={styles.previewText}>{CHECKS[category]}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
 export function Workbench() {
-  const [supplier, setSupplier] = useState({ name: "", domain: "", iban: "" });
+  const [supplier, setSupplier] = useState(EMPTY_SUPPLIER);
   const [email, setEmail] = useState(EMPTY_EMAIL);
   const [iban, setIban] = useState("");
   const [mode, setMode] = useState<"fields" | "raw">("fields");
   const [raw, setRaw] = useState("");
   const [attachment, setAttachment] = useState<Attachment | null>(null);
-  const [scenario, setScenario] = useState<string | null>(null);
+  const [scenario, setScenario] = useState<ScenarioId | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(true);
+  const [submitted, setSubmitted] = useState<Submitted | null>(null);
   const { state, run, reset } = useAnalysis();
 
-  const shownEmail: EmailInput = useMemo(
-    () => (mode === "raw" && raw.trim() ? parseRawEmail(raw) : email),
-    [mode, raw, email],
-  );
-  const annotations = useMemo(() => annotationsOf(state.findings), [state.findings]);
-  const report = state.report;
+  const trailRef = useRef<HTMLOListElement>(null);
+  const verdictRef = useRef<HTMLHeadingElement>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const focusNameRef = useRef(false);
 
-  function loadScenario(id: (typeof SCENARIOS)[number]["id"]) {
+  const report = state.report;
+  const running = state.phase === "running";
+  const showForm = editing || state.phase === "idle" || state.phase === "error";
+  const annotations = useMemo(() => annotationsOf(state.findings), [state.findings]);
+
+  // La saisie se replie à l'envoi : le focus suit le contenu qui la remplace (trajet, puis verdict).
+  useEffect(() => {
+    if (state.phase === "error") submitRef.current?.focus();
+    if (editing) return;
+    if (state.phase === "running") trailRef.current?.focus();
+    if (state.phase === "done") verdictRef.current?.focus();
+  }, [state.phase, editing]);
+
+  useEffect(() => {
+    if (showForm && focusNameRef.current) {
+      focusNameRef.current = false;
+      nameRef.current?.focus();
+    }
+  }, [showForm]);
+
+  function loadScenario(id: ScenarioId) {
     const s = SCENARIO_REQUESTS[id];
     setSupplier({ name: s.supplier.name, domain: s.supplier.domain, iban: s.supplier.iban });
     setEmail({ ...EMPTY_EMAIL, ...s.email });
@@ -68,6 +172,27 @@ export function Workbench() {
     setMode("fields");
     setAttachment(null);
     setScenario(id);
+    setEditing(true);
+    reset();
+  }
+
+  function editRequest() {
+    focusNameRef.current = true;
+    setEditing(true);
+  }
+
+  function startOver() {
+    setSupplier(EMPTY_SUPPLIER);
+    setEmail(EMPTY_EMAIL);
+    setIban("");
+    setMode("fields");
+    setRaw("");
+    setAttachment(null);
+    setScenario(null);
+    setFileError(null);
+    setSubmitted(null);
+    focusNameRef.current = true;
+    setEditing(true);
     reset();
   }
 
@@ -76,13 +201,25 @@ export function Workbench() {
     if (!file) return setAttachment(null);
     const type = ACCEPTED.find((t) => t === file.type);
     if (!type) return setFileError("Formats acceptés : PDF, PNG, JPG, WEBP.");
-    if (file.size > 3 * 1024 * 1024) return setFileError("3 Mo au maximum.");
-    const data = btoa(String.fromCharCode(...new Uint8Array(await file.arrayBuffer())));
-    setAttachment({ name: file.name, mediaType: type, data });
+    if (file.size > MAX_ATTACHMENT) return setFileError("3 Mo au maximum.");
+    try {
+      setAttachment({ name: file.name, mediaType: type, data: await readBase64(file) });
+    } catch {
+      setFileError("Ce fichier n'a pas pu être lu.");
+    }
   }
 
-  function submit(e?: React.FormEvent) {
+  function submit(e?: FormEvent) {
     e?.preventDefault();
+    if (running) return;
+    setSubmitted({
+      supplierName: supplier.name.trim(),
+      supplierDomain: supplier.domain.trim(),
+      supplierIban: supplier.iban.trim(),
+      email: mode === "raw" && raw.trim() ? parseRawEmail(raw) : email,
+      iban: iban.trim(),
+    });
+    setEditing(false);
     void run({
       supplier: Object.fromEntries(Object.entries(supplier).filter(([, v]) => v.trim())),
       ...(mode === "raw" ? { rawEmail: raw } : { email: { ...email, replyTo: email.replyTo || undefined } }),
@@ -91,264 +228,286 @@ export function Workbench() {
     });
   }
 
-  const lookalike = report?.findings.find((f) => f.ruleId === "BCL-SND-001" && f.severity !== "pass");
-  const referenceDomain = supplier.domain ? toDomain(supplier.domain) : null;
+  const lookalike = report?.findings.find((f) => f.ruleId === "BCL-SND-001" && isAlert(f));
+  const referenceDomain = submitted?.supplierDomain ? toDomain(submitted.supplierDomain) : null;
+  const candidateDomain = report?.sender ? (report.sender.unicodeDomain ?? report.sender.domain) : null;
+  const showLookalike = Boolean(lookalike && referenceDomain && candidateDomain);
+  const showIban = Boolean(report?.iban && submitted?.supplierIban);
+  const showAge = Boolean(report?.domain?.registeredAt);
+  const proofs: Record<Category, string> = {
+    iban: showIban ? "preuve-iban" : "journal",
+    sender: showLookalike ? "preuve-sender" : "preuve-message",
+    domain: showAge ? "preuve-domain" : "journal",
+    message: "preuve-message",
+  };
+
+  const announcement =
+    running && !editing
+      ? "Analyse en cours."
+      : report && !showForm
+        ? `Verdict : ${VERDICT_LABEL[report.verdict]}. ${VERDICT_HEADLINE[report.verdict]} Indice de risque ${report.score} sur 100.`
+        : "";
 
   return (
-    <div>
-      <header className="no-print grid gap-8 pb-10 lg:grid-cols-[1fr_auto] lg:items-end">
-        <div>
-          <p className="kicker">Analyseur</p>
-          <h1 className="mt-3 max-w-2xl">
-            Montrez-nous la demande. <em className="text-ink-3">Avant</em> de payer.
-          </h1>
-        </div>
-        <div
-          className="grid gap-2 sm:grid-cols-3 lg:w-[38rem]"
-          role="group"
-          aria-label="Scénarios de démonstration"
-        >
+    <div className={styles.atelier}>
+      <h1 className={styles.title}>
+        Montrez-nous la demande. <span>Avant de payer.</span>
+      </h1>
+      <p className="sr-only" role="status">
+        {announcement}
+      </p>
+
+      {(showForm || running) && (
+        <div className={cn(styles.demos, "no-print")} role="group" aria-label="Scénarios de démonstration">
           {SCENARIOS.map((s) => (
             <button
               key={s.id}
               type="button"
+              className={styles.demo}
+              aria-pressed={scenario === s.id}
               onClick={() => loadScenario(s.id)}
-              className={cn(
-                "rounded-md border px-3.5 py-3 text-left transition",
-                scenario === s.id ? "border-ink bg-sheet" : "border-rule hover:border-ink-3",
-              )}
             >
-              <span className="font-mono text-[10.5px] text-ink-3">DÉMO {s.n}</span>
-              <span className="mt-0.5 block text-[13.5px] font-medium">{s.title}</span>
-              <span className="block text-[11.5px] text-ink-3">{s.tag}</span>
+              <span className={styles.demoNumber}>Démo {s.n}</span>
+              <span className={styles.demoTitle}>{s.title}</span>
+              <span className={styles.demoTag}>{s.tag}</span>
+              <span className={styles.demoGo} aria-hidden="true">
+                <ArrowRightIcon />
+              </span>
             </button>
           ))}
         </div>
-      </header>
+      )}
 
-      <div className="grid gap-8 lg:grid-cols-[24rem_minmax(0,1fr)]">
-        <form
-          onSubmit={submit}
-          onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key === "Enter" && submit()}
-          className="no-print space-y-6 self-start lg:sticky lg:top-6"
-          aria-label="Demande de paiement à analyser"
-        >
-          <fieldset className="space-y-3 rounded-md border border-rule p-4">
-            <legend className="px-1.5 text-[13px] font-semibold">Votre fournisseur de référence</legend>
-            <Field label="Nom">
-              <input
-                className="input"
-                value={supplier.name}
-                onChange={(e) => setSupplier({ ...supplier, name: e.target.value })}
-                placeholder="Atelier Dupont"
-              />
-            </Field>
-            <Field label="Domaine email habituel">
-              <input
-                className="input font-mono"
-                value={supplier.domain}
-                onChange={(e) => setSupplier({ ...supplier, domain: e.target.value })}
-                placeholder="atelier-dupont.fr"
-                spellCheck={false}
-              />
-            </Field>
-            <Field label="IBAN payé d'habitude">
-              <input
-                className="input font-mono"
-                value={supplier.iban}
-                onChange={(e) => setSupplier({ ...supplier, iban: e.target.value })}
-                placeholder="FR76 …"
-                spellCheck={false}
-              />
-            </Field>
-          </fieldset>
-
-          <fieldset className="space-y-3">
-            <div className="flex items-center justify-between">
-              <legend className="text-[13px] font-semibold">Le message reçu</legend>
-              <div className="flex rounded-full border border-rule p-0.5 text-[12px]" role="tablist">
-                {(["fields", "raw"] as const).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    role="tab"
-                    aria-selected={mode === m}
-                    onClick={() => setMode(m)}
-                    className={cn(
-                      "rounded-full px-3 py-1 transition",
-                      mode === m ? "bg-ink text-sheet" : "text-ink-2",
-                    )}
-                  >
-                    {m === "fields" ? "Champs" : "Email original"}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {mode === "fields" ? (
-              <>
-                <Field label="De">
-                  <input
-                    className="input font-mono"
-                    value={email.from}
-                    onChange={(e) => setEmail({ ...email, from: e.target.value })}
-                    placeholder="compta@fournisseur.fr"
-                    spellCheck={false}
-                  />
-                </Field>
-                <Field label="Répondre à" hint="si différent">
-                  <input
-                    className="input font-mono"
-                    value={email.replyTo}
-                    onChange={(e) => setEmail({ ...email, replyTo: e.target.value })}
-                    spellCheck={false}
-                  />
-                </Field>
-                <Field label="Objet">
-                  <input
-                    className="input"
-                    value={email.subject}
-                    onChange={(e) => setEmail({ ...email, subject: e.target.value })}
-                  />
-                </Field>
-                <Field label="Message">
-                  <textarea
-                    className="input min-h-40 resize-y leading-relaxed"
-                    value={email.body}
-                    onChange={(e) => setEmail({ ...email, body: e.target.value })}
-                    placeholder="Collez le texte de l'email…"
-                  />
-                </Field>
-              </>
-            ) : (
-              <Field label="Email original" hint="Gmail : ⋮ puis « Afficher l'original »">
-                <textarea
-                  className="input min-h-64 resize-y font-mono text-[12px] leading-relaxed"
-                  value={raw}
-                  onChange={(e) => setRaw(e.target.value)}
-                  placeholder={"Return-Path: …\nAuthentication-Results: …\nFrom: …"}
-                  spellCheck={false}
-                />
-              </Field>
-            )}
-
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="IBAN demandé" hint="sinon détecté">
-                <input
-                  className="input font-mono"
-                  value={iban}
-                  onChange={(e) => setIban(e.target.value)}
-                  placeholder="auto"
-                  spellCheck={false}
-                />
-              </Field>
-              <Field label="Facture jointe">
-                <span className="input flex cursor-pointer items-center gap-2 truncate text-ink-3 hover:text-ink">
-                  <span aria-hidden>＋</span>
-                  <span className="truncate">{attachment?.name ?? "PDF ou photo"}</span>
-                  <input
-                    type="file"
-                    accept={ACCEPTED.join(",")}
-                    className="sr-only"
-                    onChange={(e) => void onAttachment(e.target.files?.[0])}
-                  />
-                </span>
-              </Field>
-            </div>
-            {fileError && <p className="text-[12.5px] text-stop">{fileError}</p>}
-          </fieldset>
-
-          <button
-            type="submit"
-            disabled={state.phase === "running"}
-            className="group flex w-full items-center justify-between rounded-md bg-ink px-5 py-3.5 text-[15px] font-medium text-sheet transition hover:bg-ink-2 disabled:opacity-60"
+      {showForm ? (
+        <>
+          <form
+            className={cn(styles.form, "no-print")}
+            onSubmit={submit}
+            onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key === "Enter" && submit()}
+            aria-label="Demande de paiement à analyser"
           >
-            <span>{state.phase === "running" ? "Analyse en cours…" : "Analyser la demande"}</span>
-            <kbd className="font-mono text-[11px] text-sheet/60">Ctrl ↵</kbd>
-          </button>
-          {state.error && (
-            <p
-              role="alert"
-              className="rounded-md border border-stop/30 bg-stop/5 px-4 py-3 text-[13px] text-stop"
-            >
-              {state.error}
-            </p>
-          )}
-        </form>
+            <fieldset className={styles.block} aria-labelledby="bloc-fournisseur">
+              <BlockHead n="01" id="bloc-fournisseur" title="Votre fournisseur de référence" />
+              <Field label="Nom">
+                <input
+                  ref={nameRef}
+                  className={styles.input}
+                  value={supplier.name}
+                  onChange={(e) => setSupplier({ ...supplier, name: e.target.value })}
+                  placeholder="Atelier Dupont"
+                />
+              </Field>
+              <Field label="Domaine email habituel">
+                <input
+                  className={cn(styles.input, styles.mono)}
+                  value={supplier.domain}
+                  onChange={(e) => setSupplier({ ...supplier, domain: e.target.value })}
+                  placeholder="atelier-dupont.fr"
+                  spellCheck={false}
+                />
+              </Field>
+              <Field label="IBAN payé d'habitude">
+                <input
+                  className={cn(styles.input, styles.mono)}
+                  value={supplier.iban}
+                  onChange={(e) => setSupplier({ ...supplier, iban: e.target.value })}
+                  placeholder="FR76 …"
+                  spellCheck={false}
+                />
+              </Field>
+            </fieldset>
 
-        <div className="min-w-0 space-y-6" aria-live="polite">
-          {state.phase === "idle" ? (
-            <EmptyState />
-          ) : (
-            <>
-              <div className="no-print">
-                <StageTrail stages={state.stages} />
-              </div>
-              {report && <VerdictPanel report={report} />}
-              <EmailDocument
-                email={shownEmail}
-                iban={iban || undefined}
-                annotations={annotations}
-                settled={report !== null}
-              />
-              {report && (
-                <>
-                  <RiskBreakdown findings={report.findings} />
-                  {lookalike && report.sender && referenceDomain && (
-                    <LookalikeDiff reference={referenceDomain} candidate={report.sender.domain} />
-                  )}
-                  {report.domain && <DomainAge domain={report.domain} now={new Date()} />}
-                  <ActionPlan actions={report.actions} verdict={report.verdict} />
-                  <FindingsTable findings={report.findings} />
-                  <div className="no-print flex flex-wrap items-center justify-between gap-3 font-mono text-[11.5px] text-ink-3">
-                    <span>
-                      Moteur v{report.meta.engineVersion},{" "}
-                      {report.meta.reviewer === "ai"
-                        ? "message relu par Claude"
-                        : (report.meta.reviewerNote ?? "règles déterministes")}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => window.print()}
-                      className="rounded-full border border-rule px-3 py-1.5 text-ink-2 hover:border-ink"
-                    >
-                      Imprimer le rapport
+            <fieldset className={cn(styles.block, styles.message)} aria-labelledby="bloc-message">
+              <BlockHead n="02" id="bloc-message" title="Le message reçu">
+                <div className={styles.segmented} role="group" aria-label="Forme du message">
+                  {(["fields", "raw"] as const).map((m) => (
+                    <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>
+                      {m === "fields" ? "Champs" : "Email original"}
                     </button>
-                  </div>
+                  ))}
+                </div>
+              </BlockHead>
+              {mode === "fields" ? (
+                <>
+                  <Field label="De">
+                    <input
+                      className={cn(styles.input, styles.mono)}
+                      value={email.from}
+                      onChange={(e) => setEmail({ ...email, from: e.target.value })}
+                      placeholder="compta@fournisseur.fr"
+                      spellCheck={false}
+                    />
+                  </Field>
+                  <Field label="Répondre à" hint="si différent">
+                    <input
+                      className={cn(styles.input, styles.mono)}
+                      value={email.replyTo}
+                      onChange={(e) => setEmail({ ...email, replyTo: e.target.value })}
+                      spellCheck={false}
+                    />
+                  </Field>
+                  <Field label="Objet">
+                    <input
+                      className={styles.input}
+                      value={email.subject}
+                      onChange={(e) => setEmail({ ...email, subject: e.target.value })}
+                    />
+                  </Field>
+                  <Field label="Message">
+                    <textarea
+                      className={cn(styles.input, styles.area)}
+                      value={email.body}
+                      onChange={(e) => setEmail({ ...email, body: e.target.value })}
+                      placeholder="Collez le texte de l'email…"
+                    />
+                  </Field>
                 </>
+              ) : (
+                <Field label="Email original" hint="Gmail : ⋮ puis « Afficher l'original »">
+                  <textarea
+                    className={cn(styles.input, styles.area, styles.areaRaw)}
+                    value={raw}
+                    onChange={(e) => setRaw(e.target.value)}
+                    placeholder={"Return-Path: …\nAuthentication-Results: …\nFrom: …"}
+                    spellCheck={false}
+                  />
+                </Field>
               )}
-            </>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
+            </fieldset>
 
-function EmptyState() {
-  const steps = [
-    ["Compte bancaire", "Clé de contrôle, pays, changement par rapport à votre référentiel."],
-    ["Expéditeur", "Adresse sosie, messagerie gratuite, réponses détournées, authentification."],
-    ["Domaine", "Existence, date de création, protections contre l'usurpation."],
-    ["Message", "Urgence, dissuasion d'appeler, prétextes : la signature des fraudeurs."],
-  ];
-  return (
-    <div className="rounded-md border border-dashed border-rule p-8 sm:p-10">
-      <p className="kicker">Le rapport s&apos;affichera ici</p>
-      <p className="mt-3 max-w-lg font-serif text-3xl leading-tight">
-        Choisissez une démo, ou collez un email réel. Bouclier l&apos;annote, puis tranche.
-      </p>
-      <ol className="mt-8 grid gap-x-8 gap-y-5 sm:grid-cols-2">
-        {steps.map(([title, text], i) => (
-          <li key={title} className="grid grid-cols-[2rem_1fr]">
-            <span className="font-mono text-[12px] text-ink-3">{String(i + 1).padStart(2, "0")}</span>
-            <span>
-              <span className="block text-[14px] font-medium">{title}</span>
-              <span className="block text-[13px] text-ink-3">{text}</span>
+            <fieldset className={styles.block} aria-labelledby="bloc-paiement">
+              <BlockHead n="03" id="bloc-paiement" title="Le paiement demandé" />
+              <div className={styles.pair}>
+                <Field label="IBAN demandé" hint="sinon détecté">
+                  <input
+                    className={cn(styles.input, styles.mono)}
+                    value={iban}
+                    onChange={(e) => setIban(e.target.value)}
+                    placeholder="auto"
+                    spellCheck={false}
+                  />
+                </Field>
+                <Field label="Facture jointe">
+                  <span className={cn(styles.input, styles.file)}>
+                    <PaperclipIcon />
+                    <span>{attachment?.name ?? "PDF ou photo"}</span>
+                    <input
+                      type="file"
+                      accept={ACCEPTED.join(",")}
+                      onChange={(e) => void onAttachment(e.target.files?.[0])}
+                    />
+                  </span>
+                </Field>
+              </div>
+              {fileError && (
+                <p className={styles.error} role="alert">
+                  {fileError}
+                </p>
+              )}
+              <button
+                ref={submitRef}
+                type="submit"
+                className={styles.submit}
+                disabled={running}
+                aria-keyshortcuts="Control+Enter"
+              >
+                <span>{running ? "Analyse en cours…" : "Analyser la demande"}</span>
+                <kbd aria-hidden="true">Ctrl ↵</kbd>
+              </button>
+              {state.error && (
+                <p className={styles.error} role="alert">
+                  {state.error}
+                </p>
+              )}
+            </fieldset>
+          </form>
+          <ChecksPreview />
+        </>
+      ) : (
+        submitted && (
+          <div className={cn(styles.summary, "no-print")}>
+            <span className={styles.summaryLabel}>Demande analysée</span>
+            {submitted.supplierName && <span className={styles.summaryName}>{submitted.supplierName}</span>}
+            <span className={styles.summaryCode}>
+              {report?.sender?.address ??
+                parseEmailAddress(submitted.email.from)?.address ??
+                submitted.email.from}
             </span>
-          </li>
-        ))}
-      </ol>
+            {report?.iban && <span className={styles.summaryCode}>{maskIban(report.iban.formatted)}</span>}
+            <button type="button" className={styles.ghost} onClick={editRequest}>
+              <EditIcon />
+              Modifier la demande
+            </button>
+          </div>
+        )
+      )}
+
+      {!showForm && (running || report) && (
+        <StageTrail ref={trailRef} stages={state.stages} compact={Boolean(report)} />
+      )}
+
+      {!showForm && report && submitted && (
+        <>
+          <VerdictHero report={report} proofs={proofs} headingRef={verdictRef} />
+          <ActionPlan actions={report.actions} />
+
+          <section className={styles.proofsSection} aria-labelledby="proofs-title">
+            <div className={styles.sectionHead}>
+              <h2 id="proofs-title" className={styles.h2}>
+                Pourquoi ce verdict
+              </h2>
+              <span className={styles.aside}>
+                {plural(report.findings.length, "constat")}, chacun relié à sa règle publique
+              </span>
+            </div>
+            <div className={styles.proofs}>
+              <div className={styles.pairCards}>
+                {showLookalike && lookalike && referenceDomain && candidateDomain && (
+                  <LookalikeDiff
+                    reference={referenceDomain}
+                    candidate={candidateDomain}
+                    finding={lookalike}
+                  />
+                )}
+                {showIban && report.iban && (
+                  <IbanCompare reference={submitted.supplierIban} requested={report.iban} />
+                )}
+              </div>
+              {report.domain && <DomainAge domain={report.domain} now={new Date()} />}
+              <RiskBreakdown report={report} />
+              <EmailDocument
+                email={submitted.email}
+                iban={submitted.iban || undefined}
+                annotations={annotations}
+              />
+              <FindingsTable findings={report.findings} />
+            </div>
+          </section>
+
+          <div className={styles.footer}>
+            <span className={styles.mono}>
+              Moteur v{report.meta.engineVersion},{" "}
+              {report.meta.reviewer === "ai"
+                ? "message relu par Claude"
+                : (report.meta.reviewerNote ?? "règles déterministes")}
+            </span>
+            <span className={cn(styles.footerActions, "no-print")}>
+              <button type="button" className={styles.ghost} onClick={startOver}>
+                <RefreshIcon />
+                Analyser une autre demande
+              </button>
+              <button
+                type="button"
+                className={cn(styles.ghost, styles.ghostBrand)}
+                onClick={() => window.print()}
+              >
+                <ReportIcon />
+                Imprimer le rapport
+              </button>
+            </span>
+          </div>
+        </>
+      )}
     </div>
   );
 }

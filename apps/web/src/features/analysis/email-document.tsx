@@ -1,23 +1,35 @@
 import type { EmailInput, EvidenceField } from "@bouclier/core";
-import { SeverityBadge } from "@/components/ui/severity-badge";
+import { cn } from "@/lib/cn";
+import styles from "./atelier.module.css";
 import { type Annotation, segment } from "./highlight";
+import { SeverityTag } from "./severity-tag";
 
+/**
+ * Un champ du message, ses passages suspects surlignés et numérotés. Les classes par défaut
+ * sont celles de la page d'accueil (specimen) ; l'atelier passe les siennes.
+ */
 export function Annotated({
   text,
   field,
   annotations,
-}: {
+  markClassName = "ink-mark bg-transparent text-inherit",
+  noteClassName = "ink-note",
+}: Readonly<{
   text: string;
   field: EvidenceField;
   annotations: readonly Annotation[];
-}) {
+  markClassName?: string;
+  noteClassName?: string;
+}>) {
   return (
     <>
       {segment(text, field, annotations).map((part, i) =>
         part.annotation ? (
+          // Les segments d'un texte figé n'ont pas d'autre identité que leur rang.
           <span key={i} className="animate-rise">
-            <mark className="ink-mark bg-transparent text-inherit">{part.text}</mark>
-            <sup className="ink-note" aria-label={`annotation ${part.annotation.n}`}>
+            <mark className={markClassName}>{part.text}</mark>
+            <sup className={noteClassName}>
+              <span className="sr-only">annotation </span>
               {part.annotation.n}
             </sup>
           </span>
@@ -30,21 +42,19 @@ export function Annotated({
 }
 
 /**
- * L'email rendu comme une pièce de dossier, annoté au stylo rouge par le moteur.
- * Chaque passage suspect porte un numéro, repris dans la marge.
+ * L'email annoté : chaque passage suspect porte un numéro, repris dans la marge avec la règle
+ * qui l'a relevé. L'atelier ne l'affiche qu'avec le rapport : avant, ou après une erreur,
+ * l'absence d'annotation ne prouverait rien.
  */
 export function EmailDocument({
   email,
   iban,
   annotations,
-  settled,
-}: {
+}: Readonly<{
   email: EmailInput;
   iban?: string | undefined;
   annotations: readonly Annotation[];
-  /** Analyse terminée : avant, l'absence d'annotation ne prouve rien. */
-  settled: boolean;
-}) {
+}>) {
   const header: { label: string; field: EvidenceField; value: string | undefined }[] = [
     { label: "De", field: "from", value: email.from },
     { label: "Répondre à", field: "replyTo", value: email.replyTo },
@@ -52,49 +62,60 @@ export function EmailDocument({
     { label: "Objet", field: "subject", value: email.subject },
     { label: "IBAN saisi", field: "iban", value: iban },
   ];
+  const mark = { annotations, markClassName: styles.mark, noteClassName: styles.sup };
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_15rem]">
-      <article className="sheet rounded-[3px] px-6 py-6 sm:px-8" aria-label="Email analysé">
-        <dl className="space-y-1.5 border-b border-dashed border-rule pb-4 text-[13.5px]">
-          {header
-            .filter((h) => h.value)
-            .map((h) => (
-              <div key={h.field} className="grid grid-cols-[7.5rem_1fr] gap-3">
-                <dt className="kicker pt-0.5">{h.label}</dt>
-                <dd className={h.field === "subject" ? "font-medium" : "font-mono text-[13px] break-all"}>
-                  <Annotated text={h.value!} field={h.field} annotations={annotations} />
-                </dd>
-              </div>
-            ))}
-        </dl>
-        <div className="pt-5 font-serif text-[19px] leading-[1.55] whitespace-pre-wrap text-ink">
-          {email.body ? (
-            <Annotated text={email.body} field="body" annotations={annotations} />
-          ) : (
-            <span className="text-ink-3 italic">Message vide.</span>
-          )}
-        </div>
-      </article>
+    <section className={cn(styles.card, styles.doc)} id="preuve-message" aria-labelledby="email-title">
+      <div>
+        <h3 id="email-title" className={styles.h3}>
+          L&apos;email, annoté
+        </h3>
+        <p className={styles.sub}>Chaque passage suspect porte un numéro, repris dans la marge.</p>
+        <article className={styles.paper} aria-label="Email analysé">
+          <dl className={styles.paperHead}>
+            {header.map(
+              (h) =>
+                h.value && (
+                  <div key={h.field}>
+                    <dt>{h.label}</dt>
+                    <dd className={h.field === "subject" ? undefined : styles.mono}>
+                      <Annotated text={h.value} field={h.field} {...mark} />
+                    </dd>
+                  </div>
+                ),
+            )}
+          </dl>
+          <div className={styles.body}>
+            {email.body ? (
+              <Annotated text={email.body} field="body" {...mark} />
+            ) : (
+              <span className={styles.empty}>Message vide.</span>
+            )}
+          </div>
+        </article>
+      </div>
 
-      <aside aria-label="Annotations" className="space-y-3">
-        <p className="kicker">Annotations</p>
-        {settled && annotations.length === 0 && (
-          <p className="text-sm text-ink-3">Aucun passage suspect relevé.</p>
+      <aside className={styles.margin} aria-label="Annotations">
+        {annotations.length === 0 ? (
+          <p className={styles.sub}>Aucun passage suspect relevé.</p>
+        ) : (
+          <ol className={styles.notes}>
+            {annotations.map(({ n, finding }) => (
+              <li key={n}>
+                <span className={styles.noteNumber}>{n}</span>
+                <span className={styles.noteBody}>
+                  <span className={styles.noteHead}>
+                    <SeverityTag severity={finding.severity} />
+                    {finding.ruleId}
+                  </span>
+                  <span className={styles.noteTitle}>{finding.title}</span>
+                  <span>{finding.detail}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
         )}
-        <ol className="space-y-3">
-          {annotations.map(({ n, finding }) => (
-            <li key={n} className="animate-rise border-l-2 border-stop/60 pl-3 text-[13px]">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[11px] font-semibold text-stop">{n}</span>
-                <SeverityBadge severity={finding.severity} />
-              </div>
-              <p className="mt-1 font-medium text-ink">{finding.title}</p>
-              <p className="text-ink-3">{finding.detail}</p>
-            </li>
-          ))}
-        </ol>
       </aside>
-    </div>
+    </section>
   );
 }
