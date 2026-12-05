@@ -39,6 +39,9 @@ export function playbook(verdict: Verdict, findings: readonly Finding[]): string
   if (has(findings, "BCL-IBAN-002") || has(findings, "BCL-IBAN-003")) {
     actions.push("Ne modifiez pas le RIB dans votre logiciel avant cette confirmation orale.");
   }
+  if (has(findings, "BCL-MSG-005")) {
+    actions.push("Comparez vous-même le RIB de la facture jointe à celui de votre fichier fournisseur.");
+  }
   if (verdict === "stop") {
     actions.push("Prévenez votre responsable et conservez l'email : il servira de preuve.");
   }

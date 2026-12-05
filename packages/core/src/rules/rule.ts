@@ -26,6 +26,8 @@ export interface RuleContext {
   readonly authentication: AuthenticationResults | null;
   readonly domain: DomainFacts | null;
   readonly domainSimulated: boolean;
+  /** Nom de la pièce jointe transmise avec l'email, s'il y en a une. */
+  readonly attachmentName: string | null;
   readonly now: Date;
 }
 
