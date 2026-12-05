@@ -165,9 +165,10 @@ function htmlToText(html: string): string {
       // garde la lecture linéaire sur une suite de « < » jamais refermés.
       .replace(/<[^<>]+>/g, "")
       .replace(/&nbsp;/g, " ")
-      .replace(/&amp;/g, "&")
       .replace(/&lt;/g, "<")
       .replace(/&gt;/g, ">")
+      // « &amp; » en dernier : « &amp;lt; » doit rester « &lt; », comme dans un client mail.
+      .replace(/&amp;/g, "&")
       .replace(/\n{3,}/g, "\n\n")
       .trim()
   );
