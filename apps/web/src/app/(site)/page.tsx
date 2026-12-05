@@ -12,9 +12,9 @@ export default function HomePage() {
       <div className={page.wrap}>
         <Pledges />
         <MarketIndicators />
+        <BlindSpot />
       </div>
 
-      <BlindSpot />
       <HowItReads />
 
       <div className={page.wrap}>
