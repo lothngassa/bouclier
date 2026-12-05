@@ -41,8 +41,25 @@ export function toDomain(input: string): string | null {
   let value = input.trim().toLowerCase();
   value = value.replace(/^[a-z][a-z0-9+.-]*:\/\//, "").replace(/^www\./, "");
   if (value.includes("@")) value = value.slice(value.lastIndexOf("@") + 1);
-  value = value.split(/[/?#:]/)[0] ?? "";
+  value = asciiHost(value.split(/[/?#:]/)[0] ?? "") ?? "";
   return isValidDomain(value) ? value : null;
+}
+
+/** Vrai si le texte ne contient que des caractères ASCII imprimables. */
+const isPrintableAscii = (value: string) => /^[ -~]*$/.test(value);
+
+/**
+ * Forme ASCII d'un nom de domaine international (IDNA, « punycode ») : lumen-impressi\u043en.fr,
+ * écrit avec un « \u043e » cyrillique, devient xn--lumen-impressin-….fr. L'API URL, présente dans
+ * Node comme dans le navigateur, fait la conversion.
+ */
+function asciiHost(host: string): string | null {
+  if (isPrintableAscii(host)) return host;
+  try {
+    return new URL(`http://${host}`).hostname;
+  } catch {
+    return null;
+  }
 }
 
 export function isFreeMailProvider(domain: string): boolean {
@@ -61,10 +78,13 @@ export function parseEmailAddress(header: string | undefined): EmailAddress | nu
   const outsideQuotes = header.replace(/"(?:[^"\\]|\\.)*"/g, "");
   const angle = [...outsideQuotes.matchAll(/<([^<>]+)>/g)].at(-1);
   const candidate = (angle?.[1] ?? header).trim().toLowerCase();
-  const match = /^[a-z0-9._%+'-]+@([a-z0-9.-]+\.[a-z]{2,})$/.exec(candidate);
+  const match = /^[^\s@<>"]+@([^\s@<>"]+\.[^\s@<>".]{2,})$/.exec(candidate);
   if (!match?.[1]) return null;
   const domain = toDomain(match[1]);
-  return domain ? { address: candidate, domain } : null;
+  if (!domain) return null;
+  return isPrintableAscii(match[1])
+    ? { address: candidate, domain }
+    : { address: candidate, domain, unicodeDomain: match[1] };
 }
 
 /** Adresses email écrites dans le nom affiché d'un en-tête "Nom <adresse>". */

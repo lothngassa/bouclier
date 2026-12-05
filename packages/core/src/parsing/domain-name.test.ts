@@ -26,6 +26,13 @@ describe("parseEmailAddress", () => {
     expect(displayedAddresses("compta@lumen-impression.fr")).toEqual([]);
     expect(displayedAddresses(undefined)).toEqual([]);
   });
+  it("lit un domaine international : forme ASCII pour le DNS, forme affichée gardée (RT-06)", () => {
+    const shown = `lumen-impressi${String.fromCodePoint(0x043e)}n.fr`;
+    const parsed = parseEmailAddress(`Compta <compta@${shown}>`);
+    expect(parsed?.domain).toMatch(/^xn--lumen-impressi.*\.fr$/);
+    expect(parsed?.unicodeDomain).toBe(shown);
+    expect(toDomain(shown)).toBe(parsed?.domain);
+  });
   it("lit une adresse seule", () => {
     expect(parseEmailAddress("a.b@exemple.com")?.domain).toBe("exemple.com");
   });

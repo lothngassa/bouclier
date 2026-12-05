@@ -13,11 +13,39 @@ export type DomainComparison =
   | { readonly kind: "lookalike"; readonly technique: LookalikeTechnique; readonly explanation: string }
   | { readonly kind: "unrelated" };
 
-export type LookalikeTechnique = "tld-swap" | "homoglyph" | "typo" | "affix";
+export type LookalikeTechnique = "tld-swap" | "homoglyph" | "mixed-script" | "typo" | "affix";
+
+/**
+ * Lettres cyrilliques et grecques identiques à l'œil à une lettre latine, par point de code.
+ * Écrites en nombres pour qu'aucune ne se cache dans le code source.
+ */
+const CONFUSABLES: ReadonlyMap<number, string> = new Map([
+  [0x0430, "a"],
+  [0x0435, "e"],
+  [0x043e, "o"],
+  [0x0440, "p"],
+  [0x0441, "c"],
+  [0x0443, "y"],
+  [0x0445, "x"],
+  [0x0455, "s"],
+  [0x0456, "i"],
+  [0x0458, "j"],
+  [0x04bb, "h"],
+  [0x0501, "d"],
+  [0x03b1, "a"],
+  [0x03b9, "i"],
+  [0x03ba, "k"],
+  [0x03bd, "v"],
+  [0x03bf, "o"],
+  [0x03c1, "p"],
+]);
+
+const hasNonAscii = (value: string) => !/^[ -~]*$/.test(value);
 
 /** Remplace les caractères que l'œil confond, pour comparer les "squelettes" visuels. */
 export function visualSkeleton(value: string): string {
-  return value
+  return Array.from(value, (ch) => CONFUSABLES.get(ch.codePointAt(0) ?? 0) ?? ch)
+    .join("")
     .replace(/rn/g, "m")
     .replace(/vv/g, "w")
     .replace(/0/g, "o")
@@ -60,6 +88,14 @@ export function compareDomains(candidate: string, reference: string): DomainComp
       kind: "lookalike",
       technique: "tld-swap",
       explanation: `même nom « ${b} », mais en .${tldOf(candidate)} au lieu de .${tldOf(reference)}`,
+    };
+  }
+  if (visualSkeleton(a) === visualSkeleton(b) && hasNonAscii(a)) {
+    return {
+      kind: "lookalike",
+      technique: "mixed-script",
+      explanation:
+        "une lettre d'un autre alphabet (cyrillique ou grec) imite une lettre latine : à l'écran, l'adresse est identique",
     };
   }
   if (visualSkeleton(a) === visualSkeleton(b)) {

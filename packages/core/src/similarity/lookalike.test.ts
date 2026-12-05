@@ -20,6 +20,12 @@ describe("compareDomains", () => {
     expect(result.kind === "lookalike" && result.technique).toBe(technique);
   });
 
+  it("détecte une lettre cyrillique qui imite une lettre latine (mixed-script)", () => {
+    const cyrillicO = String.fromCodePoint(0x043e);
+    const result = compareDomains(`lumen-impressi${cyrillicO}n.fr`, ref);
+    expect(result.kind === "lookalike" && result.technique).toBe("mixed-script");
+  });
+
   it("ne confond pas deux entreprises différentes", () => {
     expect(compareDomains("boulangerie-martin.fr", ref).kind).toBe("unrelated");
   });
