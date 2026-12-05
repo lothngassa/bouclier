@@ -49,10 +49,17 @@ export function isFreeMailProvider(domain: string): boolean {
   return FREE_MAIL_PROVIDERS.has(domain);
 }
 
-/** Extrait l'adresse d'un en-tête "Nom <adresse>" ou d'une adresse seule. */
+/**
+ * Extrait l'adresse d'un en-tête "Nom <adresse>" ou d'une adresse seule.
+ *
+ * L'adresse réelle est la dernière entre chevrons, hors guillemets : un fraudeur peut écrire
+ * l'adresse du vrai fournisseur dans le nom affiché, "Lumen <factures@lumen.fr>" <x@autre.com>,
+ * pour que la première adresse lue soit la bonne.
+ */
 export function parseEmailAddress(header: string | undefined): EmailAddress | null {
   if (!header) return null;
-  const angle = /<([^>]+)>/.exec(header);
+  const outsideQuotes = header.replace(/"(?:[^"\\]|\\.)*"/g, "");
+  const angle = [...outsideQuotes.matchAll(/<([^<>]+)>/g)].at(-1);
   const candidate = (angle?.[1] ?? header).trim().toLowerCase();
   const match = /^[a-z0-9._%+'-]+@([a-z0-9.-]+\.[a-z]{2,})$/.exec(candidate);
   if (!match?.[1]) return null;

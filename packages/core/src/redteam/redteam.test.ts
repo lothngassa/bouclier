@@ -42,6 +42,14 @@ describe("red team : chaque contournement trouvé a son test", () => {
     expect(report.verdict).toBe("stop");
   });
 
+  it("RT-05 : l'adresse glissée dans le nom affiché ne remplace plus l'adresse réelle", async () => {
+    const { report, alerts } = await attack("RT-05");
+    expect(report.sender?.domain).toBe("lumen-reglements.com");
+    expect(alerts).toContain("BCL-SND-002");
+    expect(alerts).not.toContain("BCL-SND-001");
+    expect(report.verdict).toBe("stop");
+  });
+
   it("RT-09 : synonymes et apostrophes courbes déclenchent les mêmes règles", async () => {
     const { report, alerts } = await attack("RT-09");
     expect(alerts).toEqual(expect.arrayContaining(["BCL-MSG-001", "BCL-MSG-002", "BCL-MSG-003"]));
