@@ -40,3 +40,14 @@ jobs:
           pnpm --filter @bouclier/web start -p 3000 &
           for i in $(seq 1 30); do curl -sf http://localhost:3000/ >/dev/null && break; sleep 1; done
           node --experimental-strip-types --no-warnings scripts/smoke.ts http://localhost:3000
+      - name: Navigateur des tests de bout en bout
+        run: pnpm --filter @bouclier/web exec playwright install --with-deps --only-shell chromium
+      - name: Tests de bout en bout et accessibilité
+        run: pnpm test:e2e
+      - name: Rapport des tests de bout en bout
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapport-playwright
+          path: apps/web/playwright-report
+          retention-days: 7
