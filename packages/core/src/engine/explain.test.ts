@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Finding } from "../model/types.ts";
-import { HEADLINES, NO_GUARANTEE, fallbackSummary, playbook, summaryContradicts } from "./explain.ts";
+import {
+  HEADLINES,
+  NO_GUARANTEE,
+  fallbackSummary,
+  inSentence,
+  playbook,
+  summaryContradicts,
+} from "./explain.ts";
 
 describe("résumé de l'IA contre verdict des règles", () => {
   it("repère un résumé rassurant quand le verdict alerte", () => {
@@ -50,6 +57,15 @@ describe("résumé sans IA", () => {
       /^1 signal d'alerte, dont : urgence\./,
     );
     const two = [alert("A", "Urgence", 0.3), alert("B", "Nouveau RIB", 0.25)];
-    expect(fallbackSummary("stop", two)).toMatch(/^2 signaux d'alerte, dont : urgence, nouveau rib\./);
+    expect(fallbackSummary("stop", two)).toMatch(/^2 signaux d'alerte, dont : urgence, nouveau RIB\./);
+  });
+
+  it("garde les sigles et les noms propres des titres (#56)", () => {
+    expect(inSentence("Le RIB a changé")).toBe("le RIB a changé");
+    expect(inSentence("Compte en Lituanie")).toBe("compte en Lituanie");
+    expect(inSentence("IBAN invalide")).toBe("IBAN invalide");
+    expect(inSentence("Écart de domaine")).toBe("écart de domaine");
+    const findings = [alert("A", "Le RIB a changé", 0.6), alert("B", "Compte en Lituanie", 0.35)];
+    expect(fallbackSummary("stop", findings)).toMatch(/dont : le RIB a changé, compte en Lituanie\./);
   });
 });
