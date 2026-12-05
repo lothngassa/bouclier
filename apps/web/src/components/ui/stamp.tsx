@@ -4,7 +4,8 @@ import { cn } from "@/lib/cn";
 const STAMPS: Record<Verdict, { label: string; sub: string; className: string }> = {
   stop: { label: "Stop", sub: "ne pas payer", className: "text-stop" },
   verify: { label: "À vérifier", sub: "appeler le fournisseur", className: "text-verify" },
-  clear: { label: "Payable", sub: "rien d'anormal", className: "text-clear" },
+  // Jamais « Payable » : un verdict favorable n'est pas une garantie (NO_GUARANTEE).
+  clear: { label: "Aucun signal", sub: "majeur détecté", className: "text-clear" },
 };
 
 /** Tampon de verdict. Le libellé porte le sens : la couleur ne le porte jamais seule. */
