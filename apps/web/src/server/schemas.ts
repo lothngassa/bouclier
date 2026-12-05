@@ -4,6 +4,10 @@ import { z } from "zod";
 
 const text = (max: number) => z.string().trim().max(max);
 
+/** Un email compte s'il porte au moins un champ non vide (les champs sont déjà rognés). */
+const hasContent = (email?: { from: string; replyTo?: string | undefined; subject: string; body: string }) =>
+  email !== undefined && [email.from, email.replyTo, email.subject, email.body].some(Boolean);
+
 export const AnalysisRequestSchema = z
   .object({
     supplier: z
@@ -34,7 +38,9 @@ export const AnalysisRequestSchema = z
       })
       .optional(),
   })
-  .refine((v) => v.email || v.rawEmail || v.iban || v.attachment, {
+  // Un formulaire envoyé vide garde ses champs (chaînes vides) : sans ce contrôle, il recevait
+  // « Aucun signal majeur détecté ».
+  .refine((v) => hasContent(v.email) || v.rawEmail?.trim() || v.iban || v.attachment, {
     message: "Fournissez au moins l'email reçu, l'email original, un IBAN ou une facture.",
   });
 
