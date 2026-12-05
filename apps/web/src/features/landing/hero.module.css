@@ -1,0 +1,505 @@
+/*
+ * Héros de l'accueil, variante B de la planche : à gauche la colonne de la composition d'accueil
+ * (titre en deux tons, trait bleu, trois points, deux appels) ; à droite l'email réel du scénario
+ * « faux fournisseur » et son verdict sur un téléphone, calculés par le moteur au build.
+ */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: -30% auto auto -10%;
+  width: 70rem;
+  height: 52rem;
+  background: radial-gradient(closest-side, var(--brand-glow), transparent 70%);
+  pointer-events: none;
+}
+.grid {
+  position: relative;
+  display: grid;
+  gap: 2.5rem;
+  padding-top: 2.6rem;
+  padding-bottom: 3rem;
+}
+
+/* ---------------------------------------------------------------- Colonne de gauche */
+
+.copy {
+  max-width: 40rem;
+}
+.h1 {
+  margin: 1rem 0 0;
+  font-size: 2.55rem;
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.accent {
+  font-weight: 700;
+  color: var(--brand-ink);
+}
+.rule {
+  display: block;
+  width: 3.6rem;
+  height: 3px;
+  margin: 1.8rem 0 1.6rem;
+  border-radius: 3px;
+  background: var(--brand-primary);
+}
+.lead {
+  max-width: 30rem;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+.facts {
+  display: grid;
+  gap: 0.95rem;
+  margin: 1.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.facts li {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  gap: 0.85rem;
+  align-items: center;
+  font-size: 16px;
+}
+.facts svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--text-secondary);
+}
+.facts a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--motion-base) var(--motion-ease);
+}
+.facts a:hover {
+  text-decoration-color: currentColor;
+}
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.1rem 1.6rem;
+  margin-top: 2.4rem;
+}
+/* Sur téléphone, le bouton principal prend toute la largeur. */
+.ctaMain {
+  width: 100%;
+}
+
+/* ---------------------------------------------------------------- Visuel : l'email et le verdict */
+
+.visual {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+  justify-items: center;
+  margin: 0;
+}
+.fallback {
+  min-height: 36rem;
+}
+.mail {
+  grid-row: 1;
+  width: 100%;
+  padding: 1.4rem 1.4rem 1.2rem;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--corner-card);
+  background: var(--bg-card);
+  box-shadow: var(--elevation-card);
+}
+.mailTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.9rem;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.mailTag svg {
+  width: 1rem;
+  height: 1rem;
+}
+.mailHead {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border-primary);
+  font-size: 13px;
+}
+.mailHead > div {
+  display: grid;
+  grid-template-columns: 4.8rem 1fr;
+  gap: 0.5rem;
+}
+.mailHead dt {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.mailHead dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.address {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.subject {
+  font-weight: 600;
+}
+.mailBody {
+  max-height: 16rem;
+  overflow: hidden;
+  padding-top: 0.9rem;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  color: var(--text-secondary);
+  mask-image: linear-gradient(black 78%, transparent);
+}
+.mailBody mark,
+.mailHead mark {
+  color: var(--text-primary);
+}
+.findings {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.6rem 0 0;
+  padding: 0.9rem 0 0;
+  border-top: 1px solid var(--border-primary);
+  list-style: none;
+}
+.findings li {
+  display: grid;
+  grid-template-columns: 0.8rem 4.9rem 1fr;
+  gap: 0.6rem;
+  align-items: center;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+.findingNumber {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--verdict-stop-ink);
+}
+.severity {
+  justify-self: start;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--verdict-stop-bg);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--verdict-stop-fg);
+}
+.note {
+  grid-row: 2;
+  width: 100%;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.arrow {
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  margin: -0.3rem 0;
+  border-radius: 999px;
+  background: var(--gradient-button);
+  box-shadow: var(--elevation-raised);
+  color: #ffffff;
+  transform: rotate(90deg);
+}
+.arrow svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+/* ---------------------------------------------------------------- Le téléphone */
+
+/*
+ * L'écran du téléphone reprend celui de l'application à 393 px (anneau, badge, contrôles de la
+ * Vue d'ensemble) : --u vaut un pixel de cet écran, à la largeur du cadre.
+ */
+.phone {
+  grid-row: 4;
+  position: relative;
+  width: 16rem;
+  height: 35.2rem;
+  padding: 0.55rem;
+  border-radius: 2.8rem;
+  background: linear-gradient(160deg, #1b2336, #05070d 40%, #0d1220);
+  box-shadow: 0 30px 60px -20px rgb(0 10 40 / 0.55);
+}
+:global([data-theme="dark"]) .phone {
+  box-shadow:
+    0 0 0 1px rgb(61 139 255 / 0.55),
+    0 0 40px rgb(8 102 255 / 0.45),
+    0 30px 60px -20px #000;
+}
+:global([data-theme="light"]) .phone {
+  background: linear-gradient(160deg, #e9eef7, #b9c3d4 45%, #dfe6f1);
+}
+.screen {
+  --u: calc(14.9rem / 393);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding-top: 1.7rem;
+  overflow: hidden;
+  border-radius: 2.3rem;
+  background: var(--phone-bg);
+  color: var(--text-primary);
+}
+/* Fonds et textes du téléphone, relevés sur les maquettes (mêmes valeurs que le cadre de l'application). */
+:global([data-theme="dark"]) .screen {
+  --phone-bg: #040a1b;
+  --phone-text-soft: #e6e9ef;
+  --tabbar-bg: color-mix(in srgb, #040a1b 92%, transparent);
+  --tabbar-line: var(--border-primary);
+  --tabbar-radius: calc(26 * var(--u)) calc(26 * var(--u)) 0 0;
+}
+:global([data-theme="light"]) .screen {
+  --phone-bg: #f8fafe;
+  --header-rule: #e1e7f0;
+  --tabbar-bg: rgb(255 255 255 / 0.94);
+  --tabbar-line: #e6ebf3;
+}
+.island {
+  position: absolute;
+  top: 0.55rem;
+  left: 50%;
+  z-index: 2;
+  width: 5.6rem;
+  height: 1.45rem;
+  border-radius: 999px;
+  background: #000;
+  transform: translateX(-50%);
+}
+.phoneHeader {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(7 * var(--u)) calc(26 * var(--u)) 0 calc(27 * var(--u));
+}
+.phoneHeader::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(-2 * var(--u));
+  height: 1px;
+  background: var(--header-rule, transparent);
+}
+.phoneBrand {
+  display: flex;
+  align-items: center;
+  gap: calc(13.5 * var(--u));
+}
+.phoneShield {
+  width: calc(35 * var(--u));
+  height: calc(38 * var(--u));
+  flex: none;
+}
+.phoneBrandText {
+  display: flex;
+  flex-direction: column;
+}
+.phoneBrandName {
+  font-size: calc(25.2 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.phoneBrandTag {
+  margin-top: calc(2.6 * var(--u));
+  font-size: calc(8.6 * var(--u));
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.41em;
+  color: var(--phone-text-soft, var(--text-secondary));
+}
+.phoneToggle {
+  position: relative;
+  top: calc(-2 * var(--u));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(44 * var(--u));
+  height: calc(44 * var(--u));
+  margin-right: calc(-10 * var(--u));
+}
+.phoneToggle svg {
+  width: calc(27 * var(--u));
+  height: calc(27 * var(--u));
+}
+/* Comme le vrai bouton : le soleil en sombre, la lune en clair. */
+:global([data-theme="dark"]) .moon,
+:global([data-theme="light"]) .sun {
+  display: none;
+}
+/* Le bloc du verdict de la Vue d'ensemble n'est affiché que sous 1 024 px dans l'application. */
+.screen .verdict {
+  display: flex;
+}
+.tabbar {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: calc(21.2 * var(--u)) calc(2 * var(--u)) calc(9 * var(--u)) calc(6 * var(--u));
+  border-top: 1px solid var(--tabbar-line);
+  border-radius: var(--tabbar-radius, 0);
+  background: var(--tabbar-bg);
+}
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(2.2 * var(--u));
+  font-size: calc(13.5 * var(--u));
+  font-weight: 500;
+  color: var(--phone-text-soft, var(--text-nav));
+}
+.tab svg {
+  width: calc(26.5 * var(--u));
+  height: calc(26.5 * var(--u));
+}
+.tabActive {
+  color: var(--brand-ink);
+}
+.tabSoon {
+  opacity: 0.45;
+}
+
+/* ---------------------------------------------------------------- Engagements sous le héros */
+
+.pledges {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border-band);
+  border-radius: var(--corner-card);
+  background: var(--gradient-band);
+}
+.pledges li {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 1.4rem 1.8rem;
+}
+.pledges li + li {
+  border-top: 1px solid var(--border-band);
+}
+.pledges svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--brand-ink);
+}
+.pledgeTitle {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.pledgeText {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* ---------------------------------------------------------------- Tablette et plus */
+
+@media (min-width: 48rem) {
+  .grid {
+    gap: 3rem;
+    padding-top: 4rem;
+    padding-bottom: 5rem;
+  }
+  .h1 {
+    font-size: 3.6rem;
+  }
+  .ctaMain {
+    width: auto;
+  }
+  .lead,
+  .facts li {
+    font-size: 17px;
+  }
+  .visual {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    column-gap: 2rem;
+    row-gap: 1rem;
+    align-items: center;
+    justify-items: stretch;
+  }
+  .mail {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .note {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+  }
+  .phone {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .arrow {
+    position: absolute;
+    top: 15rem;
+    right: calc(16rem + 1rem - 1.5rem);
+    z-index: 3;
+    margin: 0;
+    transform: none;
+  }
+  .pledges {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pledges li {
+    padding: 1.4rem 1.2rem;
+  }
+  .pledges li + li {
+    border-top: 0;
+    border-left: 1px solid var(--border-band);
+  }
+}
+
+/* La composition à deux colonnes demande 1 280 px : en dessous, le visuel passe sous le texte. */
+@media (min-width: 80rem) {
+  .grid {
+    grid-template-columns: 31rem minmax(0, 1fr);
+    align-items: center;
+    padding-top: 5rem;
+    padding-bottom: 5.5rem;
+  }
+  .pledges {
+    margin-top: -1rem;
+  }
+  .pledges li {
+    padding: 1.4rem 1.8rem;
+  }
+}
