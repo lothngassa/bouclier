@@ -21,13 +21,15 @@ test.describe("test de domaine", () => {
     await expect(page.getByRole("heading", { level: 2, name: note.headline })).toBeVisible();
     const echelle = page.getByRole("list", { name: `Note ${note.grade} sur une échelle de A à F` });
     await expect(echelle.locator('[aria-current="true"]')).toHaveText(note.grade);
-    await expect(page.getByText("Usurpable par email")).toBeVisible();
+    // Exact : l'annonce aux lecteurs d'écran (« … : usurpable par email … ») contient aussi ces mots.
+    await expect(page.getByText("Usurpable par email", { exact: true })).toBeVisible();
 
     const n = note.fixes.length;
     const titre = `${n} correctif${n > 1 ? "s" : ""} à transmettre à votre prestataire`;
     await expect(page.getByRole("heading", { name: titre })).toBeVisible();
-    await page.getByRole("button", { name: "Copier" }).first().click();
-    await expect(page.getByRole("button", { name: "Copié" })).toBeVisible();
+    const copier = page.getByRole("button", { name: "Copier la valeur du correctif 1" });
+    await copier.click();
+    await expect(copier).toHaveText("Copié");
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(note.fixes[0]?.record.value);
   });
 
