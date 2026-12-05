@@ -1,0 +1,101 @@
+import type { DetectionRule, RuleContext } from "./rule.ts";
+
+/**
+ * Règles de repli sur le texte du message.
+ *
+ * Elles ne s'exécutent que si la revue par l'IA est indisponible : le produit doit rester
+ * utile sans réseau ni clé d'API. Chacune cite le passage exact qui l'a déclenchée.
+ */
+
+interface PatternRuleSpec {
+  readonly id: `BCL-MSG-${string}`;
+  readonly name: string;
+  readonly checks: string;
+  readonly rationale: string;
+  readonly pattern: RegExp;
+  readonly title: string;
+  readonly detail: string;
+  readonly weight: number;
+}
+
+function patternRule(spec: PatternRuleSpec): DetectionRule {
+  return {
+    id: spec.id,
+    category: "message",
+    name: spec.name,
+    checks: spec.checks,
+    rationale: spec.rationale,
+    maxSeverity: "medium",
+    stage: "message",
+    evaluate(ctx: RuleContext) {
+      for (const field of ["subject", "body"] as const) {
+        const match = ctx.request.email[field].match(spec.pattern);
+        if (match?.[0]) {
+          return {
+            severity: "medium",
+            title: spec.title,
+            detail: spec.detail,
+            weight: spec.weight,
+            evidence: { field, quote: match[0] },
+          };
+        }
+      }
+      return null;
+    },
+  };
+}
+
+export const messageBankChange = patternRule({
+  id: "BCL-MSG-001",
+  name: "Annonce d'un changement de coordonnées bancaires",
+  checks: "Repère les formulations qui annoncent un nouveau RIB, IBAN ou une nouvelle banque.",
+  rationale: "C'est l'objet même de la fraude au faux RIB : toujours confirmer par téléphone.",
+  pattern:
+    /(changement|modification|mise à jour)s? (de |des )?(nos |vos )?(coordonn[ée]es bancaires|rib|iban)|nouve(au|lles?) (rib|iban|compte|coordonn[ée]es bancaires)|chang[ée]r? de banque/i,
+  title: "Annonce d'un nouveau RIB",
+  detail:
+    "Le message annonce un changement de coordonnées bancaires : c'est exactement le scénario du faux RIB.",
+  weight: 0.25,
+});
+
+export const messageUrgency = patternRule({
+  id: "BCL-MSG-002",
+  name: "Pression sur le délai",
+  checks: "Repère l'urgence artificielle : aujourd'hui, impérativement, sans délai, pénalités.",
+  rationale: "L'urgence sert à empêcher la victime de prendre le temps de vérifier.",
+  pattern:
+    /urgent\w*|imp[ée]rativement|d[èe]s aujourd'hui|aujourd'hui m[êe]me|sans d[ée]lai|imm[ée]diatement|p[ée]nalit[ée]s?/i,
+  title: "Pression sur le délai",
+  detail: "L'urgence est l'arme favorite des fraudeurs : elle empêche de vérifier.",
+  weight: 0.15,
+});
+
+export const messageDiscouragesVerification = patternRule({
+  id: "BCL-MSG-003",
+  name: "Dissuasion de vérifier",
+  checks: "Repère les demandes de ne pas appeler, de rester discret ou de ne répondre que par email.",
+  rationale: "Un vrai fournisseur n'interdit jamais de l'appeler. Le fraudeur, si : un appel le démasque.",
+  pattern:
+    /ne (pas|plus) (nous )?(appeler|t[ée]l[ée]phoner|contacter)|uniquement (joignable )?par (e-?mail|mail|courriel)|joignable uniquement par (e-?mail|mail|courriel)|confidentiel\w*|en toute discr[ée]tion/i,
+  title: "On vous dissuade de vérifier",
+  detail: "Un vrai fournisseur ne vous interdit jamais de l'appeler.",
+  weight: 0.3,
+});
+
+export const messagePretext = patternRule({
+  id: "BCL-MSG-004",
+  name: "Prétexte exceptionnel",
+  checks: "Repère les prétextes classiques : audit, contrôle fiscal, fusion, rachat, opération spéciale.",
+  rationale: "Ces prétextes justifient une demande inhabituelle et impressionnent l'interlocuteur.",
+  pattern: /audit\w*|contr[ôo]le fiscal|op[ée]ration (confidentielle|sp[ée]ciale)|rachat|fusion/i,
+  title: "Prétexte exceptionnel",
+  detail: "Audit, contrôle, fusion : des prétextes classiques pour justifier une demande inhabituelle.",
+  weight: 0.1,
+});
+
+export const MESSAGE_RULES = [
+  messageBankChange,
+  messageUrgency,
+  messageDiscouragesVerification,
+  messagePretext,
+] as const;

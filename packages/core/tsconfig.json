@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Le moteur n'utilise que des API standard présentes partout (Node, navigateur, edge) :
+    // atob, TextDecoder, TextEncoder. Aucun module Node.
+    "lib": ["ES2023", "DOM"],
+    "types": []
+  },
+  "include": ["src"]
+}

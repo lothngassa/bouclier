@@ -1,0 +1,74 @@
+import type { EmailAddress } from "../model/types.ts";
+
+/** Messageries gratuites : une entreprise n'y envoie pas ses factures. */
+export const FREE_MAIL_PROVIDERS: ReadonlySet<string> = new Set([
+  "aol.com",
+  "free.fr",
+  "gmail.com",
+  "gmx.com",
+  "gmx.fr",
+  "googlemail.com",
+  "hotmail.com",
+  "hotmail.fr",
+  "icloud.com",
+  "laposte.net",
+  "live.com",
+  "live.fr",
+  "mail.com",
+  "me.com",
+  "orange.fr",
+  "outlook.com",
+  "outlook.fr",
+  "proton.me",
+  "protonmail.com",
+  "sfr.fr",
+  "tutanota.com",
+  "wanadoo.fr",
+  "yahoo.com",
+  "yahoo.fr",
+  "yandex.com",
+  "zoho.com",
+]);
+
+const DOMAIN_PATTERN = /^(?=.{3,253}$)(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))+$/;
+
+export function isValidDomain(domain: string): boolean {
+  return DOMAIN_PATTERN.test(domain);
+}
+
+/** Accepte une URL, une adresse email ou un domaine, et renvoie le domaine nu (ou null). */
+export function toDomain(input: string): string | null {
+  let value = input.trim().toLowerCase();
+  value = value.replace(/^[a-z][a-z0-9+.-]*:\/\//, "").replace(/^www\./, "");
+  if (value.includes("@")) value = value.slice(value.lastIndexOf("@") + 1);
+  value = value.split(/[/?#:]/)[0] ?? "";
+  return isValidDomain(value) ? value : null;
+}
+
+export function isFreeMailProvider(domain: string): boolean {
+  return FREE_MAIL_PROVIDERS.has(domain);
+}
+
+/** Extrait l'adresse d'un en-tête "Nom <adresse>" ou d'une adresse seule. */
+export function parseEmailAddress(header: string | undefined): EmailAddress | null {
+  if (!header) return null;
+  const angle = header.match(/<([^>]+)>/);
+  const candidate = (angle?.[1] ?? header).trim().toLowerCase();
+  const match = candidate.match(/^[a-z0-9._%+'-]+@([a-z0-9.-]+\.[a-z]{2,})$/);
+  if (!match?.[1]) return null;
+  const domain = toDomain(match[1]);
+  return domain ? { address: candidate, domain } : null;
+}
+
+const SECOND_LEVEL_SUFFIXES = new Set(["co", "com", "net", "org", "gouv", "asso"]);
+
+/** "Marque" d'un domaine, sans extension : lumen-impression.fr devient lumen-impression. */
+export function brandOf(domain: string): string {
+  const parts = domain.split(".");
+  if (parts.length >= 3 && SECOND_LEVEL_SUFFIXES.has(parts.at(-2) ?? "")) return parts.at(-3) ?? domain;
+  return parts.length >= 2 ? (parts.at(-2) ?? domain) : domain;
+}
+
+export function tldOf(domain: string): string {
+  return domain.split(".").at(-1) ?? "";
+}

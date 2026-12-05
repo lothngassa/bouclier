@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Seules ces dépendances ont le droit d'exécuter des scripts d'installation (chaîne d'approvisionnement).
+allowBuilds:
+  lefthook: true
+  esbuild: true
+  sharp: true
+  "@tailwindcss/oxide": true
+  unrs-resolver: true
