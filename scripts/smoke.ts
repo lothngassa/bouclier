@@ -28,11 +28,22 @@ const rules = await fetch(`${base}/api/v1/rules`);
 const catalog = (await rules.json()) as { rules: unknown[] };
 check(rules.ok && catalog.rules.length > 0, "GET /api/v1/rules", `${catalog.rules.length} règles`);
 
-const invalid = await fetch(`${base}/api/v1/analyses`, { method: "POST", body: "{}" });
+const invalid = await fetch(`${base}/api/v1/analyses`, {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: "{}",
+});
 check(
   invalid.status === 422 && invalid.headers.get("content-type")?.includes("problem+json") === true,
   "POST /api/v1/analyses rejette une requête invalide en problem+json",
   String(invalid.status),
+);
+
+const notJson = await fetch(`${base}/api/v1/analyses`, { method: "POST", body: "{}" });
+check(
+  notJson.status === 415,
+  "POST /api/v1/analyses refuse un corps qui n'est pas du JSON",
+  String(notJson.status),
 );
 
 for (const [name, expected] of Object.entries(EXPECTED)) {

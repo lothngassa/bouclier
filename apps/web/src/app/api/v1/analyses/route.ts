@@ -1,6 +1,7 @@
 import { analyzePayment, parseRawEmail, type PipelineEvent } from "@bouclier/core";
 import { engineDependencies } from "@/server/engine";
 import { problem, rateLimit } from "@/server/http";
+import { MAX_ANALYSIS_BODY_BYTES, readJsonBody } from "@/server/request-guards";
 import { AnalysisRequestSchema } from "@/server/schemas";
 
 export const maxDuration = 60;
@@ -16,13 +17,9 @@ export async function POST(req: Request): Promise<Response> {
   const limited = rateLimit(req, { limit: 20 });
   if (limited) return limited;
 
-  let payload: unknown;
-  try {
-    payload = await req.json();
-  } catch {
-    return problem(400, "Corps de requête illisible", "Le corps doit être un document JSON.");
-  }
-  const parsed = AnalysisRequestSchema.safeParse(payload);
+  const body = await readJsonBody(req, MAX_ANALYSIS_BODY_BYTES);
+  if (!body.ok) return problem(body.status, body.title, body.detail);
+  const parsed = AnalysisRequestSchema.safeParse(body.value);
   if (!parsed.success) {
     return problem(422, "Données invalides", parsed.error.issues[0]?.message);
   }
