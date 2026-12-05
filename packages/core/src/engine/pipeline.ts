@@ -16,7 +16,7 @@ import type { DetectionRule, RuleContext } from "../rules/rule.ts";
 import { HEADLINES, fallbackSummary, playbook } from "./explain.ts";
 import { AI_WEIGHTS, riskScore, verdictFor } from "./scoring.ts";
 
-export const ENGINE_VERSION = "1.0.0";
+export const ENGINE_VERSION = "1.1.0";
 
 /**
  * Pipeline d'analyse : lecture, compte bancaire, expéditeur, domaine, message, verdict.
