@@ -43,7 +43,8 @@ export interface RuleHit {
 
 /**
  * Une règle de détection : pure, déterministe, documentée.
- * Ses métadonnées alimentent le catalogue public des règles (docs/rules/catalog.md et /regles).
+ * Ses métadonnées alimentent le catalogue public des règles : la page /regles et l'API
+ * GET /api/v1/rules, générées depuis le registre (rules/registry.ts).
  */
 export interface DetectionRule {
   readonly id: `BCL-${string}`;
