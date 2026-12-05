@@ -49,10 +49,10 @@ export const EMERGENCY_STEPS: readonly EmergencyStep[] = [
     title: "Déposez plainte",
     body: "Au commissariat, à la gendarmerie ou par courrier au procureur de la République. La plainte appuie votre demande auprès des banques.",
     points: [
-      "La plateforme de plainte en ligne THESEE ne couvre pas la fraude au changement de RIB : la plainte se dépose en personne ou par courrier.",
+      "Si votre messagerie ou celle du fournisseur a pu être piratée, la plainte peut aussi se déposer en ligne sur THESEE, la plateforme du ministère de l'Intérieur.",
       "Joignez les preuves conservées à l'étape 2.",
     ],
-    sources: ["osmp", "ficheReflexe"],
+    sources: ["fauxRib", "osmp", "ficheReflexe"],
   },
   {
     when: "Ensuite",

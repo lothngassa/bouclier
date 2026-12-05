@@ -41,6 +41,13 @@ export const SOURCES = {
     date: "2024",
     url: "https://www.cybermalveillance.gouv.fr/medias/2023/05/240208_FicheReflexe_FraudeVirement.pdf",
   },
+  fauxRib: {
+    id: "fauxRib",
+    publisher: "Cybermalveillance.gouv.fr",
+    title: "Que faire en cas de fraude au virement ou au faux RIB ?",
+    date: "consultée en décembre 2026",
+    url: "https://www.cybermalveillance.gouv.fr/tous-nos-contenus/fiches-reflexes/que-faire-en-cas-de-fraude-au-virement-ou-au-faux-rib",
+  },
   bdfFaq: {
     id: "bdfFaq",
     publisher: "Banque de France",
