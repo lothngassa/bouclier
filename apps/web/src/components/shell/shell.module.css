@@ -80,6 +80,93 @@
   height: calc(29 * var(--u));
 }
 
+/* ---------------------------------------------------------------- Ligne haute des écrans */
+
+.screenBar {
+  display: flex;
+  align-items: center;
+  padding: calc(16 * var(--u)) calc(20.2 * var(--u)) 0;
+}
+.screenBar:not(:has(.tabs)) {
+  display: none;
+}
+.screenActions {
+  display: none;
+}
+
+/* Onglets d'une section, dans le dégradé de l'entrée active de la barre latérale. */
+.tabs {
+  display: flex;
+  width: 100%;
+  gap: calc(4 * var(--u));
+  padding: calc(4 * var(--u));
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: var(--bg-card);
+}
+.tabsItem {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(9 * var(--u));
+  height: calc(42 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  border-radius: 999px;
+  font-size: calc(15 * var(--u));
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text-nav);
+  text-decoration: none;
+  transition:
+    background-color var(--motion-base) var(--motion-ease),
+    color var(--motion-base) var(--motion-ease);
+}
+.tabsItem svg {
+  width: calc(19 * var(--u));
+  height: calc(19 * var(--u));
+  flex: none;
+}
+.tabsItem:not([aria-current="page"]):hover {
+  background: var(--brand-tint);
+}
+.tabsItem[aria-current="page"] {
+  background: var(--gradient-nav);
+  color: var(--text-on-brand);
+  box-shadow: var(--elevation-raised);
+}
+
+@media (min-width: 1024px) {
+  /* Même hauteur que les boutons ronds : 69 pixels maquette, haut à 26 comme la Vue d'ensemble. */
+  .screenBar,
+  .screenBar:not(:has(.tabs)) {
+    display: flex;
+    justify-content: space-between;
+    min-height: calc(69 * var(--u));
+    padding: calc(26 * var(--u)) calc(40 * var(--u)) 0 calc(50 * var(--u));
+  }
+  .screenActions {
+    display: flex;
+    margin-left: auto;
+  }
+  .tabs {
+    display: inline-flex;
+    width: auto;
+    padding: calc(5 * var(--u));
+  }
+  .tabsItem {
+    flex: none;
+    gap: calc(12 * var(--u));
+    height: calc(57 * var(--u));
+    padding: 0 calc(28 * var(--u));
+    font-size: calc(19 * var(--u));
+  }
+  .tabsItem svg {
+    width: calc(24 * var(--u));
+    height: calc(24 * var(--u));
+  }
+}
+
 /* ---------------------------------------------------------------- Barre latérale (ordinateur) */
 
 .sidebar {
@@ -399,7 +486,9 @@ a.navItem:hover {
   }
   .sidebar,
   .mobileHeader,
-  .tabbar {
+  .tabbar,
+  .screenBar,
+  .screenBar:not(:has(.tabs)) {
     display: none;
   }
   .main {
