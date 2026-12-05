@@ -121,18 +121,19 @@ export const messageUnreadAttachment: DetectionRule = {
   id: "BCL-MSG-005",
   category: "message",
   name: "Pièce jointe non lue",
-  checks: "Signale une facture jointe que le moteur n'a pas pu lire, faute de relecture par l'IA.",
+  checks:
+    "Signale une facture jointe dont aucun IBAN n'a été lu : pas de relecture par l'IA, ou une relecture qui n'en a tiré aucun.",
   rationale:
     "Le RIB frauduleux peut ne figurer que sur la facture jointe : sans la lire, un message anodin ne prouve rien.",
   maxSeverity: "medium",
   stage: "message",
-  onlyWithoutReview: true,
+  onlyIfInvoiceUnread: true,
   evaluate(ctx) {
     if (!ctx.attachmentName) return null;
     return {
       severity: "medium",
       title: "Facture jointe non lue",
-      detail: `${ctx.attachmentName} n'a pas pu être lue : le RIB qu'elle porte n'a pas été vérifié.`,
+      detail: `Aucun IBAN n'a été lu sur ${ctx.attachmentName} : le RIB qu'elle porte n'a pas été vérifié.`,
       weight: 0.2,
     };
   },

@@ -177,7 +177,7 @@ export async function analyzePayment(
   emit({ type: "stage", stage: "message", status: "running" });
   const messageRules = byStage("message");
   run(
-    messageRules.filter((r) => !r.onlyWithoutReview),
+    messageRules.filter((r) => !r.onlyIfInvoiceUnread),
     ctx,
   );
   let review: MessageReview | null = null;
@@ -213,9 +213,12 @@ export async function analyzePayment(
       };
       run(byStage("local", "iban"), ctx);
     }
-  } else {
+  }
+  // La facture ne compte comme lue que si l'IA en a tiré un IBAN : une relecture muette, obtenue
+  // par exemple par une injection cachée dans la facture, ne fait pas taire l'alerte.
+  if (!review?.extracted.iban) {
     run(
-      messageRules.filter((r) => r.onlyWithoutReview),
+      messageRules.filter((r) => r.onlyIfInvoiceUnread),
       ctx,
     );
   }

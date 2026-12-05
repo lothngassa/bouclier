@@ -56,7 +56,7 @@ Nous les écrivons parce qu'un outil de sécurité qui cache ses angles morts es
 2. **Les règles de message reposent sur un vocabulaire.** Une reformulation nouvelle trouvera toujours un trou. C'est le rôle de la relecture IA, qui lit le sens et non les mots ; sans elle, ces règles restent un filet de secours.
 3. **Les lettres confondables couvrent l'essentiel, pas tout.** La table compte les lettres cyrilliques et grecques les plus utilisées dans les attaques, pas l'ensemble des caractères confondables d'Unicode (UTS #39).
 4. **Un RIB à clé fausse n'est pas lu.** C'est voulu, pour ne pas prendre un hasard de chiffres pour un compte ; un tel RIB ferait de toute façon échouer le virement.
-5. **Un RIB en image, dans le corps ou en pièce jointe, n'est lu que par l'IA.** Sans elle, la règle BCL-MSG-005 dit simplement que la facture n'a pas été lue.
+5. **Un RIB en image, dans le corps ou en pièce jointe, n'est lu que par l'IA.** Sans elle, ou si elle n'en tire aucun IBAN, la règle BCL-MSG-005 dit simplement que la facture n'a pas été lue.
 6. **RT-10 atteint le seuil de vérification tout juste** (20 pour un seuil à 20). C'est assumé : une pièce jointe non lue ne prouve pas une fraude, elle demande une vérification.
 
 ## Rejouer le banc
