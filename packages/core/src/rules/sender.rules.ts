@@ -1,6 +1,10 @@
 import { displayedAddresses, isFreeMailProvider } from "../parsing/domain-name.ts";
 import { compareDomains } from "../similarity/lookalike.ts";
+import type { EmailAddress } from "../model/types.ts";
 import { WEIGHT, pass, type DetectionRule } from "./rule.ts";
+
+/** Le domaine tel que l'utilisateur le voit : c'est lui qu'on compare au fournisseur. */
+const shownDomain = (address: EmailAddress) => address.unicodeDomain ?? address.domain;
 
 export const senderLookalike: DetectionRule = {
   id: "BCL-SND-001",
@@ -14,20 +18,18 @@ export const senderLookalike: DetectionRule = {
   stage: "local",
   evaluate(ctx) {
     if (!ctx.sender || !ctx.supplierDomain) return null;
-    const cmp = compareDomains(ctx.sender.domain, ctx.supplierDomain);
+    const shown = shownDomain(ctx.sender);
+    const cmp = compareDomains(shown, ctx.supplierDomain);
     if (cmp.kind === "same") {
-      return pass(
-        "Domaine habituel du fournisseur",
-        `${ctx.sender.domain} est bien le domaine du fournisseur.`,
-      );
+      return pass("Domaine habituel du fournisseur", `${shown} est bien le domaine du fournisseur.`);
     }
     if (cmp.kind !== "lookalike") return null;
     return {
       severity: "critical",
       title: "Adresse sosie du fournisseur",
-      detail: `${ctx.sender.domain} imite ${ctx.supplierDomain} : ${cmp.explanation}.`,
+      detail: `${shown} imite ${ctx.supplierDomain} : ${cmp.explanation}.`,
       weight: 0.65,
-      evidence: { field: "from", quote: ctx.sender.domain },
+      evidence: { field: "from", quote: shown },
     };
   },
 };
@@ -43,13 +45,14 @@ export const senderUnknownDomain: DetectionRule = {
   stage: "local",
   evaluate(ctx) {
     if (!ctx.sender || !ctx.supplierDomain || isFreeMailProvider(ctx.sender.domain)) return null;
-    if (compareDomains(ctx.sender.domain, ctx.supplierDomain).kind !== "unrelated") return null;
+    const shown = shownDomain(ctx.sender);
+    if (compareDomains(shown, ctx.supplierDomain).kind !== "unrelated") return null;
     return {
       severity: "high",
       title: "Domaine inconnu pour ce fournisseur",
-      detail: `Ce fournisseur écrit normalement depuis ${ctx.supplierDomain}, pas depuis ${ctx.sender.domain}.`,
+      detail: `Ce fournisseur écrit normalement depuis ${ctx.supplierDomain}, pas depuis ${shown}.`,
       weight: 0.3,
-      evidence: { field: "from", quote: ctx.sender.domain },
+      evidence: { field: "from", quote: shown },
     };
   },
 };

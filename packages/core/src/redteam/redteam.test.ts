@@ -67,6 +67,16 @@ describe("red team : chaque contournement trouvé a son test", () => {
     expect(report.findings.find((f) => f.ruleId === "BCL-SND-007")?.severity).toBe("high");
   });
 
+  it("RT-06 : une lettre cyrillique dans le domaine est lue et reconnue comme sosie", async () => {
+    const { report, alerts } = await attack("RT-06");
+    expect(report.sender?.domain).toMatch(/^xn--/);
+    expect(alerts).toContain("BCL-SND-001");
+    expect(alerts).not.toContain("BCL-SND-002");
+    const lookalike = report.findings.find((f) => f.ruleId === "BCL-SND-001");
+    expect(lookalike?.detail).toMatch(/autre alphabet/);
+    expect(report.verdict).toBe("stop");
+  });
+
   it("RT-09 : synonymes et apostrophes courbes déclenchent les mêmes règles", async () => {
     const { report, alerts } = await attack("RT-09");
     expect(alerts).toEqual(expect.arrayContaining(["BCL-MSG-001", "BCL-MSG-002", "BCL-MSG-003"]));

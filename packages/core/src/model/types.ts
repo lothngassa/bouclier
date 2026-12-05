@@ -115,7 +115,10 @@ export interface IbanInfo {
 
 export interface EmailAddress {
   readonly address: string;
+  /** Domaine en ASCII, celui qu'interrogent le DNS et le registre (xn--… pour un nom accentué). */
   readonly domain: string;
+  /** Le domaine tel qu'il s'affiche, quand il contient des lettres hors ASCII. */
+  readonly unicodeDomain?: string;
 }
 
 export interface AnalysisReport {
