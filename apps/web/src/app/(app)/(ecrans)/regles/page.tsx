@@ -2,6 +2,7 @@ import type { Category } from "@bouclier/core";
 import { AI_RISK_CAP, ENGINE_VERSION, ruleCatalog, THRESHOLDS } from "@bouclier/core";
 import type { Metadata } from "next";
 import { SeverityBadge } from "@/components/ui/severity-badge";
+import { RuleFocus } from "./rule-focus";
 
 export const metadata: Metadata = {
   title: "Catalogue des règles",
@@ -93,7 +94,7 @@ export default function ReglesPage() {
               <article
                 key={rule.id}
                 id={rule.id}
-                className="grid scroll-mt-20 gap-x-8 gap-y-3 py-6 target:bg-accent-soft/40 md:grid-cols-[16rem_minmax(0,1fr)_minmax(0,1fr)]"
+                className="grid scroll-mt-20 gap-x-8 gap-y-3 py-6 data-focused:-mx-4 data-focused:rounded-xl data-focused:bg-brand-tint data-focused:px-4 data-focused:ring-2 data-focused:ring-brand md:grid-cols-[16rem_minmax(0,1fr)_minmax(0,1fr)]"
               >
                 <header className="space-y-2">
                   <p className="font-mono text-[12px] text-ink-3">{rule.id}</p>
@@ -119,6 +120,7 @@ export default function ReglesPage() {
       ))}
 
       <p className="mt-10 font-mono text-[12px] text-ink-3">Moteur v{ENGINE_VERSION}</p>
+      <RuleFocus />
     </div>
   );
 }
