@@ -49,9 +49,9 @@ export function toDomain(input: string): string | null {
 const isPrintableAscii = (value: string) => /^[ -~]*$/.test(value);
 
 /**
- * Forme ASCII d'un nom de domaine international (IDNA, « punycode ») : lumen-impressi\u043en.fr,
- * écrit avec un « \u043e » cyrillique, devient xn--lumen-impressin-….fr. L'API URL, présente dans
- * Node comme dans le navigateur, fait la conversion.
+ * Forme ASCII d'un nom de domaine international (IDNA, « punycode ») : lumen-impression.fr
+ * écrit avec un « o » cyrillique (U+043E) devient xn--lumen-impressin-….fr. L'API URL,
+ * présente dans Node comme dans le navigateur, fait la conversion.
  */
 function asciiHost(host: string): string | null {
   if (isPrintableAscii(host)) return host;
