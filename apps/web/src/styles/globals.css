@@ -1,60 +1,249 @@
 @import "tailwindcss";
 
 /*
- * Design system « Encre & Papier »
+ * Design system Bouclier, « Proof Engine »
  *
- * Métaphore : un dossier relu par un expert. Papier chaud, encre noire, annotations au
- * stylo rouge, tampon de verdict. Une seule couleur de marque (bleu encre). Les couleurs
- * de verdict sont réservées au verdict et toujours accompagnées d'un libellé.
- * La gravité est ordinale : une seule teinte (rouge) en paliers de clarté (docs/design).
+ * Source de vérité : les quatre maquettes de référence (PC et téléphone, sombre et clair).
+ * Chaque couleur ci-dessous a été mesurée sur les pixels des maquettes ; quand la maquette et
+ * le document de passation divergent, la maquette l'emporte (décision du 2026-12-05).
+ * Le miroir typé de ces valeurs, avec la zone mesurée, est dans src/design/tokens.ts ; le test
+ * src/design/tokens.test.ts vérifie que les deux restent identiques et que tout texte passe AA.
+ *
+ * Le thème se pose sur la racine (data-theme="dark" ou "light") et peut être forcé sur
+ * n'importe quel bloc : les variables suivent la cascade.
  */
 
-@theme {
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-  --color-paper: #f7f5f0;
-  --color-paper-2: #efece4;
-  --color-sheet: #fffdf8;
-  --color-ink: #16150f;
-  --color-ink-2: #45423a;
-  --color-ink-3: #7d796e;
-  --color-rule: #dcd7cb;
-  --color-rule-2: #e9e5da;
+/* ---------------------------------------------------------------- Constantes de marque */
 
-  --color-accent: #2338c4;
-  --color-accent-soft: #e6e9fb;
+:root {
+  --brand-primary: #0866ff;
+  --brand-hover: #075be6;
+  --brand-active: #064fcc;
+  --brand-light: #3d8bff;
+  --brand-highlight: #76b5ff;
 
-  --color-stop: #b3261e;
-  --color-verify: #9a6a00;
-  --color-clear: #2e7d4f;
+  --corner-card: 1rem;
+  --corner-control: 0.75rem;
+  --corner-pill: 999px;
 
-  --color-sev-critical: #8e1f17;
-  --color-sev-high: #c0452f;
-  --color-sev-medium: #df8a72;
-  --color-sev-low: #efc4b6;
-
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  --motion-fast: 180ms;
+  --motion-base: 220ms;
+  --motion-slow: 250ms;
 }
+
+/* ---------------------------------------------------------------- Thème clair */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-primary: #f6f9fd;
+  --bg-sidebar: #f9fbfe;
+  --bg-card: #fbfcfe;
+  --bg-secondary: #f0f5fd;
+  --bg-band-from: #ebf4fe;
+  --bg-band-to: #e7f1fd;
+
+  --border-primary: #e2e9f6;
+  --border-subtle: #dde5f4;
+  --border-band: #cadefb;
+  --border-strong: #afc0de;
+
+  --text-primary: #00020f;
+  --text-secondary: #2a3c5e;
+  --text-muted: #606e84;
+  --text-on-brand: #ffffff;
+
+  --brand-ink: #0040f6;
+  --brand-strong: #0050f5;
+  --brand-tint: rgb(8 102 255 / 0.08);
+  --brand-glow: rgb(8 102 255 / 0.12);
+
+  --nav-active-from: #258efe;
+  --nav-active-to: #0063fd;
+  --button-from: #006afe;
+  --button-to: #006bfe;
+  --ring-from: #4ab6fd;
+  --ring-to: #026bfd;
+  --ring-track: #c4ddfd;
+  --gradient-nav: linear-gradient(150deg, var(--nav-active-from) 0%, var(--nav-active-to) 42%);
+  --gradient-button: linear-gradient(90deg, var(--button-from), var(--button-to));
+  --gradient-band: linear-gradient(90deg, var(--bg-band-from), var(--bg-band-to));
+
+  --verdict-stop: #e31c2d;
+  --verdict-stop-ink: #c20007;
+  --verdict-stop-bg: #fddfe2;
+  --verdict-stop-fg: #be0003;
+  --verdict-verify: #bf7a15;
+  --verdict-verify-ink: #9a5b00;
+  --verdict-verify-bg: #fee6cc;
+  --verdict-verify-fg: #460e00;
+  --verdict-clear: #0b8f37;
+  --verdict-clear-ink: #087a3b;
+  --verdict-clear-bg: #c5f1e1;
+  --verdict-clear-fg: #003812;
+
+  --elevation-card: 0 8px 32px rgb(16 40 80 / 0.06);
+  --elevation-raised: 0 12px 28px -10px rgb(0 99 253 / 0.45);
+}
+
+/* ---------------------------------------------------------------- Thème sombre */
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-primary: #010613;
+  --bg-sidebar: #01091c;
+  --bg-card: #080f1f;
+  --bg-secondary: #0f1830;
+  --bg-band-from: #011e4c;
+  --bg-band-to: #080f1f;
+
+  --border-primary: #222e46;
+  --border-subtle: #151f31;
+  --border-band: #2b3d57;
+  --border-strong: #1f2b3e;
+
+  --text-primary: #ffffff;
+  --text-secondary: #c7d7ef;
+  --text-muted: #7f8a9e;
+  --text-on-brand: #ffffff;
+
+  --brand-ink: #03a4ff;
+  --brand-strong: #0588ff;
+  --brand-tint: rgb(8 102 255 / 0.12);
+  --brand-glow: rgb(8 102 255 / 0.28);
+
+  --nav-active-from: #0039bb;
+  --nav-active-to: #002261;
+  --button-from: #0052f4;
+  --button-to: #0173fd;
+  --ring-from: #03acfe;
+  --ring-to: #015afd;
+  --ring-track: #000e3b;
+  --gradient-nav: linear-gradient(90deg, var(--nav-active-from), var(--nav-active-to));
+  --gradient-button: linear-gradient(90deg, var(--button-from), var(--button-to));
+  --gradient-band: linear-gradient(90deg, var(--bg-band-from), var(--bg-band-to));
+
+  --verdict-stop: #fd433b;
+  --verdict-stop-ink: #fb4f47;
+  --verdict-stop-bg: #70161f;
+  --verdict-stop-fg: #ffffff;
+  --verdict-verify: #e9a23b;
+  --verdict-verify-ink: #e9a23b;
+  --verdict-verify-bg: #824c01;
+  --verdict-verify-fg: #ffffff;
+  --verdict-clear: #1ff2bc;
+  --verdict-clear-ink: #1ff2bc;
+  --verdict-clear-bg: #013b31;
+  --verdict-clear-fg: #ffffff;
+
+  --elevation-card: 0 8px 32px rgb(0 0 0 / 0.25);
+  --elevation-raised: 0 12px 32px -8px rgb(8 102 255 / 0.55);
+}
+
+/* ---------------------------------------------------------------- Pont vers Tailwind */
+
+@theme inline {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --breakpoint-xs: 24.375rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 90rem;
+
+  --color-canvas: var(--bg-primary);
+  --color-sidebar: var(--bg-sidebar);
+  --color-card: var(--bg-card);
+  --color-card-2: var(--bg-secondary);
+  --color-line: var(--border-primary);
+  --color-line-subtle: var(--border-subtle);
+  --color-line-band: var(--border-band);
+  --color-line-strong: var(--border-strong);
+  --color-fg: var(--text-primary);
+  --color-fg-2: var(--text-secondary);
+  --color-fg-3: var(--text-muted);
+  --color-on-brand: var(--text-on-brand);
+
+  --color-brand: var(--brand-primary);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-active: var(--brand-active);
+  --color-brand-light: var(--brand-light);
+  --color-brand-highlight: var(--brand-highlight);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-tint: var(--brand-tint);
+
+  --color-stop: var(--verdict-stop-ink);
+  --color-stop-solid: var(--verdict-stop);
+  --color-stop-bg: var(--verdict-stop-bg);
+  --color-stop-fg: var(--verdict-stop-fg);
+  --color-verify: var(--verdict-verify-ink);
+  --color-verify-solid: var(--verdict-verify);
+  --color-verify-bg: var(--verdict-verify-bg);
+  --color-verify-fg: var(--verdict-verify-fg);
+  --color-clear: var(--verdict-clear-ink);
+  --color-clear-solid: var(--verdict-clear);
+  --color-clear-bg: var(--verdict-clear-bg);
+  --color-clear-fg: var(--verdict-clear-fg);
+
+  --radius-card: var(--corner-card);
+  --radius-control: var(--corner-control);
+  --shadow-card: var(--elevation-card);
+  --shadow-raised: var(--elevation-raised);
+  --ease-standard: var(--motion-ease);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /*
+   * Alias hérités de l'ancienne direction : les pages pas encore refaites gardent leurs
+   * classes et prennent les nouvelles couleurs. Chaque alias disparaît avec le dernier écran
+   * qui l'utilise.
+   */
+  --font-serif: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --color-paper: var(--bg-primary);
+  --color-paper-2: var(--bg-secondary);
+  --color-sheet: var(--bg-card);
+  --color-ink: var(--text-primary);
+  --color-ink-2: var(--text-secondary);
+  --color-ink-3: var(--text-muted);
+  --color-rule: var(--border-primary);
+  --color-rule-2: var(--border-subtle);
+  --color-accent: var(--brand-ink);
+  --color-accent-soft: var(--brand-tint);
+  --color-sev-critical: var(--verdict-stop-ink);
+  --color-sev-high: var(--verdict-stop);
+  --color-sev-medium: color-mix(in srgb, var(--verdict-stop) 55%, var(--bg-card));
+  --color-sev-low: color-mix(in srgb, var(--verdict-stop) 25%, var(--bg-card));
+}
+
+/* ---------------------------------------------------------------- Base */
 
 @layer base {
   html {
-    background: var(--color-paper);
-    color: var(--color-ink);
-    font-feature-settings: "ss01", "cv11";
+    background: var(--bg-primary);
+    color: var(--text-primary);
     text-rendering: optimizeLegibility;
+    transition:
+      background-color var(--motion-base) var(--motion-ease),
+      color var(--motion-base) var(--motion-ease);
   }
   ::selection {
-    background: var(--color-accent);
-    color: var(--color-sheet);
+    background: var(--brand-primary);
+    color: #ffffff;
   }
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--brand-ink);
     outline-offset: 2px;
-    border-radius: 2px;
+    border-radius: 4px;
   }
 }
+
+/* ---------------------------------------------------------------- Classes héritées */
 
 @layer components {
   .kicker {
@@ -62,49 +251,47 @@
     font-size: 11px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--color-ink-3);
+    color: var(--text-muted);
   }
 
   .hairline {
-    border-color: var(--color-rule);
+    border-color: var(--border-primary);
   }
 
   .sheet {
-    background: var(--color-sheet);
-    border: 1px solid var(--color-rule);
-    box-shadow:
-      0 1px 0 rgba(22, 21, 15, 0.04),
-      0 12px 32px -18px rgba(22, 21, 15, 0.18);
+    background: var(--bg-card);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--corner-card);
+    box-shadow: var(--elevation-card);
   }
 
   .input {
     width: 100%;
-    background: var(--color-sheet);
-    border: 1px solid var(--color-rule);
-    border-radius: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--corner-control);
     padding: 9px 11px;
     font-size: 14px;
-    color: var(--color-ink);
+    color: var(--text-primary);
     transition:
-      border-color 120ms,
-      box-shadow 120ms;
+      border-color var(--motion-fast) var(--motion-ease),
+      box-shadow var(--motion-fast) var(--motion-ease);
   }
   .input:focus {
     outline: none;
-    border-color: var(--color-ink);
-    box-shadow: 0 0 0 3px rgba(22, 21, 15, 0.08);
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 3px var(--brand-tint);
   }
   .input::placeholder {
-    color: var(--color-ink-3);
+    color: var(--text-muted);
   }
 
-  /* Annotation au stylo rouge : soulignement manuscrit, jamais un surlignage fluo. */
   .ink-mark {
     background-image: linear-gradient(
       transparent 62%,
-      color-mix(in srgb, var(--color-stop) 16%, transparent) 62%
+      color-mix(in srgb, var(--verdict-stop) 16%, transparent) 62%
     );
-    text-decoration: underline wavy color-mix(in srgb, var(--color-stop) 75%, transparent);
+    text-decoration: underline wavy color-mix(in srgb, var(--verdict-stop) 75%, transparent);
     text-decoration-thickness: 1.5px;
     text-underline-offset: 4px;
     border-radius: 2px;
@@ -113,12 +300,11 @@
     font-family: var(--font-mono);
     font-size: 10px;
     font-weight: 600;
-    color: var(--color-stop);
+    color: var(--verdict-stop-ink);
     vertical-align: super;
     margin-left: 1px;
   }
 
-  /* Tampon de verdict : double cadre, encre irrégulière, légère rotation. */
   .stamp {
     display: inline-flex;
     flex-direction: column;
@@ -132,9 +318,6 @@
     letter-spacing: 0.16em;
     text-transform: uppercase;
     transform: rotate(-7deg);
-    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.25'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
-    mask-size: 160px 160px;
-    mix-blend-mode: multiply;
   }
 }
 
