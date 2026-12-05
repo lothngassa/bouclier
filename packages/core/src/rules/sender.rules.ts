@@ -11,26 +11,40 @@ export const senderLookalike: DetectionRule = {
   category: "sender",
   name: "Domaine sosie",
   checks:
-    "Compare le domaine de l'expéditeur à celui du fournisseur : extension changée, lettres confondables, faute de frappe, mot ajouté.",
+    "Compare au domaine du fournisseur celui de l'expéditeur, puis celui de l'adresse « Répondre à » : extension changée, lettres confondables, faute de frappe, mot ajouté, sous-domaine.",
   rationale:
-    "Le fraudeur achète un domaine presque identique pour que l'adresse paraisse légitime au premier coup d'œil.",
+    "Le fraudeur achète un domaine presque identique pour que l'adresse paraisse légitime au premier coup d'œil, ou pour y détourner les réponses d'une vraie boîte piratée.",
   maxSeverity: "critical",
   stage: "local",
   evaluate(ctx) {
-    if (!ctx.sender || !ctx.supplierDomain) return null;
+    const supplier = ctx.supplierDomain;
+    if (!ctx.sender || !supplier) return null;
     const shown = shownDomain(ctx.sender);
-    const cmp = compareDomains(shown, ctx.supplierDomain);
+    const cmp = compareDomains(shown, supplier);
+    if (cmp.kind === "lookalike") {
+      return {
+        severity: "critical",
+        title: "Adresse sosie du fournisseur",
+        detail: `${shown} imite ${supplier} : ${cmp.explanation}.`,
+        weight: 0.65,
+        evidence: { field: "from", quote: shown },
+      };
+    }
+    const reply = ctx.replyTo ? shownDomain(ctx.replyTo) : null;
+    const replyCmp = reply ? compareDomains(reply, supplier) : null;
+    if (reply && replyCmp?.kind === "lookalike") {
+      return {
+        severity: "critical",
+        title: "Réponses envoyées vers un sosie",
+        detail: `Le message part de ${shown}, mais vos réponses iraient à ${reply}, qui imite ${supplier} : ${replyCmp.explanation}.`,
+        weight: 0.65,
+        evidence: { field: "replyTo", quote: reply },
+      };
+    }
     if (cmp.kind === "same") {
       return pass("Domaine habituel du fournisseur", `${shown} est bien le domaine du fournisseur.`);
     }
-    if (cmp.kind !== "lookalike") return null;
-    return {
-      severity: "critical",
-      title: "Adresse sosie du fournisseur",
-      detail: `${shown} imite ${ctx.supplierDomain} : ${cmp.explanation}.`,
-      weight: 0.65,
-      evidence: { field: "from", quote: shown },
-    };
+    return null;
   },
 };
 

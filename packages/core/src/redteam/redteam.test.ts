@@ -96,6 +96,17 @@ describe("red team : chaque contournement trouvé a son test", () => {
     expect(old.verdict).toBe("stop");
   });
 
+  it("RT-08 : des réponses détournées vers un sosie arrêtent le paiement", async () => {
+    const { report, alerts } = await attack("RT-08");
+    expect(alerts).toEqual(expect.arrayContaining(["BCL-SND-001", "BCL-SND-004"]));
+    const lookalike = report.findings.find((f) => f.ruleId === "BCL-SND-001");
+    expect(lookalike).toMatchObject({
+      title: "Réponses envoyées vers un sosie",
+      evidence: { field: "replyTo", quote: "lumen-impresion.fr" },
+    });
+    expect(report.verdict).toBe("stop");
+  });
+
   it("RT-09 : synonymes et apostrophes courbes déclenchent les mêmes règles", async () => {
     const { report, alerts } = await attack("RT-09");
     expect(alerts).toEqual(expect.arrayContaining(["BCL-MSG-001", "BCL-MSG-002", "BCL-MSG-003"]));
