@@ -24,8 +24,20 @@ function applyTheme(theme: ThemeName) {
   }
 }
 
-/** Bouton rond clair / sombre. Il prend la place de la cloche des maquettes. */
-export function ThemeToggle({ className = "" }: { className?: string }) {
+const ROUND =
+  "inline-flex size-11 items-center justify-center rounded-full border border-line bg-card text-fg transition-colors duration-200 ease-standard hover:bg-card-2";
+
+/**
+ * Bouton clair / sombre. Il prend la place de la cloche des maquettes : rond sur ordinateur,
+ * simple icône sur téléphone. `className` remplace le style rond par défaut.
+ */
+export function ThemeToggle({
+  className = ROUND,
+  iconClassName = "size-5",
+}: {
+  className?: string;
+  iconClassName?: string;
+}) {
   const theme = useSyncExternalStore(subscribe, currentTheme, () => null);
   const next: ThemeName = theme === "dark" ? "light" : "dark";
 
@@ -35,12 +47,12 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       onClick={() => applyTheme(next)}
       aria-label={next === "dark" ? "Passer en mode sombre" : "Passer en mode clair"}
       title={next === "dark" ? "Mode sombre" : "Mode clair"}
-      className={`inline-flex size-11 items-center justify-center rounded-full border border-line bg-card text-fg transition-colors duration-200 ease-standard hover:bg-card-2 ${className}`}
+      className={className}
     >
       <svg
         viewBox="0 0 24 24"
         aria-hidden="true"
-        className="size-5"
+        className={iconClassName}
         fill="none"
         stroke="currentColor"
         strokeWidth="1.75"
