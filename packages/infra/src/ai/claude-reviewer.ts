@@ -45,19 +45,30 @@ Réponds selon le schéma :
 - summary : 2 phrases au plus, en français simple, pour une comptable sans connaissances techniques, qui expliquent le verdict en tenant compte de TOUS les constats. Aucun jargon : pas de SPF, DMARC, typosquatting, BEC.
 - actions : laisse une liste vide, les consignes sont fixées par ailleurs.`;
 
-function buildContext({ request, findings }: MessageReviewInput): string {
+/**
+ * Retire toute balise qui prétendrait ouvrir ou fermer le bloc de données non fiables : un
+ * email piégé ne peut pas « sortir » du bloc pour se faire passer pour une consigne.
+ */
+export function neutralizeDelimiters(text: string): string {
+  return text.replace(/<\s*\/?\s*email_non_fiable\b[^>]*>/gi, "[balise retirée]");
+}
+
+/** Contexte transmis à l'IA : constats établis, puis l'email encadré comme donnée non fiable. */
+export function buildReviewContext({ request, findings }: MessageReviewInput): string {
   const { supplier, email } = request;
+  const safe = (value: string | undefined, fallback: string) =>
+    value === undefined ? fallback : neutralizeDelimiters(value);
   const lines = [
-    `FOURNISSEUR HABITUEL : ${supplier.name ?? "non renseigné"} ; domaine ${supplier.domain ?? "inconnu"} ; IBAN ${supplier.iban ?? "inconnu"}`,
+    `FOURNISSEUR HABITUEL : ${safe(supplier.name, "non renseigné")} ; domaine ${supplier.domain ?? "inconnu"} ; IBAN ${safe(supplier.iban, "inconnu")}`,
     "CONSTATS TECHNIQUES :",
     ...(findings.length ? findings.map((f) => `- [${f.severity}] ${f.title} : ${f.detail}`) : ["- aucun"]),
     "",
     "<email_non_fiable>",
-    `De : ${email.from}`,
-    `Répondre à : ${email.replyTo ?? "(identique)"}`,
-    `Objet : ${email.subject}`,
+    `De : ${neutralizeDelimiters(email.from)}`,
+    `Répondre à : ${safe(email.replyTo, "(identique)")}`,
+    `Objet : ${neutralizeDelimiters(email.subject)}`,
     "",
-    email.body,
+    neutralizeDelimiters(email.body),
     "</email_non_fiable>",
   ];
   return lines.join("\n");
@@ -97,7 +108,7 @@ export class ClaudeMessageReviewer implements MessageReviewer {
         source: { type: "base64", media_type: attachment.mediaType, data: attachment.data },
       });
     }
-    content.push({ type: "text", text: buildContext(input) });
+    content.push({ type: "text", text: buildReviewContext(input) });
 
     const response = await this.client.beta.messages.parse({
       model: this.model,
