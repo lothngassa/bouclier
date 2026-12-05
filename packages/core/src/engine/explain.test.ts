@@ -1,6 +1,26 @@
 import { describe, expect, it } from "vitest";
 import type { Finding } from "../model/types.ts";
-import { HEADLINES, NO_GUARANTEE, fallbackSummary, playbook } from "./explain.ts";
+import { HEADLINES, NO_GUARANTEE, fallbackSummary, playbook, summaryContradicts } from "./explain.ts";
+
+describe("résumé de l'IA contre verdict des règles", () => {
+  it("repère un résumé rassurant quand le verdict alerte", () => {
+    for (const summary of [
+      "Ce paiement est sûr.",
+      "Vous pouvez le régler en toute confiance.",
+      "La demande semble légitime, rien d’anormal.",
+      "Aucun signal de fraude dans ce message.",
+    ]) {
+      expect(summaryContradicts("stop", summary), summary).toBe(true);
+    }
+  });
+
+  it("laisse passer un résumé cohérent, et tout résumé quand le verdict est favorable", () => {
+    expect(summaryContradicts("stop", "Le RIB a changé et le domaine imite celui du fournisseur.")).toBe(
+      false,
+    );
+    expect(summaryContradicts("clear", "Ce paiement semble légitime.")).toBe(false);
+  });
+});
 
 const alert = (ruleId: string, title: string, weight: number): Finding => ({
   ruleId,

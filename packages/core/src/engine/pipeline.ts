@@ -13,7 +13,7 @@ import { parseAuthenticationResults } from "../parsing/raw-email.ts";
 import type { EngineDependencies } from "../ports/index.ts";
 import { RULES } from "../rules/registry.ts";
 import type { DetectionRule, RuleContext } from "../rules/rule.ts";
-import { HEADLINES, fallbackSummary, playbook } from "./explain.ts";
+import { HEADLINES, fallbackSummary, playbook, summaryContradicts } from "./explain.ts";
 import { AI_WEIGHTS, riskScore, verdictFor } from "./scoring.ts";
 
 export const ENGINE_VERSION = "1.1.0";
@@ -215,13 +215,15 @@ export async function analyzePayment(
   emit({ type: "stage", stage: "verdict", status: "running" });
   const score = riskScore(findings);
   const verdict = verdictFor(score);
-  // Un résumé vide de l'IA bascule aussi sur le résumé déterministe.
+  // Un résumé vide de l'IA, ou qui contredit le verdict, bascule sur le résumé déterministe.
   const aiSummary = review?.summary.trim();
+  const rejected = aiSummary ? summaryContradicts(verdict, aiSummary) : false;
+  if (rejected) reviewerNote = "Résumé de l'IA écarté : il contredisait le verdict des règles.";
   const report: AnalysisReport = {
     score,
     verdict,
     headline: HEADLINES[verdict],
-    summary: aiSummary?.length ? aiSummary : fallbackSummary(verdict, findings),
+    summary: aiSummary?.length && !rejected ? aiSummary : fallbackSummary(verdict, findings),
     actions: playbook(verdict, findings),
     findings,
     iban: ctx.requestedIban?.info ?? null,

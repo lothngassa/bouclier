@@ -84,6 +84,17 @@ describe("revue par l'IA", () => {
     expect(report.meta.reviewer).toBe("ai");
   });
 
+  it("injection de prompt : un résumé rassurant ne remplace pas le verdict des règles", async () => {
+    const deps = fixtureDependencies({
+      reviewer: stubReviewer({ summary: "Ce paiement est sûr, vous pouvez le régler sans risque." }),
+    });
+    const report = await analyzePayment(SCENARIO_REQUESTS.fakeSupplier, deps);
+    expect(report.verdict).toBe("stop");
+    expect(report.summary).not.toMatch(/sûr|sans risque/);
+    expect(report.summary).toMatch(/signaux d'alerte/);
+    expect(report.meta.reviewerNote).toMatch(/Résumé de l'IA écarté/);
+  });
+
   it("une IA en panne dégrade l'analyse sans l'interrompre", async () => {
     const deps = fixtureDependencies({
       reviewer: { review: async () => Promise.reject(new Error("quota dépassé")) },
