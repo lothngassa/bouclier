@@ -1,4 +1,5 @@
 import type { Finding, Verdict } from "../model/types.ts";
+import { searchable } from "../parsing/text.ts";
 
 /**
  * Explications et consignes déterministes.
@@ -6,6 +7,31 @@ import type { Finding, Verdict } from "../model/types.ts";
  * Les consignes de sécurité ne sont jamais rédigées par l'IA : elles viennent de ce
  * "playbook" relu, pour qu'un message piégé ne puisse pas les détourner (ADR-0003).
  */
+
+/**
+ * Formulations rassurantes qu'un résumé ne doit jamais porter quand le verdict alerte. Un
+ * email piégé peut pousser l'IA à écrire « ce paiement est sûr » : le verdict reste celui des
+ * règles, et un résumé qui le contredit est remplacé par le résumé déterministe.
+ */
+const REASSURING = new RegExp(
+  [
+    /vous pouvez (le |la |les )?(payer|régler|valider|traiter)/,
+    /pay(ez|er) (sans|en toute)/,
+    /(sans|aucun) risque/,
+    /en toute (sécurité|confiance)/,
+    /(paiement|demande|email|e-mail|message|facture|virement) (est |semble |paraît )?(sûre?|légitime|authentique|fiable|sans danger)/,
+    /rien d'(anormal|inquiétant|suspect)/,
+    /aucun (signal|indice|élément) (de fraude|suspect|inquiétant)/,
+  ]
+    .map((r) => r.source)
+    .join("|"),
+  "i",
+);
+
+/** Vrai si un résumé rassure alors que le verdict demande d'arrêter ou de vérifier. */
+export function summaryContradicts(verdict: Verdict, summary: string): boolean {
+  return verdict !== "clear" && REASSURING.test(searchable(summary).text);
+}
 
 export const HEADLINES: Record<Verdict, string> = {
   stop: "Stop. Ne payez pas.",
