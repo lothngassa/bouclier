@@ -36,9 +36,6 @@ const ETATS: readonly Etat[] = [
   },
 ];
 
-/** États rendus dans le cadre de l'application (tout sauf la page publique et /design). */
-const ECRANS = ETATS.map((e) => e.nom).filter((nom) => nom !== "/" && nom !== "/design");
-
 interface Attente {
   /** Identifiant de la règle axe. */
   readonly regle: string;
@@ -52,59 +49,23 @@ interface Attente {
 }
 
 /**
- * Violations connues le 5 décembre 2026, en attente de correction par la session qui possède le
+ * Violations connues le 6 décembre 2026, en attente de correction par la session qui possède le
  * fichier. Une violation absente de cette liste fait échouer le test ; une violation listée qui a
  * disparu aussi, pour que la liste ne garde que ce qui reste à corriger. #28 se ferme liste vide.
  */
 const EN_ATTENTE: readonly Attente[] = [
-  {
-    regle: "label-content-name-mismatch",
-    element: /aria-label="Bouclier, accueil du site"/,
-    etats: ECRANS,
-    correction: "session A, #11 : lien du logo, le libellé ne contient pas « PROOF ENGINE »",
-  },
-  {
-    regle: "label-content-name-mismatch",
-    element: /aria-label="(Le faux fournisseur|La boîte mail piratée|La vraie facture), /,
-    etats: ["/vue-d-ensemble"],
-    appareils: ["ordinateur"],
-    correction: "session A, #11 : lignes des dernières analyses de la Vue d'ensemble",
-  },
-  {
-    regle: "color-contrast",
-    element: /aria-current="page" href="\/urgence"/,
-    etats: ["/urgence"],
-    themes: ["dark"],
-    appareils: ["ordinateur"],
-    correction: "session A, #11 : lien « J'ai déjà payé » actif, 3,46:1",
-  },
-  {
-    regle: "color-contrast",
-    element: /<kbd[^>]*>Ctrl ↵<\/kbd>/,
-    etats: ["/analyser", "rapport Stop", "rapport Aucun signal"],
-    themes: ["dark"],
-    correction: "session F, #14 : « Ctrl ↵ » du bouton Analyser, 3,59:1",
-  },
-  {
-    regle: "color-contrast",
-    element: />(Procédure|0\d)<\/(p|span)>/,
-    etats: ["rapport Stop", "rapport Aucun signal"],
-    themes: ["dark"],
-    correction: "session F, #14 : « Procédure » et numéros de « Que faire maintenant », 3,59:1",
-  },
-  {
-    regle: "scrollable-region-focusable",
-    element: /overflow-x-auto/,
-    etats: ["rapport Stop"],
-    appareils: ["telephone"],
-    correction: "session F, #14 : « Le domaine sosie, à la loupe » défile sans accès clavier",
-  },
   {
     regle: "scrollable-region-focusable",
     element: /overflow-x-auto/,
     etats: ["/"],
     appareils: ["telephone"],
     correction: "session G, #13 : tableau de la page publique, défile sans accès clavier",
+  },
+  {
+    regle: "definition-list",
+    element: /^<dl[\s>]/,
+    etats: ["note de domaine"],
+    correction: "#17, test de domaine : bouton « Copier » posé dans le groupe dt/dd d'un correctif",
   },
 ];
 
