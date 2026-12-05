@@ -62,4 +62,20 @@ describe("findIbans", () => {
   it("renvoie une liste vide sans IBAN", () => {
     expect(findIbans("Merci pour votre commande.")).toEqual([]);
   });
+  it("lit un IBAN groupé par tirets ou par points (RT-01)", () => {
+    expect(findIbans("Compte : LT66-3999-0482-7193-6450.")[0]?.normalized).toBe("LT663999048271936450");
+    expect(findIbans("Compte : fr76.1695.8000.0152.9173.6401.871")[0]?.normalized).toBe(
+      "FR7616958000015291736401871",
+    );
+  });
+  it("ne prend pas une référence à tirets pour un IBAN", () => {
+    expect(findIbans("Dossier PO24-1234-5678-9012 en cours.")).toEqual([]);
+  });
+  it("traverse espaces insécables et caractères invisibles en citant le texte d'origine (RT-02, RT-03)", () => {
+    const nbsp = "FR76\u00a01695\u00a08000\u00a00152\u00a09173\u00a06401\u00a0871";
+    const zwsp = "LT66\u200b3999\u200b0482\u200b7193\u200b6450";
+    const found = findIbans(`Nouveau : ${nbsp} ou ${zwsp}`);
+    expect(found.map((f) => f.normalized)).toEqual(["FR7616958000015291736401871", "LT663999048271936450"]);
+    expect(found.map((f) => f.raw)).toEqual([nbsp, zwsp]);
+  });
 });
