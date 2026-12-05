@@ -4,7 +4,9 @@ type FenetreImprimable = Window & { impressions?: number };
 
 /**
  * Impression du rapport : le bouton ouvre l'impression du navigateur, et la feuille imprimée
- * garde le rapport sans le cadre de l'application ni le formulaire.
+ * garde le rapport sans le cadre de l'application ni les commandes de l'écran. Seul ce que
+ * `main` garantit déjà est vérifié ; la mise en page du papier relève de #15 (après le
+ * hackathon).
  */
 test.describe("impression du rapport", () => {
   test.skip(({ isMobile }) => isMobile, "l'impression se fait depuis un ordinateur");
@@ -23,17 +25,17 @@ test.describe("impression du rapport", () => {
     await expect.poll(() => page.evaluate(() => (window as FenetreImprimable).impressions)).toBe(1);
   });
 
-  test("la feuille imprimée garde le rapport, sans le cadre ni le formulaire", async ({ page }, testInfo) => {
-    await analyser(page, SCENARIOS.fauxFournisseur);
+  test("la feuille imprimée garde le rapport, sans le cadre ni les commandes", async ({ page }, testInfo) => {
+    const verdict = await analyser(page, SCENARIOS.fauxFournisseur);
 
     const masques = [
       page.getByRole("navigation", { name: "Navigation principale" }),
-      page.getByRole("group", { name: "Scénarios de démonstration" }),
-      page.getByRole("form", { name: "Demande de paiement à analyser" }),
+      page.getByRole("button", { name: "Modifier la demande" }),
+      page.getByRole("button", { name: "Analyser une autre demande" }),
       page.getByRole("button", { name: "Imprimer le rapport" }),
     ];
     const gardes = [
-      page.getByRole("region", { name: "Verdict" }),
+      verdict,
       page.getByRole("article", { name: "Email analysé" }),
       page.getByRole("region", { name: "Que faire maintenant" }),
       page.getByRole("region", { name: "Journal des vérifications" }),
