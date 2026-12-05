@@ -136,6 +136,10 @@ a.navItem:hover {
 .urgent:hover {
   color: var(--text-primary);
 }
+.urgent[aria-current="page"] {
+  background: var(--verdict-stop-bg);
+  color: var(--verdict-stop-ink);
+}
 
 /* ---------------------------------------------------------------- En-tête et onglets (téléphone) */
 

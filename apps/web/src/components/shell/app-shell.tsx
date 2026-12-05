@@ -1,9 +1,7 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { SirenIcon } from "@/components/ui/icons";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { BrandMark } from "./brand-mark";
-import { SideNav, TabBar } from "./navigation";
+import { SideNav, TabBar, UrgentLink } from "./navigation";
 import styles from "./shell.module.css";
 
 /**
@@ -19,10 +17,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SideNav />
           <span className={styles.sideWave} aria-hidden="true" />
           <div className={styles.sideFoot}>
-            <Link href="/urgence" className={styles.urgent}>
-              <SirenIcon />
-              J’ai déjà payé
-            </Link>
+            <UrgentLink />
           </div>
         </aside>
 
