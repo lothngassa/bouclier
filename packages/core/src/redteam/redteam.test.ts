@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { analyzePayment } from "../engine/pipeline.ts";
+import { RED_TEAM_CORPUS, redTeamDependencies } from "./corpus.ts";
+
+async function attack(id: string) {
+  const c = RED_TEAM_CORPUS.find((x) => x.id === id);
+  if (!c) throw new Error(`Cas ${id} absent du corpus`);
+  const report = await analyzePayment(c.request, redTeamDependencies(), {
+    ...(c.attachment ? { attachment: c.attachment } : {}),
+  });
+  const alerts = report.findings.filter((f) => f.severity !== "pass").map((f) => f.ruleId);
+  return { report, alerts };
+}
+
+describe("red team : chaque contournement trouvé a son test", () => {
+  it("RT-01 : un IBAN coupé par des tirets est lu et comparé au RIB habituel", async () => {
+    const { report, alerts } = await attack("RT-01");
+    expect(report.iban?.country).toBe("LT");
+    expect(alerts).toEqual(expect.arrayContaining(["BCL-IBAN-002", "BCL-IBAN-003"]));
+    expect(report.verdict).toBe("stop");
+  });
+
+  it("RT-02 : l'ancien IBAN cité en leurre ne masque pas le nouveau", async () => {
+    const { report, alerts } = await attack("RT-02");
+    expect(report.iban?.bankName).toBe("Qonto");
+    expect(alerts).toContain("BCL-IBAN-002");
+    expect(report.verdict).toBe("stop");
+  });
+
+  it("RT-03 : les caractères invisibles ne cachent plus l'IBAN", async () => {
+    const { report, alerts } = await attack("RT-03");
+    expect(alerts).toContain("BCL-IBAN-002");
+    expect(report.verdict).toBe("stop");
+  });
+});

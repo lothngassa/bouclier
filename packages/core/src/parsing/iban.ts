@@ -1,4 +1,5 @@
 import type { IbanInfo } from "../model/types.ts";
+import { originalSlice, searchable } from "./text.ts";
 
 /** Longueur officielle de l'IBAN par pays (registre SWIFT), pour les pays les plus fréquents. */
 const IBAN_LENGTHS: Readonly<Record<string, number>> = {
@@ -172,18 +173,25 @@ export interface IbanMatch {
   readonly normalized: string;
 }
 
-const IBAN_IN_TEXT = /\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,4})?\b/g;
+/** Groupes de quatre séparés par une espace, un tiret ou un point (ou rien). */
+const IBAN_IN_TEXT = /\b[A-Z]{2}\d{2}(?:[ .-]?[A-Z0-9]{4}){2,7}(?:[ .-]?[A-Z0-9]{1,4})?\b/gi;
 
-/** Trouve les IBAN écrits dans un texte libre, dans l'ordre d'apparition et sans doublon. */
+/**
+ * Trouve les IBAN écrits dans un texte libre, dans l'ordre d'apparition et sans doublon.
+ * La recherche ignore les caractères invisibles et les espaces insécables ; la citation rendue
+ * reste celle du message. Un groupement par tirets ou points n'est retenu que pour un pays
+ * connu, pour ne pas prendre une référence de facture pour un IBAN.
+ */
 export function findIbans(text: string): IbanMatch[] {
+  const s = searchable(text);
   const seen = new Set<string>();
   const found: IbanMatch[] = [];
-  for (const match of text.toUpperCase().matchAll(IBAN_IN_TEXT)) {
+  for (const match of s.text.matchAll(IBAN_IN_TEXT)) {
     const normalized = normalizeIban(match[0]);
     if (normalized.length < 15 || seen.has(normalized)) continue;
+    if (/[.-]/.test(match[0]) && IBAN_LENGTHS[normalized.slice(0, 2)] === undefined) continue;
     seen.add(normalized);
-    const start = match.index;
-    found.push({ raw: text.slice(start, start + match[0].length), normalized });
+    found.push({ raw: originalSlice(text, s, match.index, match.index + match[0].length), normalized });
   }
   return found;
 }
