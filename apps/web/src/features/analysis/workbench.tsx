@@ -95,11 +95,11 @@ export function Workbench() {
   const referenceDomain = supplier.domain ? toDomain(supplier.domain) : null;
 
   return (
-    <div className="mx-auto max-w-7xl px-5 sm:px-8">
-      <header className="no-print grid gap-8 pt-14 pb-10 lg:grid-cols-[1fr_auto] lg:items-end">
+    <div>
+      <header className="no-print grid gap-8 pb-10 lg:grid-cols-[1fr_auto] lg:items-end">
         <div>
           <p className="kicker">Analyseur</p>
-          <h1 className="mt-3 max-w-2xl font-serif text-5xl leading-[1.02] tracking-tight sm:text-6xl">
+          <h1 className="mt-3 max-w-2xl">
             Montrez-nous la demande. <em className="text-ink-3">Avant</em> de payer.
           </h1>
         </div>
@@ -130,7 +130,7 @@ export function Workbench() {
         <form
           onSubmit={submit}
           onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key === "Enter" && submit()}
-          className="no-print space-y-6 self-start lg:sticky lg:top-20"
+          className="no-print space-y-6 self-start lg:sticky lg:top-6"
           aria-label="Demande de paiement à analyser"
         >
           <fieldset className="space-y-3 rounded-md border border-rule p-4">

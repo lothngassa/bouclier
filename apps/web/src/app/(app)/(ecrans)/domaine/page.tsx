@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 
 export default function DomainePage() {
   return (
-    <div className="mx-auto max-w-7xl px-5 pt-14 sm:px-8">
+    <div>
       <p className="kicker">Test d&apos;usurpation</p>
-      <h1 className="mt-3 max-w-3xl font-serif text-5xl leading-[1.02] tracking-tight sm:text-6xl">
+      <h1 className="mt-3 max-w-3xl">
         Un fraudeur peut-il écrire <em className="text-ink-3">en votre nom</em> ?
       </h1>
       <p className="mt-5 max-w-2xl text-[16px] leading-relaxed text-ink-2">

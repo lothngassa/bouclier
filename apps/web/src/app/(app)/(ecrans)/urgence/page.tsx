@@ -10,11 +10,9 @@ export const metadata: Metadata = {
 
 export default function UrgencePage() {
   return (
-    <div className="mx-auto max-w-5xl px-5 pt-14 sm:px-8">
+    <div>
       <p className="kicker text-stop">Procédure d&apos;urgence</p>
-      <h1 className="mt-3 max-w-3xl font-serif text-5xl leading-[1.02] tracking-tight sm:text-6xl">
-        Le virement est parti. Chaque heure compte.
-      </h1>
+      <h1 className="mt-3 max-w-3xl">Le virement est parti. Chaque heure compte.</h1>
       <p className="mt-5 max-w-2xl text-[16px] leading-relaxed text-ink-2">
         Suivez ces étapes dans l&apos;ordre. La première est la seule qui peut encore faire revenir
         l&apos;argent : faites-la avant de lire la suite.
