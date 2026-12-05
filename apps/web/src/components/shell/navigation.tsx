@@ -9,6 +9,7 @@ import {
   HomeSolidIcon,
   LayersIcon,
   SearchIcon,
+  SirenIcon,
   SlidersIcon,
 } from "@/components/ui/icons";
 import styles from "./shell.module.css";
@@ -21,6 +22,8 @@ interface NavEntry {
   readonly tab?: string;
   /** Absent : écran pas encore livré, affiché sans lien. */
   readonly href?: string;
+  /** Autres adresses qui allument l'entrée : le test de domaine est un onglet des Analyses. */
+  readonly match?: readonly string[];
   readonly icon: IconComponent;
   readonly activeIcon?: IconComponent;
 }
@@ -33,7 +36,7 @@ const ENTRIES: readonly NavEntry[] = [
     icon: HomeIcon,
     activeIcon: HomeSolidIcon,
   },
-  { label: "Analyses", tab: "Analyses", href: "/analyser", icon: SearchIcon },
+  { label: "Analyses", tab: "Analyses", href: "/analyser", match: ["/domaine"], icon: SearchIcon },
   { label: "Fournisseurs", tab: "Fournis.", icon: LayersIcon },
   { label: "Règles", tab: "Règles", href: "/regles", icon: SlidersIcon },
   { label: "Historique", icon: ClockIcon },
@@ -51,7 +54,8 @@ function Entry({
   label: string;
 }) {
   const pathname = usePathname();
-  const active = entry.href !== undefined && pathname === entry.href;
+  const active =
+    entry.href !== undefined && (pathname === entry.href || (entry.match?.includes(pathname) ?? false));
   const Glyph = active && entry.activeIcon ? entry.activeIcon : entry.icon;
   const content = (
     <>
@@ -95,5 +99,16 @@ export function TabBar() {
         <Entry key={entry.label} entry={entry} className={styles.tab} label={entry.tab ?? entry.label} />
       ))}
     </nav>
+  );
+}
+
+/** Lien d'urgence du bas de la barre latérale, allumé sur la page qu'il ouvre. */
+export function UrgentLink() {
+  const active = usePathname() === "/urgence";
+  return (
+    <Link href="/urgence" className={styles.urgent} aria-current={active ? "page" : undefined}>
+      <SirenIcon />
+      J’ai déjà payé
+    </Link>
   );
 }
