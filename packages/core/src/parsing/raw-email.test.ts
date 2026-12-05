@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  stripBlocks,
   decodeEncodedWords,
   looksLikeRawEmail,
   parseAuthenticationResults,
@@ -84,5 +85,18 @@ describe("decodeEncodedWords", () => {
   it("laisse intact un texte simple ou un encodage inconnu", () => {
     expect(decodeEncodedWords("Facture 12")).toBe("Facture 12");
     expect(decodeEncodedWords("=?x-unknown?B?QUJD?=")).toBe("QUJD");
+  });
+});
+
+describe("stripBlocks", () => {
+  it("retire les blocs script et style, quelle que soit la casse", () => {
+    expect(stripBlocks("a<SCRIPT>x()</script>b<style>p{}</STYLE>c")).toBe("abc");
+  });
+
+  it("reste linéaire sur un email piégé (pas de ReDoS)", () => {
+    const hostile = "<script".repeat(40_000);
+    const started = performance.now();
+    expect(stripBlocks(hostile)).toBe("");
+    expect(performance.now() - started).toBeLessThan(200);
   });
 });

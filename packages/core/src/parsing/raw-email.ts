@@ -63,7 +63,7 @@ export function decodeEncodedWords(value: string): string {
 function qpBytes(text: string): Uint8Array {
   const out: number[] = [];
   for (let i = 0; i < text.length; i++) {
-    const ch = text[i]!;
+    const ch = text.charAt(i);
     if (ch === "=" && /^[0-9A-F]{2}$/i.test(text.slice(i + 1, i + 3))) {
       out.push(parseInt(text.slice(i + 1, i + 3), 16));
       i += 2;
@@ -126,9 +126,36 @@ function extractText(headers: Map<string, string[]>, body: string, depth = 0): s
   return /^text\/html/i.test(contentType) ? htmlToText(text) : text;
 }
 
+/**
+ * Retire les blocs <script> et <style> en un seul passage linéaire. Une expression régulière
+ * paresseuse avec référence arrière serait quadratique sur un email piégé (ReDoS).
+ */
+export function stripBlocks(html: string, tags: readonly string[] = ["script", "style"]): string {
+  let text = html;
+  for (const tag of tags) {
+    const lower = text.toLowerCase();
+    const open = `<${tag}`;
+    const close = `</${tag}>`;
+    let out = "";
+    let cursor = 0;
+    for (;;) {
+      const start = lower.indexOf(open, cursor);
+      if (start === -1) {
+        out += text.slice(cursor);
+        break;
+      }
+      out += text.slice(cursor, start);
+      const end = lower.indexOf(close, start);
+      if (end === -1) break;
+      cursor = end + close.length;
+    }
+    text = out;
+  }
+  return text;
+}
+
 function htmlToText(html: string): string {
-  return html
-    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, "")
+  return stripBlocks(html)
     .replace(/<br\s*\/?>|<\/p>|<\/div>/gi, "\n")
     .replace(/<[^>]+>/g, "")
     .replace(/&nbsp;/g, " ")
@@ -143,10 +170,8 @@ function htmlToText(html: string): string {
 export function parseAuthenticationResults(value: string | undefined): AuthenticationResults | null {
   if (!value) return null;
   const pick = (method: string): AuthVerdict | undefined =>
-    value
-      .match(
-        new RegExp(`\\b${method}\\s*=\\s*(pass|fail|softfail|neutral|none|temperror|permerror)`, "i"),
-      )?.[1]
+    new RegExp(`\\b${method}\\s*=\\s*(pass|fail|softfail|neutral|none|temperror|permerror)`, "i")
+      .exec(value)?.[1]
       ?.toLowerCase() as AuthVerdict | undefined;
   const results = { spf: pick("spf"), dkim: pick("dkim"), dmarc: pick("dmarc") };
   return results.spf || results.dkim || results.dmarc
