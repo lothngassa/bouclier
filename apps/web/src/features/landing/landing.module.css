@@ -39,6 +39,8 @@
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.03em;
+  /* Lien vers une section (/#angle-mort) : le titre ne passe pas sous l'en-tête collant. */
+  scroll-margin-top: 7rem;
 }
 .intro {
   max-width: 34rem;

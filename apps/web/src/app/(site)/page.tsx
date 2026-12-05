@@ -11,9 +11,9 @@ export default function HomePage() {
       <Hero />
       <div className={page.wrap}>
         <Pledges />
+        <MarketIndicators />
       </div>
 
-      <MarketIndicators />
       <BlindSpot />
       <HowItReads />
 
