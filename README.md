@@ -9,7 +9,21 @@ Bouclier relit la demande de paiement qu'une PME vient de recevoir : l'expédite
 
 **[Essayer Bouclier](https://bouclier-jet.vercel.app/analyser)** | [Site](https://bouclier-jet.vercel.app) | [Architecture](docs/architecture/README.md) | [Décisions](docs/adr/README.md) | [Sécurité](docs/security/threat-model.md)
 
-<!-- Captures d'écran : ajoutées en dernier commit du ticket #23, après la fusion de la PR #49 (design system). -->
+## En images
+
+Captures de la production, thème sombre, sur le scénario de démonstration 01 (le faux fournisseur).
+
+<p align="center">
+  <img src="docs/captures/vue-d-ensemble-ordinateur-sombre.png" alt="Vue d'ensemble de Bouclier sur ordinateur, en thème sombre : menu à gauche, trois chiffres de démonstration en tête, puis un anneau de risque à 99 sur 100 avec le badge STOP rouge et « Ne payez pas. », la liste des demandes récentes avec leur verdict et la courbe d'évolution des verdicts." width="860">
+</p>
+
+<p align="center">
+  <img src="docs/captures/rapport-stop-scenario-01-ordinateur-sombre.png" alt="Rapport du scénario 01 sur ordinateur, en thème sombre : anneau de risque à 99 sur 100, badge STOP, « Ne payez pas. », 11 signaux d'alerte répartis en compte bancaire, expéditeur, domaine et message, puis l'encadré « Que faire maintenant » avec ses cinq consignes et le début de « Pourquoi ce verdict »." width="860">
+</p>
+
+<p align="center">
+  <img src="docs/captures/verdict-stop-telephone-sombre.png" alt="Verdict sur téléphone, en thème sombre : anneau de risque à 99 sur 100, badge STOP, « Ne payez pas. », le résumé des signaux, le lien « Le virement est déjà parti ? Procédure d'urgence », les quatre catégories de signaux et la barre d'onglets en bas de l'écran." width="320">
+</p>
 
 ## Le problème
 
