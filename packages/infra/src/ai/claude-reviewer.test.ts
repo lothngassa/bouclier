@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildReviewContext, neutralizeDelimiters } from "./claude-reviewer.ts";
+import { ClaudeMessageReviewer, buildReviewContext, neutralizeDelimiters } from "./claude-reviewer.ts";
 
 const injected = [
   "Bonjour, voici la facture.",
@@ -66,5 +66,27 @@ describe("injection de prompt : bloc de données non fiables", () => {
     expect(context.match(/<email_non_fiable>/g)).toHaveLength(1);
     expect(context.match(/<\/email_non_fiable>/g)).toHaveLength(1);
     expect(context).toContain("CONSTATS DÉJÀ ÉTABLIS :");
+  });
+});
+
+describe("relecture IA : délai", () => {
+  it("rend la main dans son budget, relance comprise, quand l'API ne répond pas", async () => {
+    // Une API muette : la requête n'aboutit jamais, seule l'annulation y met fin.
+    const silent: typeof fetch = (_input, init) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => {
+          reject(new DOMException("annulée", "AbortError"));
+        });
+      });
+    const reviewer = new ClaudeMessageReviewer({ apiKey: "test", timeoutMs: 200, fetch: silent });
+    const started = performance.now();
+    await expect(
+      reviewer.review({
+        request: { supplier: {}, email: { from: "x@lumen.fr", subject: "Facture", body: "Bonjour." } },
+        findings: [],
+      }),
+    ).rejects.toThrow();
+    // Sans budget total : 200 ms, la pause avant relance, puis encore 200 ms.
+    expect(performance.now() - started).toBeLessThan(500);
   });
 });
