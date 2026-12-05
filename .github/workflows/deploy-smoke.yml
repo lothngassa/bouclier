@@ -1,0 +1,21 @@
+name: Smoke test du déploiement
+
+# Vercel signale chaque déploiement à GitHub. Dès que la production est en ligne,
+# on rejoue pages, API et trois scénarios contre l'URL réelle (#19).
+on: deployment_status
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Pages, API et scénarios sur la production
+        run: node --experimental-strip-types --no-warnings scripts/smoke.ts "${{ github.event.deployment_status.environment_url }}"
