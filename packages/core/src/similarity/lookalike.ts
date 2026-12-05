@@ -13,7 +13,7 @@ export type DomainComparison =
   | { readonly kind: "lookalike"; readonly technique: LookalikeTechnique; readonly explanation: string }
   | { readonly kind: "unrelated" };
 
-export type LookalikeTechnique = "tld-swap" | "homoglyph" | "mixed-script" | "typo" | "affix";
+export type LookalikeTechnique = "tld-swap" | "subdomain" | "homoglyph" | "mixed-script" | "typo" | "affix";
 
 /**
  * Lettres cyrilliques et grecques identiques à l'œil à une lettre latine, par point de code.
@@ -77,6 +77,19 @@ export function editDistance(a: string, b: string): number {
   return at(a.length, b.length);
 }
 
+/**
+ * Domaine réel quand le nom du fournisseur n'est qu'un sous-domaine d'un autre domaine :
+ * lumen-impression.fr.reglement-factures.com appartient à reglement-factures.com.
+ */
+function hiddenInSubdomain(candidate: string, candidateBrand: string, referenceBrand: string): string | null {
+  if (referenceBrand.length < 5) return null;
+  const labels = candidate.split(".");
+  const brandIndex = labels.lastIndexOf(candidateBrand);
+  const prefix = labels.slice(0, Math.max(0, brandIndex));
+  const target = visualSkeleton(referenceBrand);
+  return prefix.some((label) => visualSkeleton(label) === target) ? labels.slice(brandIndex).join(".") : null;
+}
+
 export function compareDomains(candidate: string, reference: string): DomainComparison {
   if (candidate === reference || candidate.endsWith(`.${reference}`)) return { kind: "same" };
 
@@ -88,6 +101,14 @@ export function compareDomains(candidate: string, reference: string): DomainComp
       kind: "lookalike",
       technique: "tld-swap",
       explanation: `même nom « ${b} », mais en .${tldOf(candidate)} au lieu de .${tldOf(reference)}`,
+    };
+  }
+  const hidden = hiddenInSubdomain(candidate, a, b);
+  if (hidden) {
+    return {
+      kind: "lookalike",
+      technique: "subdomain",
+      explanation: `le vrai nom « ${b} » est placé devant un autre domaine : l'adresse appartient en réalité à ${hidden}`,
     };
   }
   if (visualSkeleton(a) === visualSkeleton(b) && hasNonAscii(a)) {

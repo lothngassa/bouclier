@@ -14,6 +14,8 @@ describe("compareDomains", () => {
     ["lumen-impresslon.fr", "homoglyph"],
     ["lumen-imprssion.fr", "typo"],
     ["lumen-impression-factures.fr", "affix"],
+    ["lumen-impression.fr.reglement-factures.com", "subdomain"],
+    ["factures.lumen-impresslon.paiement.com", "subdomain"],
   ])("détecte le sosie %s (%s)", (candidate, technique) => {
     const result = compareDomains(candidate, ref);
     expect(result.kind).toBe("lookalike");

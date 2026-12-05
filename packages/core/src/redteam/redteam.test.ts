@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { SCENARIO_REQUESTS } from "../demo/scenarios.ts";
 import { analyzePayment } from "../engine/pipeline.ts";
 import { RED_TEAM_CORPUS, redTeamDependencies } from "./corpus.ts";
 
@@ -75,6 +76,24 @@ describe("red team : chaque contournement trouvé a son test", () => {
     const lookalike = report.findings.find((f) => f.ruleId === "BCL-SND-001");
     expect(lookalike?.detail).toMatch(/autre alphabet/);
     expect(report.verdict).toBe("stop");
+  });
+
+  it("RT-07 : le domaine du fournisseur en sous-domaine est un sosie, même sur un domaine ancien", async () => {
+    const { report, alerts } = await attack("RT-07");
+    expect(alerts).toContain("BCL-SND-001");
+    expect(alerts).not.toContain("BCL-SND-002");
+    expect(report.findings.find((f) => f.ruleId === "BCL-SND-001")?.detail).toMatch(
+      /reglement-factures\.com/,
+    );
+    expect(report.verdict).toBe("stop");
+    // Sans l'indice de l'âge du domaine, le sosie suffit encore à arrêter le paiement.
+    const c = RED_TEAM_CORPUS.find((x) => x.id === "RT-07");
+    const oldDomain = redTeamDependencies({
+      registry: { registeredAt: () => Promise.resolve("2015-03-01T00:00:00Z") },
+    });
+    const old = await analyzePayment(c?.request ?? SCENARIO_REQUESTS.genuineInvoice, oldDomain);
+    expect(old.findings.some((f) => f.ruleId === "BCL-DOM-002" && f.severity !== "pass")).toBe(false);
+    expect(old.verdict).toBe("stop");
   });
 
   it("RT-09 : synonymes et apostrophes courbes déclenchent les mêmes règles", async () => {
