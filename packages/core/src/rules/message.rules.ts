@@ -1,3 +1,4 @@
+import { findInText } from "../parsing/text.ts";
 import type { DetectionRule, RuleContext } from "./rule.ts";
 
 /**
@@ -29,14 +30,16 @@ function patternRule(spec: PatternRuleSpec): DetectionRule {
     stage: "message",
     evaluate(ctx: RuleContext) {
       for (const field of ["subject", "body"] as const) {
-        const match = ctx.request.email[field].match(spec.pattern);
-        if (match?.[0]) {
+        // Recherche sur le texte cherchable : un invisible ou une apostrophe courbe ne suffit
+        // plus à cacher un mot surveillé. La citation reste celle du message.
+        const quote = findInText(ctx.request.email[field], spec.pattern);
+        if (quote) {
           return {
             severity: "medium",
             title: spec.title,
             detail: spec.detail,
             weight: spec.weight,
-            evidence: { field, quote: match[0] },
+            evidence: { field, quote },
           };
         }
       }
