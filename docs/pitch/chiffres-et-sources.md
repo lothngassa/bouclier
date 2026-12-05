@@ -168,8 +168,8 @@ pnpm test
 # Un test de domaine en production (note, usurpable, SPF, DMARC)
 curl -s https://bouclier-jet.vercel.app/api/v1/domains/iana.org
 
-# Une analyse en production : choisir « DÉMO 01 » dans /analyser, puis lire le cartouche du verdict
-# (indice, signaux, règles, durée) et la ligne du moteur sous le rapport.
+# Une analyse en production : choisir « DÉMO 01 » dans /analyser, puis lire le verdict (anneau,
+# « 19 règles évaluées en ... ms, 11 signaux relevés ») et la ligne du moteur au bas du rapport.
 ```
 
 ## C. Formulations à ne jamais employer
