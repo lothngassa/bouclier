@@ -48,13 +48,22 @@ function patternRule(spec: PatternRuleSpec): DetectionRule {
   };
 }
 
+/** Assemble plusieurs familles de formulations en un seul motif insensible à la casse. */
+function oneOf(...forms: readonly RegExp[]): RegExp {
+  return new RegExp(forms.map((f) => f.source).join("|"), "i");
+}
+
 export const messageBankChange = patternRule({
   id: "BCL-MSG-001",
   name: "Annonce d'un changement de coordonnées bancaires",
   checks: "Repère les formulations qui annoncent un nouveau RIB, IBAN ou une nouvelle banque.",
   rationale: "C'est l'objet même de la fraude au faux RIB : toujours confirmer par téléphone.",
-  pattern:
-    /(changement|modification|mise à jour)s? (de |des )?(nos |vos )?(coordonn[ée]es bancaires|rib|iban)|nouve(au|lles?) (rib|iban|compte|coordonn[ée]es bancaires)|chang[ée]r? de banque/i,
+  pattern: oneOf(
+    /(changement|modification|mise à jour)s? (de |des )?(nos |vos )?(coordonn[ée]es bancaires|rib|iban)/,
+    /nouve(au|l|lles?) (rib|iban|compte|coordonn[ée]es bancaires|r[ée]f[ée]rences bancaires|domiciliation|[ée]tablissement bancaire)/,
+    /chang[ée]r? de banque|chang(ement|[ée]) d'[ée]tablissement( bancaire)?/,
+    /(coordonn[ée]es|r[ée]f[ée]rences|informations|domiciliation) bancaires? (ont|a) (chang[ée]|[ée]volu[ée]|[ée]t[ée] (mises? à jour|modifi[ée]es?))/,
+  ),
   title: "Annonce d'un nouveau RIB",
   detail:
     "Le message annonce un changement de coordonnées bancaires : c'est exactement le scénario du faux RIB.",
@@ -66,8 +75,10 @@ export const messageUrgency = patternRule({
   name: "Pression sur le délai",
   checks: "Repère l'urgence artificielle : aujourd'hui, impérativement, sans délai, pénalités.",
   rationale: "L'urgence sert à empêcher la victime de prendre le temps de vérifier.",
-  pattern:
-    /urgent\w*|imp[ée]rativement|d[èe]s aujourd'hui|aujourd'hui m[êe]me|sans d[ée]lai|imm[ée]diatement|p[ée]nalit[ée]s?/i,
+  pattern: oneOf(
+    /urgen(t|ce)\w*|imp[ée]rativement|d[èe]s aujourd'hui|aujourd'hui m[êe]me|sans d[ée]lai|imm[ée]diatement|p[ée]nalit[ée]s?/,
+    /au plus vite|d[èe]s que possible|dans les (plus )?brefs d[ée]lais|avant ce soir|sous 24 ?h|\basap\b/,
+  ),
   title: "Pression sur le délai",
   detail: "L'urgence est l'arme favorite des fraudeurs : elle empêche de vérifier.",
   weight: 0.15,
@@ -78,8 +89,13 @@ export const messageDiscouragesVerification = patternRule({
   name: "Dissuasion de vérifier",
   checks: "Repère les demandes de ne pas appeler, de rester discret ou de ne répondre que par email.",
   rationale: "Un vrai fournisseur n'interdit jamais de l'appeler. Le fraudeur, si : un appel le démasque.",
-  pattern:
-    /ne (pas|plus) (nous )?(appeler|t[ée]l[ée]phoner|contacter)|uniquement (joignable )?par (e-?mail|mail|courriel)|joignable uniquement par (e-?mail|mail|courriel)|confidentiel\w*|en toute discr[ée]tion/i,
+  pattern: oneOf(
+    /ne (pas|plus) (nous )?(appeler|t[ée]l[ée]phoner|contacter)|[ée]vite[rz] (de nous |d')appeler|inutile (de nous |d')appeler/,
+    /uniquement (joignable )?par (e-?mail|mail|courriel)|joignable uniquement par (e-?mail|mail|courriel)/,
+    /privil[ée]gi(er|ez) (l'|le )?(e-?mail|mail|courriel)/,
+    /(standard|lignes?)( t[ée]l[ée]phoniques?)? (est |sont )?(momentan[ée]ment |actuellement |temporairement )?(indisponibles?|ferm[ée]e?s?|coup[ée]e?s?|en panne|injoignables?)/,
+    /confidentiel\w*|en toute discr[ée]tion/,
+  ),
   title: "On vous dissuade de vérifier",
   detail: "Un vrai fournisseur ne vous interdit jamais de l'appeler.",
   weight: 0.3,
@@ -90,7 +106,11 @@ export const messagePretext = patternRule({
   name: "Prétexte exceptionnel",
   checks: "Repère les prétextes classiques : audit, contrôle fiscal, fusion, rachat, opération spéciale.",
   rationale: "Ces prétextes justifient une demande inhabituelle et impressionnent l'interlocuteur.",
-  pattern: /audit\w*|contr[ôo]le fiscal|op[ée]ration (confidentielle|sp[ée]ciale)|rachat|fusion/i,
+  pattern: oneOf(
+    /audit\w*|contr[ôo]le fiscal|op[ée]ration (confidentielle|sp[ée]ciale)|rachat|fusion/,
+    /r[ée]organisation|restructuration|changement d'expert-comptable/,
+    /(si[èe]ge|maison m[èe]re|groupe) (reprend|centralise|g[èe]re d[ée]sormais)/,
+  ),
   title: "Prétexte exceptionnel",
   detail: "Audit, contrôle, fusion : des prétextes classiques pour justifier une demande inhabituelle.",
   weight: 0.1,
