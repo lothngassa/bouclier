@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { brandOf, isFreeMailProvider, parseEmailAddress, toDomain } from "./domain-name.ts";
+import {
+  brandOf,
+  displayedAddresses,
+  isFreeMailProvider,
+  parseEmailAddress,
+  toDomain,
+} from "./domain-name.ts";
 
 describe("parseEmailAddress", () => {
   it("lit la forme « Nom <adresse> »", () => {
@@ -12,6 +18,13 @@ describe("parseEmailAddress", () => {
     const header = '"Lumen <factures@lumen-impression.fr>" <factures@lumen-reglements.com>';
     expect(parseEmailAddress(header)?.domain).toBe("lumen-reglements.com");
     expect(parseEmailAddress("Lumen <factures@lumen-impression.fr> <x@autre.fr>")?.domain).toBe("autre.fr");
+  });
+  it("relève les adresses écrites dans le nom affiché", () => {
+    const header = '"Lumen <factures@lumen-impression.fr>" <factures@lumen-reglements.com>';
+    expect(displayedAddresses(header).map((a) => a.address)).toEqual(["factures@lumen-impression.fr"]);
+    expect(displayedAddresses("Compta Lumen <compta@lumen-impression.fr>")).toEqual([]);
+    expect(displayedAddresses("compta@lumen-impression.fr")).toEqual([]);
+    expect(displayedAddresses(undefined)).toEqual([]);
   });
   it("lit une adresse seule", () => {
     expect(parseEmailAddress("a.b@exemple.com")?.domain).toBe("exemple.com");

@@ -1,4 +1,4 @@
-import { isFreeMailProvider } from "../parsing/domain-name.ts";
+import { displayedAddresses, isFreeMailProvider } from "../parsing/domain-name.ts";
 import { compareDomains } from "../similarity/lookalike.ts";
 import { WEIGHT, pass, type DetectionRule } from "./rule.ts";
 
@@ -150,6 +150,33 @@ export const senderReturnPath: DetectionRule = {
   },
 };
 
+export const senderDisplayNameSpoof: DetectionRule = {
+  id: "BCL-SND-007",
+  category: "sender",
+  name: "Adresse trompeuse dans le nom affiché",
+  checks:
+    "Repère une adresse email écrite dans le nom affiché et la compare à l'adresse réelle de l'expéditeur.",
+  rationale:
+    "Beaucoup de messageries n'affichent que le nom : le fraudeur y écrit l'adresse du vrai fournisseur pour masquer la sienne.",
+  maxSeverity: "critical",
+  stage: "local",
+  evaluate(ctx) {
+    const sender = ctx.sender;
+    if (!sender) return null;
+    const shown = displayedAddresses(ctx.request.email.from).find((a) => a.domain !== sender.domain);
+    if (!shown) return null;
+    const impersonates =
+      ctx.supplierDomain !== null && compareDomains(shown.domain, ctx.supplierDomain).kind === "same";
+    return {
+      severity: impersonates ? "critical" : "high",
+      title: "Fausse adresse dans le nom affiché",
+      detail: `Le nom affiché montre ${shown.address}, mais le message vient en réalité de ${sender.address}.`,
+      weight: impersonates ? WEIGHT.critical : WEIGHT.high,
+      evidence: { field: "from", quote: shown.address },
+    };
+  },
+};
+
 export const SENDER_RULES = [
   senderLookalike,
   senderUnknownDomain,
@@ -157,4 +184,5 @@ export const SENDER_RULES = [
   senderReplyToDivergence,
   senderAuthentication,
   senderReturnPath,
+  senderDisplayNameSpoof,
 ] as const;
