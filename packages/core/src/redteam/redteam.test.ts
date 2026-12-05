@@ -35,6 +35,13 @@ describe("red team : chaque contournement trouvé a son test", () => {
     expect(report.verdict).toBe("stop");
   });
 
+  it("RT-04 : un RIB au format français est converti en IBAN et comparé", async () => {
+    const { report, alerts } = await attack("RT-04");
+    expect(report.iban?.formatted).toBe("FR76 1695 8000 0152 9173 6401 871");
+    expect(alerts).toEqual(expect.arrayContaining(["BCL-IBAN-002", "BCL-IBAN-004"]));
+    expect(report.verdict).toBe("stop");
+  });
+
   it("RT-09 : synonymes et apostrophes courbes déclenchent les mêmes règles", async () => {
     const { report, alerts } = await attack("RT-09");
     expect(alerts).toEqual(expect.arrayContaining(["BCL-MSG-001", "BCL-MSG-002", "BCL-MSG-003"]));

@@ -1,5 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { analyzeIban, findIbans, formatIban, normalizeIban } from "./iban.ts";
+import { analyzeIban, findIbans, formatIban, ibanFromBban, isValidRibKey, normalizeIban } from "./iban.ts";
+
+describe("RIB français", () => {
+  it("vérifie la clé RIB, lettres du compte comprises", () => {
+    expect(isValidRibKey("30004", "00817", "00010293847", "79")).toBe(true);
+    expect(isValidRibKey("30004", "00817", "00010293847", "78")).toBe(false);
+    // A et J valent tous deux 1 : 0000000A123 et 0000000J123 ont la même clé.
+    const keys = ["0000000A123", "0000000J123"].map((account) =>
+      Array.from({ length: 98 }, (_, k) => String(k).padStart(2, "0")).find((k) =>
+        isValidRibKey("12345", "67890", account, k),
+      ),
+    );
+    expect(keys[0]).toBe(keys[1]);
+  });
+
+  it("construit l'IBAN correspondant", () => {
+    expect(ibanFromBban("FR", "30004008170001029384779")).toBe("FR7630004008170001029384779");
+  });
+
+  it("lit un RIB écrit en clair, avec ou sans libellés (RT-04)", () => {
+    const labelled = "Code banque : 16958 / Code guichet : 00001 / N° de compte : 52917364018 / Clé RIB : 71";
+    const found = findIbans(`Voici nos références :\n${labelled}\nMerci.`);
+    expect(found).toEqual([
+      { raw: labelled.slice(labelled.indexOf("16958")), normalized: "FR7616958000015291736401871" },
+    ]);
+    expect(findIbans("RIB 16958 00001 52917364018 71")[0]?.normalized).toBe("FR7616958000015291736401871");
+  });
+
+  it("ignore une suite de chiffres dont la clé RIB est fausse", () => {
+    expect(findIbans("Commande 59000 du 12345, lot 52917364018, page 72")).toEqual([]);
+  });
+});
 
 describe("analyzeIban", () => {
   it("valide un IBAN français et reconnaît la banque", () => {

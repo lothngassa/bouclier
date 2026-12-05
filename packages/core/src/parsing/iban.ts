@@ -184,14 +184,54 @@ const IBAN_IN_TEXT = /\b[A-Z]{2}\d{2}(?:[ .-]?[A-Z0-9]{4}){2,7}(?:[ .-]?[A-Z0-9]
  */
 export function findIbans(text: string): IbanMatch[] {
   const s = searchable(text);
-  const seen = new Set<string>();
-  const found: IbanMatch[] = [];
+  const candidates: { readonly at: number; readonly end: number; readonly normalized: string }[] = [];
   for (const match of s.text.matchAll(IBAN_IN_TEXT)) {
     const normalized = normalizeIban(match[0]);
-    if (normalized.length < 15 || seen.has(normalized)) continue;
+    if (normalized.length < 15) continue;
     if (/[.-]/.test(match[0]) && IBAN_LENGTHS[normalized.slice(0, 2)] === undefined) continue;
-    seen.add(normalized);
-    found.push({ raw: originalSlice(text, s, match.index, match.index + match[0].length), normalized });
+    candidates.push({ at: match.index, end: match.index + match[0].length, normalized });
+  }
+  for (const match of s.text.matchAll(RIB_IN_TEXT)) {
+    const [, bank = "", branch = "", account = "", key = ""] = match;
+    if (!isValidRibKey(bank, branch, account, key)) continue;
+    const normalized = ibanFromBban("FR", `${bank}${branch}${account}${key}`.toUpperCase());
+    candidates.push({ at: match.index, end: match.index + match[0].length, normalized });
+  }
+
+  const seen = new Set<string>();
+  const found: IbanMatch[] = [];
+  for (const c of candidates.toSorted((a, b) => a.at - b.at)) {
+    if (seen.has(c.normalized)) continue;
+    seen.add(c.normalized);
+    found.push({ raw: originalSlice(text, s, c.at, c.end), normalized: c.normalized });
   }
   return found;
+}
+
+/**
+ * RIB français écrit en clair : code banque (5 chiffres), code guichet (5), numéro de compte
+ * (11 caractères dont au moins un chiffre), clé (2), avec ou sans libellés entre eux.
+ * Seuls les RIB dont la clé est juste sont retenus : un hasard de chiffres ne passe pas.
+ */
+const RIB_IN_TEXT =
+  /\b(\d{5})\b\D{1,40}?\b(\d{5})\b\D{1,40}?\b(?=[0-9A-Z]{0,10}\d)([0-9A-Z]{11})\b\D{1,40}?\b(\d{2})\b/gi;
+
+/** Valeur des lettres d'un numéro de compte dans la clé RIB : A et J valent 1, S vaut 2… */
+const RIB_LETTER_VALUES = "12345678912345678923456789";
+
+function ribDigits(account: string): string {
+  return account.toUpperCase().replace(/[A-Z]/g, (c) => RIB_LETTER_VALUES.charAt(c.charCodeAt(0) - 65));
+}
+
+/** Clé RIB : 97 moins le reste de (89 × banque + 15 × guichet + 3 × compte) par 97. */
+export function isValidRibKey(bank: string, branch: string, account: string, key: string): boolean {
+  const rest = (89 * Number(bank) + 15 * Number(branch) + 3 * Number(ribDigits(account))) % 97;
+  return 97 - rest === Number(key);
+}
+
+/** Construit l'IBAN d'un BBAN : clé de contrôle ISO 13616 calculée pour le pays donné. */
+export function ibanFromBban(country: string, bban: string): string {
+  const digits = `${bban}${country}00`.replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55));
+  const check = String(98 - mod97(digits)).padStart(2, "0");
+  return `${country}${check}${bban}`;
 }
