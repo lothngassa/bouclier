@@ -351,3 +351,21 @@ a.navItem:hover {
     #d8e9fd calc(480 * var(--u))
   );
 }
+
+/*
+ * Impression : seul le contenu de l'écran sort sur le papier (le rapport d'analyse
+ * s'imprime), sans barre latérale, en-tête téléphone ni barre d'onglets.
+ */
+@media print {
+  .frame {
+    display: block;
+  }
+  .sidebar,
+  .mobileHeader,
+  .tabbar {
+    display: none;
+  }
+  .main {
+    padding-bottom: 0;
+  }
+}
