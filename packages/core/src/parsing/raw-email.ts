@@ -37,7 +37,10 @@ function headersOf(block: string): Map<string, string[]> {
     if (idx <= 0) continue;
     const name = line.slice(0, idx).trim().toLowerCase();
     const value = line.slice(idx + 1).trim();
-    headers.set(name, [...(headers.get(name) ?? []), value]);
+    // Ajout en place : recopier la liste à chaque en-tête répété serait quadratique.
+    const values = headers.get(name);
+    if (values) values.push(value);
+    else headers.set(name, [value]);
   }
   return headers;
 }
@@ -155,15 +158,19 @@ export function stripBlocks(html: string, tags: readonly string[] = ["script", "
 }
 
 function htmlToText(html: string): string {
-  return stripBlocks(html)
-    .replace(/<br\s*\/?>|<\/p>|<\/div>/gi, "\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  return (
+    stripBlocks(html)
+      .replace(/<br\s*\/?>|<\/p>|<\/div>/gi, "\n")
+      // Une balise ne contient pas de « < » : chaque tentative s'arrête au chevron suivant, ce qui
+      // garde la lecture linéaire sur une suite de « < » jamais refermés.
+      .replace(/<[^<>]+>/g, "")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim()
+  );
 }
 
 /** Extrait spf=, dkim=, dmarc= d'un en-tête Authentication-Results (RFC 8601). */
