@@ -125,6 +125,9 @@ export function readProblem(status: number, body: unknown): Problem {
   };
 }
 
+/** Champ vide au moment de tester : même forme que le refus d'un domaine invalide. */
+export const EMPTY_DOMAIN = "Saisissez un domaine. Exemple attendu : monentreprise.fr";
+
 export const OFFLINE: Trouble = {
   kind: "failure",
   title: "Connexion impossible",
