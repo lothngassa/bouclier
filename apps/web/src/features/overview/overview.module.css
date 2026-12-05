@@ -44,11 +44,12 @@
   filter: drop-shadow(0 0 calc(7 * var(--u)) var(--ring-glow));
 }
 .ringArc {
+  /* Arrêts bornés par la fin de l'arc : un arrêt placé après --sweep repousserait la fin. */
   background: conic-gradient(
     from 210deg,
     var(--ring-start) 0deg,
-    var(--ring-from) 95deg,
-    var(--ring-to) 205deg,
+    var(--ring-from) min(95deg, var(--sweep)),
+    var(--ring-to) min(205deg, var(--sweep)),
     var(--ring-to) var(--sweep),
     transparent var(--sweep)
   );
