@@ -172,14 +172,16 @@ packages/infra      Les adaptateurs : DNS-over-HTTPS, RDAP, relecture par Claude
 docs/architecture   Architecture C4
 docs/adr            Décisions d'architecture
 docs/security       Modèle de menaces et red team
+docs/pitch          Scripts du duel, de la démo et de la finale, chiffres et leurs sources
 scripts             Smoke test, garde-fou contre les secrets, crochet de commit
+CLAUDE.md, .claude  Consignes, garde-fous testés, skills et agents des sessions Claude Code
 ```
 
 Next.js 16, React 19, TypeScript strict, Tailwind CSS 4, zod, SDK Anthropic, Vitest, Turborepo et pnpm ; déployé sur Vercel.
 
 ## Contribuer
 
-Chaque changement part d'un ticket et arrive par une pull request : le cycle complet, les commandes et la façon d'ajouter une règle sont dans [CONTRIBUTING.md](CONTRIBUTING.md). L'historique des versions du moteur est dans le [CHANGELOG](CHANGELOG.md).
+Chaque changement part d'un ticket et arrive par une pull request : le cycle complet, les commandes et la façon d'ajouter une règle sont dans [CONTRIBUTING.md](CONTRIBUTING.md). L'historique des versions du moteur est dans le [CHANGELOG](CHANGELOG.md). Les sessions Claude Code suivent [CLAUDE.md](CLAUDE.md) ; hooks, skills et agents sont décrits dans [.claude/README.md](.claude/README.md).
 
 ---
 
