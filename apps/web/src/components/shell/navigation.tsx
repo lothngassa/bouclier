@@ -4,7 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentType, SVGProps } from "react";
 import {
+  BankIcon,
   ClockIcon,
+  GlobeIcon,
   HomeIcon,
   HomeSolidIcon,
   LayersIcon,
@@ -110,5 +112,31 @@ export function UrgentLink() {
       <SirenIcon />
       J’ai déjà payé
     </Link>
+  );
+}
+
+/** Onglets des Analyses : le paiement et le test de domaine gardent chacun leur adresse. */
+const ANALYSES_TABS = [
+  { label: "Paiement", href: "/analyser", icon: BankIcon },
+  { label: "Domaine", href: "/domaine", icon: GlobeIcon },
+] as const;
+
+export function AnalysesTabs() {
+  const pathname = usePathname();
+  if (!ANALYSES_TABS.some((tab) => tab.href === pathname)) return null;
+  return (
+    <nav aria-label="Type d’analyse" className={styles.tabs}>
+      {ANALYSES_TABS.map(({ label, href, icon: Glyph }) => (
+        <Link
+          key={href}
+          href={href}
+          className={styles.tabsItem}
+          aria-current={pathname === href ? "page" : undefined}
+        >
+          <Glyph />
+          {label}
+        </Link>
+      ))}
+    </nav>
   );
 }
