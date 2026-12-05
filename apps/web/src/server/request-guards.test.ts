@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { MAX_ANALYSIS_BODY_BYTES, isJsonContentType, readJsonBody } from "./request-guards.ts";
+import { MAX_ANALYSIS_BODY_BYTES, decodeSegment, isJsonContentType, readJsonBody } from "./request-guards.ts";
+
+describe("segment d'URL", () => {
+  it("décode un domaine encodé, et rend null pour un encodage invalide au lieu de lever", () => {
+    expect(decodeSegment("lumen-impression.fr")).toBe("lumen-impression.fr");
+    expect(decodeSegment("caf%C3%A9.fr")).toBe("café.fr");
+    expect(decodeSegment("%")).toBeNull();
+    expect(decodeSegment("%E0%A4%A")).toBeNull();
+  });
+});
 
 const post = (body: BodyInit, headers: Record<string, string> = { "content-type": "application/json" }) =>
   new Request("http://localhost/api/v1/analyses", { method: "POST", body, headers });

@@ -1,6 +1,7 @@
 import { gradeDomain, toDomain } from "@bouclier/core";
 import { DohDnsResolver } from "@bouclier/infra";
 import { problem, rateLimit } from "@/server/http";
+import { decodeSegment } from "@/server/request-guards";
 
 export const maxDuration = 30;
 
@@ -15,7 +16,8 @@ export async function GET(
   if (limited) return limited;
 
   const { domain: raw } = await params;
-  const domain = toDomain(decodeURIComponent(raw).slice(0, 300));
+  const decoded = decodeSegment(raw);
+  const domain = decoded === null ? null : toDomain(decoded.slice(0, 300));
   if (!domain) return problem(422, "Domaine invalide", "Exemple attendu : monentreprise.fr");
 
   const facts = await resolver.inspect(domain);
