@@ -19,9 +19,7 @@ export default function DomainePage() {
         note, avec les correctifs exacts à transmettre à votre prestataire. Rien n&apos;est envoyé à votre
         domaine.
       </p>
-      <div className="mt-10">
-        <DomainGrader />
-      </div>
+      <DomainGrader />
     </div>
   );
 }
