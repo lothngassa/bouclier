@@ -39,6 +39,15 @@ const tooLarge = (maxBytes: number): JsonBody => ({
   detail: `Le corps ne doit pas dépasser ${(maxBytes / 1_000_000).toLocaleString("fr-FR")} Mo.`,
 });
 
+/** Décode un segment d'URL, ou null si son encodage est invalide (« % » isolé, UTF-8 cassé). */
+export function decodeSegment(raw: string): string | null {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+}
+
 /** Vrai pour application/json, avec ou sans paramètre (charset). */
 export function isJsonContentType(header: string | null): boolean {
   return header?.split(";")[0]?.trim().toLowerCase() === "application/json";
