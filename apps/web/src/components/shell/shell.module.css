@@ -273,9 +273,10 @@ a.navItem:hover {
 .urgent:hover {
   color: var(--text-primary);
 }
+/* Texte du badge STOP sur le même fond : 11,52:1 en sombre, où l'encre rouge faisait 3,46:1. */
 .urgent[aria-current="page"] {
   background: var(--verdict-stop-bg);
-  color: var(--verdict-stop-ink);
+  color: var(--verdict-stop-fg);
 }
 
 /* ---------------------------------------------------------------- En-tête et onglets (téléphone) */
