@@ -87,19 +87,34 @@ const READINGS = [
   { title: "Le message", text: "Urgence, secret, « ne m'appelez pas ».", Glyph: MessageIcon },
 ] as const;
 
+/** Slide 01 du battle (#87) : les chiffres de l'étude Odoxa pour Allianz Trade, juin 2026. */
+const BATTLE_FACTS = [
+  { value: "60\u00a0%", label: "des PME ont subi une tentative de fraude en un an" },
+  { value: "42\u00a0%", label: "des entreprises visées l'ont été par un faux fournisseur ou un faux RIB" },
+  { value: "41\u00a0%", label: "seulement rappellent le fournisseur quand son RIB change" },
+] as const;
+
+/**
+ * Slide 02 du battle : les trois verdicts, chacun avec son libellé (jamais la couleur seule). Le
+ * verdict favorable porte la mention fixe du moteur (NO_GUARANTEE) : jamais une garantie.
+ */
+const BATTLE_VERDICTS = [
+  { tone: "stop", label: "STOP", text: "Ne payez pas." },
+  { tone: "verify", label: "À VÉRIFIER", text: "Appelez d'abord le fournisseur." },
+  { tone: "clear", label: "AUCUN SIGNAL MAJEUR", text: "Ce résultat ne garantit pas l'absence de fraude." },
+] as const;
+
 /** Battle : les parties 01 à 03 en 3 minutes. Finale : les huit en 5 minutes (formation au pitch). */
 export type PitchVersion = "battle" | "finale";
 
 interface SlideSpec {
   readonly title: string;
-  /** Partie ajoutée pour le jury final : absente de la version battle (#83). */
-  readonly finaleOnly?: boolean;
   readonly node: (n: number) => ReactNode;
 }
 
 /**
- * Les diapositives du pitch, puis « Merci ». En battle : problème, solution, démo, sans l'équipe ;
- * en finale : les huit parties, photos comprises. Chaque chiffre vient du code ou de docs/pitch : le 60 % de
+ * Les diapositives du pitch. En battle : les trois slides préparées par l'équipe (#87), texte mot
+ * pour mot ; en finale : les huit parties puis « Merci », photos comprises. Chaque chiffre vient du code ou de docs/pitch : le 60 % de
  * MARKET_FACTS, le nombre de règles du catalogue, l'audit de docs/security/cybedefend.md, les
  * chiffres du dépôt mesurés le 6 décembre 2026 à 9 h.
  */
@@ -109,6 +124,88 @@ export function pitchSlides(version: PitchVersion): readonly DeckSlide[] {
   if (!pme) throw new Error("Le chiffre de la diapositive 01 vient de MARKET_FACTS (content/sources.ts).");
   const odoxa = SOURCES.allianz;
   const osmp = SOURCES.osmp;
+
+  const battle: readonly SlideSpec[] = [
+    {
+      title: "Problème",
+      node: (n: number) => (
+        <Slide n={n} part="01 Le problème" title={<>Lundi matin&nbsp;: «&nbsp;Notre RIB a changé&nbsp;»</>}>
+          <div className={styles.problem}>
+            <figure className={styles.fact}>
+              <p className={`${styles.factValue} ${styles.factValueBattle}`}>48&nbsp;000&nbsp;€</p>
+              <figcaption>
+                <p className={styles.factLabel}>
+                  payés depuis sa vraie adresse email… et partis chez un fraudeur qui avait piraté sa
+                  messagerie.
+                </p>
+              </figcaption>
+            </figure>
+            <div className={styles.question}>
+              <p className={styles.kicker}>Une question</p>
+              <p className={styles.questionText}>
+                Qui, dans cette salle, rappelle son fournisseur à chaque changement de RIB&nbsp;?
+              </p>
+            </div>
+          </div>
+          <ul className={styles.stats}>
+            {BATTLE_FACTS.map(({ value, label }) => (
+              <li key={value} className={styles.stat}>
+                <p className={styles.statValue}>{value}</p>
+                <p className={styles.cardText}>{label}</p>
+              </li>
+            ))}
+          </ul>
+          <p className={styles.source}>
+            Source : {odoxa.publisher}, «&nbsp;La fraude en entreprise&nbsp;», {odoxa.date}
+          </p>
+        </Slide>
+      ),
+    },
+    {
+      title: "Solution",
+      node: (n: number) => (
+        <Slide
+          n={n}
+          part="02 La solution"
+          title="Avant de payer, vérifiez que votre fournisseur est toujours votre fournisseur"
+        >
+          <p className={styles.lead}>
+            Le comptable colle l&apos;email qui demande le paiement. Bouclier le compare à ce qu&apos;il sait
+            du fournisseur et répond en moins d&apos;une seconde&nbsp;:
+          </p>
+          <ul className={styles.verdicts}>
+            {BATTLE_VERDICTS.map(({ tone, label, text }) => (
+              <li key={tone} className={styles.verdict} data-tone={tone}>
+                <p className={styles.verdictLabel}>{label}</p>
+                <p className={styles.verdictText}>{text}</p>
+              </li>
+            ))}
+          </ul>
+          <p className={styles.lead}>
+            Chaque alerte cite la phrase de l&apos;email qui la prouve. {rules} règles fixes décident&nbsp;;
+            l&apos;IA, en second lecteur, ne peut jamais baisser l&apos;alerte.
+          </p>
+        </Slide>
+      ),
+    },
+    {
+      title: "Conclusion",
+      node: (n: number) => (
+        <Slide n={n} title="Un email peut être authentique, et le paiement frauduleux.">
+          <div className={styles.thanks}>
+            <div>
+              <p className={styles.punch}>Bouclier le voit avant que l&apos;argent parte.</p>
+              <p className={styles.lead}>Scannez, collez un email.</p>
+              <a href={SITE} className={styles.url}>
+                bouclier-jet.vercel.app
+              </a>
+            </div>
+            <Qr className={styles.qrLarge} />
+          </div>
+        </Slide>
+      ),
+    },
+  ];
 
   const all: readonly SlideSpec[] = [
     {
@@ -186,7 +283,6 @@ export function pitchSlides(version: PitchVersion): readonly DeckSlide[] {
     },
     {
       title: "Pourquoi maintenant",
-      finaleOnly: true,
       node: (n: number) => (
         <Slide
           n={n}
@@ -230,7 +326,6 @@ export function pitchSlides(version: PitchVersion): readonly DeckSlide[] {
     },
     {
       title: "Choix techniques",
-      finaleOnly: true,
       node: (n: number) => (
         <Slide n={n} part="05 Choix techniques" title="L'IA explique. Elle ne décide pas.">
           <div className={styles.tech}>
@@ -264,7 +359,6 @@ export function pitchSlides(version: PitchVersion): readonly DeckSlide[] {
     },
     {
       title: "Preuves",
-      finaleOnly: true,
       node: (n: number) => (
         <Slide n={n} part="06 Preuves" title="Ne nous croyez pas sur parole : vérifiez.">
           <div className={`${styles.card} ${styles.audit}`}>
@@ -314,7 +408,6 @@ export function pitchSlides(version: PitchVersion): readonly DeckSlide[] {
     },
     {
       title: "Où on va",
-      finaleOnly: true,
       node: (n: number) => (
         <Slide n={n} part="07 Marché, concurrents, modèle" title="Où on va">
           <div className={styles.market}>
@@ -353,7 +446,6 @@ export function pitchSlides(version: PitchVersion): readonly DeckSlide[] {
     },
     {
       title: "Équipe",
-      finaleOnly: true,
       node: (n: number) => (
         <Slide n={n} part="08 Équipe" title="En 32 heures, on a déjà fait ça.">
           <div className={styles.team}>
@@ -412,7 +504,8 @@ export function pitchSlides(version: PitchVersion): readonly DeckSlide[] {
       ),
     },
   ];
-  return all
-    .filter((slide) => version === "finale" || !slide.finaleOnly)
-    .map((slide, i) => ({ title: slide.title, node: slide.node(i + 1) }));
+  return (version === "battle" ? battle : all).map((slide, i) => ({
+    title: slide.title,
+    node: slide.node(i + 1),
+  }));
 }
