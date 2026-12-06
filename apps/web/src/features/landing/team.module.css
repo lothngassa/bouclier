@@ -1,0 +1,90 @@
+/*
+ * L'équipe : une carte, le monogramme dans la pastille des quatre lectures, deux liens en pilule
+ * comme les compteurs de règles. Sur téléphone, les liens passent sous le nom.
+ */
+
+.card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem 1.1rem;
+  align-items: center;
+  margin-top: 2.6rem;
+  padding: 1.2rem 1.1rem;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--corner-card);
+  background: var(--bg-card);
+  box-shadow: var(--elevation-card);
+}
+.monogram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 0.9rem;
+  background: var(--brand-tint);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--brand-ink);
+}
+.name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.role {
+  margin: 0.25rem 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+.links {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--border-primary);
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--brand-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--motion-base) var(--motion-ease);
+}
+.pill:hover {
+  background: var(--brand-tint);
+}
+.pill svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+}
+
+@media (min-width: 48rem) {
+  .card {
+    grid-template-columns: auto 1fr auto;
+    gap: 1.4rem;
+    padding: 1.6rem;
+  }
+  .monogram {
+    width: 3.6rem;
+    height: 3.6rem;
+  }
+  .links {
+    grid-column: auto;
+    justify-content: flex-end;
+  }
+}
