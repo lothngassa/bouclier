@@ -1,6 +1,7 @@
 import { ruleCatalog } from "@bouclier/core";
 import { SCENARIO_REQUESTS } from "@bouclier/core/demo";
 import { MARKET_FACTS } from "../src/content/sources";
+import { TEAM } from "../src/content/team";
 import { expect, test } from "./fixtures";
 
 const DEPOT = "https://github.com/lothngassa/bouclier";
@@ -85,14 +86,26 @@ test.describe("page publique", () => {
     await expect(ci).toHaveAttribute("rel", /noreferrer/);
   });
 
-  test("l'équipe nomme son développeur et renvoie au code source", async ({ page }) => {
+  test("l'équipe montre ses trois membres et renvoie au code source", async ({ page }) => {
     await page.goto("/");
-    const equipe = page.getByRole("region", { name: "Un seul développeur, chaque étape vérifiable." });
+    const equipe = page.getByRole("region", { name: "Une équipe, chaque étape vérifiable." });
 
-    await expect(equipe.getByRole("heading", { level: 3, name: "Loth Ngassa" })).toBeVisible();
-    await expect(
-      equipe.getByRole("link", { name: "Profil GitHub (nouvel onglet)", exact: true }),
-    ).toHaveAttribute("href", "https://github.com/lothngassa");
+    for (const membre of TEAM) {
+      const carte = equipe.getByRole("listitem").filter({
+        has: page.getByRole("heading", { level: 3, name: membre.name }),
+      });
+      await expect(carte, membre.name).toBeVisible();
+      if (membre.role) await expect(carte.getByText(membre.role, { exact: true })).toBeVisible();
+      // Le profil GitHub n'apparaît que sur la carte du membre qui en a un.
+      await expect(carte.getByRole("link", { name: "Profil GitHub (nouvel onglet)" })).toHaveCount(
+        membre.github ? 1 : 0,
+      );
+    }
+    await expect(equipe.getByRole("link", { name: "Profil GitHub (nouvel onglet)" })).toHaveAttribute(
+      "href",
+      "https://github.com/lothngassa",
+    );
+    await expect(equipe.getByText(/seul/)).toHaveCount(0);
     await expect(
       equipe.getByRole("link", { name: "Code source (nouvel onglet)", exact: true }),
     ).toHaveAttribute("href", DEPOT);
