@@ -40,6 +40,9 @@ export function SiteFooter() {
             <li>
               <a href="https://github.com/lothngassa/bouclier">Code source</a>
             </li>
+            <li>
+              <Link href="/pitch">Le pitch</Link>
+            </li>
             <li className={styles.footerMuted}>Vibe Coding Arena II, Arena 3 Cyber</li>
           </ul>
         </div>
