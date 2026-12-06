@@ -69,13 +69,10 @@ test.describe("pitch", () => {
     await expect(equipe.getByRole("img", { name: "QR code vers bouclier-jet.vercel.app" })).toBeVisible();
   });
 
-  test("la démo ouvre l'atelier, avec la vidéo en repli", async ({ page }) => {
+  test("la démo ouvre l'atelier, sans plan de secours à l'écran", async ({ page }) => {
     await page.goto("/pitch#3");
     const demo = page.locator('[data-slide="3"]');
     await expect(demo.getByRole("link", { name: /Ouvrir l'atelier/ })).toHaveAttribute("href", "/analyser");
-    await expect(demo.getByRole("link", { name: "la démo filmée, sur /#demo" })).toHaveAttribute(
-      "href",
-      "/#demo",
-    );
+    await expect(demo).not.toContainText("réseau");
   });
 });
