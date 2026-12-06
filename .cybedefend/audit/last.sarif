@@ -1,0 +1,320 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "cybedefend-audit",
+          "informationUri": "https://github.com/CybeDefend/cybedefend",
+          "rules": [
+            {
+              "id": "audit/business-logic-bypass/medium/iban-in-the-displayed-html-part-is-analysed-a334b8",
+              "shortDescription": {
+                "text": "Un fraudeur cache le nouveau RIB à Bouclier dans la partie HTML que le client mail affiche"
+              },
+              "fullDescription": {
+                "text": "Pour un email multipart, extractText rend la première partie text/plain non vide et ne lit la partie HTML qu'à défaut. Un client mail affiche au contraire la partie HTML (RFC 2046, 5.1.4) : le fraudeur écrit un texte anodin en texte brut et le changement de RIB en HTML. Rien sur la route ne regarde la structure MIME : débit, taille du corps et schéma zod laissent passer l'email original.\n\n**What is at stake.** Toute PME qui colle l'email original reçoit un feu vert sur une demande de virement vers le compte du fraudeur, le cas exact que Bouclier promet d'arrêter.\n\n**How it is done.**\n\n1. Le fraudeur, depuis la boîte piratée du vrai fournisseur, envoie un email multipart/alternative.\n2. Partie text/plain : « Bonjour Sophie, voici la facture F-2026-121. »\n3. Partie text/html : « nous venons de changer de banque, IBAN : FR76 1695 8000 0152 9173 6401 871 ».\n4. La comptable colle l'email original dans l'atelier (POST /api/v1/analyses, champ rawEmail).\n5. Bouclier répond « Aucun signal majeur détecté. », 0 sur 100, avec un objet neutre ; le même texte en clair donne « Stop. Ne payez pas. », 73 sur 100.\n\n**The guarantee that breaks.** Bouclier analyse le texte que le destinataire lit dans son client mail.\n\n**Where.** `packages/core/src/parsing/raw-email.ts`, reached through `POST /api/v1/analyses`.\n\n**The proof.** The test `test_security_iban_in_the_displayed_html_part_is_analysed` in `packages/core/src/parsing/raw-email.security.test.ts` reproduces it: it fails on this flaw today and passes once the flaw is fixed.\n\n**Class of flaw.** A business constraint can be bypassed with a request that looks legal. [CWE-840](https://cwe.mitre.org/data/definitions/840.html).",
+                "markdown": "Pour un email multipart, extractText rend la première partie text/plain non vide et ne lit la partie HTML qu'à défaut. Un client mail affiche au contraire la partie HTML (RFC 2046, 5.1.4) : le fraudeur écrit un texte anodin en texte brut et le changement de RIB en HTML. Rien sur la route ne regarde la structure MIME : débit, taille du corps et schéma zod laissent passer l'email original.\n\n**What is at stake.** Toute PME qui colle l'email original reçoit un feu vert sur une demande de virement vers le compte du fraudeur, le cas exact que Bouclier promet d'arrêter.\n\n**How it is done.**\n\n1. Le fraudeur, depuis la boîte piratée du vrai fournisseur, envoie un email multipart/alternative.\n2. Partie text/plain : « Bonjour Sophie, voici la facture F-2026-121. »\n3. Partie text/html : « nous venons de changer de banque, IBAN : FR76 1695 8000 0152 9173 6401 871 ».\n4. La comptable colle l'email original dans l'atelier (POST /api/v1/analyses, champ rawEmail).\n5. Bouclier répond « Aucun signal majeur détecté. », 0 sur 100, avec un objet neutre ; le même texte en clair donne « Stop. Ne payez pas. », 73 sur 100.\n\n**The guarantee that breaks.** Bouclier analyse le texte que le destinataire lit dans son client mail.\n\n**Where.** `packages/core/src/parsing/raw-email.ts`, reached through `POST /api/v1/analyses`.\n\n**The proof.** The test `test_security_iban_in_the_displayed_html_part_is_analysed` in `packages/core/src/parsing/raw-email.security.test.ts` reproduces it: it fails on this flaw today and passes once the flaw is fixed.\n\n**Class of flaw.** A business constraint can be bypassed with a request that looks legal. [CWE-840](https://cwe.mitre.org/data/definitions/840.html)."
+              },
+              "help": {
+                "text": "The fix in this code. Dans extractText, pour un multipart, lire toutes les parties text/plain et text/html et rendre leurs textes réunis (sans doublon) au lieu de s'arrêter à la première partie texte brut.\n\nHow to check it. Run the test test_security_iban_in_the_displayed_html_part_is_analysed (packages/core/src/parsing/raw-email.security.test.ts): it passes once the fix is in. Keep it in the suite, so the flaw cannot come back unseen.\n\nTo keep it from coming back. Une seule fonction décide du texte analysé, et le corpus red team reçoit un cas par astuce MIME (parties alternatives, jeux de caractères, balises).",
+                "markdown": "**The fix in this code.** Dans extractText, pour un multipart, lire toutes les parties text/plain et text/html et rendre leurs textes réunis (sans doublon) au lieu de s'arrêter à la première partie texte brut.\n\n**How to check it.** Run the test `test_security_iban_in_the_displayed_html_part_is_analysed` (`packages/core/src/parsing/raw-email.security.test.ts`): it passes once the fix is in. Keep it in the suite, so the flaw cannot come back unseen.\n\n**To keep it from coming back.** Une seule fonction décide du texte analysé, et le corpus red team reçoit un cas par astuce MIME (parties alternatives, jeux de caractères, balises)."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/840.html",
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-840",
+                  "OWASP-A04:2021"
+                ],
+                "security-severity": "6.8"
+              }
+            },
+            {
+              "id": "audit/business-logic-bypass/medium/text-after-a-tag-named-like-style-is-analysed-751da8",
+              "shortDescription": {
+                "text": "Un fraudeur cache le reste d'un email HTML à Bouclier derrière une balise nommée comme style ou script"
+              },
+              "fullDescription": {
+                "text": "stripBlocks cherche « <style » et « <script » comme simples préfixes : <stylebox> ou <scripted>, éléments HTML ordinaires dont un client mail affiche le texte, ouvrent un bloc à retirer. Faute de « </style> » ou « </script> » plus loin, la lecture s'arrête et tout le texte qui suit disparaît de l'analyse. Seuls les vrais éléments style et script ont un contenu invisible.\n\n**What is at stake.** Toute PME qui colle l'email original reçoit un feu vert sur une demande de virement vers le compte du fraudeur.\n\n**How it is done.**\n\n1. Le fraudeur envoie un email HTML dont le corps commence par <stylebox> et contient le changement de RIB.\n2. Le client mail de la comptable affiche le texte normalement.\n3. Elle colle l'email original dans l'atelier (POST /api/v1/analyses, champ rawEmail).\n4. Bouclier ne voit ni l'IBAN ni la demande : « Aucun signal majeur détecté. », 0 sur 100, avec un objet neutre.\n\n**The guarantee that breaks.** Bouclier analyse le texte que le destinataire lit dans son client mail.\n\n**Where.** `packages/core/src/parsing/raw-email.ts`, reached through `POST /api/v1/analyses`.\n\n**The proof.** The test `test_security_text_after_a_tag_named_like_style_is_analysed` in `packages/core/src/parsing/raw-email.security.test.ts` reproduces it: it fails on this flaw today and passes once the flaw is fixed.\n\n**Class of flaw.** A business constraint can be bypassed with a request that looks legal. [CWE-840](https://cwe.mitre.org/data/definitions/840.html).",
+                "markdown": "stripBlocks cherche « <style » et « <script » comme simples préfixes : <stylebox> ou <scripted>, éléments HTML ordinaires dont un client mail affiche le texte, ouvrent un bloc à retirer. Faute de « </style> » ou « </script> » plus loin, la lecture s'arrête et tout le texte qui suit disparaît de l'analyse. Seuls les vrais éléments style et script ont un contenu invisible.\n\n**What is at stake.** Toute PME qui colle l'email original reçoit un feu vert sur une demande de virement vers le compte du fraudeur.\n\n**How it is done.**\n\n1. Le fraudeur envoie un email HTML dont le corps commence par <stylebox> et contient le changement de RIB.\n2. Le client mail de la comptable affiche le texte normalement.\n3. Elle colle l'email original dans l'atelier (POST /api/v1/analyses, champ rawEmail).\n4. Bouclier ne voit ni l'IBAN ni la demande : « Aucun signal majeur détecté. », 0 sur 100, avec un objet neutre.\n\n**The guarantee that breaks.** Bouclier analyse le texte que le destinataire lit dans son client mail.\n\n**Where.** `packages/core/src/parsing/raw-email.ts`, reached through `POST /api/v1/analyses`.\n\n**The proof.** The test `test_security_text_after_a_tag_named_like_style_is_analysed` in `packages/core/src/parsing/raw-email.security.test.ts` reproduces it: it fails on this flaw today and passes once the flaw is fixed.\n\n**Class of flaw.** A business constraint can be bypassed with a request that looks legal. [CWE-840](https://cwe.mitre.org/data/definitions/840.html)."
+              },
+              "help": {
+                "text": "The fix in this code. Dans stripBlocks, ne reconnaître que la balise exacte : « <style » ou « <script » suivis d'une espace, de « > » ou de « / », et passer les autres occurrences.\n\nHow to check it. Run the test test_security_text_after_a_tag_named_like_style_is_analysed (packages/core/src/parsing/raw-email.security.test.ts): it passes once the fix is in. Keep it in the suite, so the flaw cannot come back unseen.\n\nTo keep it from coming back. Chaque lecture d'HTML suit la règle du navigateur : seuls style et script ont un contenu invisible.",
+                "markdown": "**The fix in this code.** Dans stripBlocks, ne reconnaître que la balise exacte : « <style » ou « <script » suivis d'une espace, de « > » ou de « / », et passer les autres occurrences.\n\n**How to check it.** Run the test `test_security_text_after_a_tag_named_like_style_is_analysed` (`packages/core/src/parsing/raw-email.security.test.ts`): it passes once the fix is in. Keep it in the suite, so the flaw cannot come back unseen.\n\n**To keep it from coming back.** Chaque lecture d'HTML suit la règle du navigateur : seuls style et script ont un contenu invisible."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/840.html",
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-840",
+                  "OWASP-A04:2021"
+                ],
+                "security-severity": "6.5"
+              }
+            },
+            {
+              "id": "audit/business-logic-bypass/low/packages-core-src-parsing-raw-email-ts-3464a5",
+              "shortDescription": {
+                "text": "Un corps en base64 avec un jeu de caractères inconnu est analysé comme du base64 brut"
+              },
+              "fullDescription": {
+                "text": "decodeBody rend le corps encodé tel quel quand TextDecoder refuse le jeu de caractères annoncé (charset=utf-8x) : l'IBAN échappe aux règles, mesuré à 0 sur 100 au lieu de 73. Non prouvé : il faut qu'un client mail affiche ce message en devinant le jeu de caractères. Pour trancher : ouvrir un tel email dans Gmail et Outlook ; s'ils l'affichent, décoder les octets en UTF-8 non strict au lieu de rendre le base64.\n\n**Where.** `packages/core/src/parsing/raw-email.ts`.\n\n**Status.** A lead of the AI scanner: no test shows it yet, so it is sent as a note and cannot block a deploy.\n\n**Class of flaw.** A business constraint can be bypassed with a request that looks legal. [CWE-840](https://cwe.mitre.org/data/definitions/840.html).",
+                "markdown": "decodeBody rend le corps encodé tel quel quand TextDecoder refuse le jeu de caractères annoncé (charset=utf-8x) : l'IBAN échappe aux règles, mesuré à 0 sur 100 au lieu de 73. Non prouvé : il faut qu'un client mail affiche ce message en devinant le jeu de caractères. Pour trancher : ouvrir un tel email dans Gmail et Outlook ; s'ils l'affichent, décoder les octets en UTF-8 non strict au lieu de rendre le base64.\n\n**Where.** `packages/core/src/parsing/raw-email.ts`.\n\n**Status.** A lead of the AI scanner: no test shows it yet, so it is sent as a note and cannot block a deploy.\n\n**Class of flaw.** A business constraint can be bypassed with a request that looks legal. [CWE-840](https://cwe.mitre.org/data/definitions/840.html)."
+              },
+              "help": {
+                "text": "To settle it. Write the test that shows it, or read the path that rules it out: the description ends on the one fact that is missing.\n\nUntil a test shows it, it stays a note and cannot block a deploy.",
+                "markdown": "**To settle it.** Write the test that shows it, or read the path that rules it out: the description ends on the one fact that is missing.\n\nUntil a test shows it, it stays a note and cannot block a deploy."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/840.html",
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-840",
+                  "OWASP-A04:2021"
+                ],
+                "security-severity": "3"
+              }
+            },
+            {
+              "id": "audit/model-output-trusted/low/packages-core-src-engine-pipeline-ts-632b85",
+              "shortDescription": {
+                "text": "Une consigne cachée dans une facture pourrait faire répondre à l'IA le RIB habituel du fournisseur"
+              },
+              "fullDescription": {
+                "text": "Quand l'email ne contient aucun IBAN, celui que l'IA extrait de la facture est cru sur parole, et sa seule présence fait taire BCL-MSG-005 (facture non lue). Une facture piégée qui obtient du modèle le RIB habituel donnerait « IBAN identique au référentiel ». Non prouvé : la preuve dépend du comportement d'un vrai modèle, et l'IA n'est pas active en production. Pour trancher : avec ANTHROPIC_API_KEY, une facture PDF qui cache cette consigne en texte blanc, et le rapport rendu.\n\n**Where.** `packages/core/src/engine/pipeline.ts`.\n\n**Status.** A lead of the AI scanner: no test shows it yet, so it is sent as a note and cannot block a deploy.\n\n**Class of flaw.** The output of a model is used as a command, a query or a page with nothing checked. [CWE-1426](https://cwe.mitre.org/data/definitions/1426.html).",
+                "markdown": "Quand l'email ne contient aucun IBAN, celui que l'IA extrait de la facture est cru sur parole, et sa seule présence fait taire BCL-MSG-005 (facture non lue). Une facture piégée qui obtient du modèle le RIB habituel donnerait « IBAN identique au référentiel ». Non prouvé : la preuve dépend du comportement d'un vrai modèle, et l'IA n'est pas active en production. Pour trancher : avec ANTHROPIC_API_KEY, une facture PDF qui cache cette consigne en texte blanc, et le rapport rendu.\n\n**Where.** `packages/core/src/engine/pipeline.ts`.\n\n**Status.** A lead of the AI scanner: no test shows it yet, so it is sent as a note and cannot block a deploy.\n\n**Class of flaw.** The output of a model is used as a command, a query or a page with nothing checked. [CWE-1426](https://cwe.mitre.org/data/definitions/1426.html)."
+              },
+              "help": {
+                "text": "To settle it. Write the test that shows it, or read the path that rules it out: the description ends on the one fact that is missing.\n\nUntil a test shows it, it stays a note and cannot block a deploy.",
+                "markdown": "**To settle it.** Write the test that shows it, or read the path that rules it out: the description ends on the one fact that is missing.\n\nUntil a test shows it, it stays a note and cannot block a deploy."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/1426.html",
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-1426"
+                ],
+                "security-severity": "3"
+              }
+            },
+            {
+              "id": "audit/header-trusted/low/apps-web-src-server-http-ts-abc181",
+              "shortDescription": {
+                "text": "La limite de débit croit l'adresse IP que l'appelant écrit dans x-forwarded-for"
+              },
+              "fullDescription": {
+                "text": "rateLimit compte les appels par le premier élément de x-forwarded-for, vide sa table au-delà de 10 000 adresses (http.ts:22) et vit dans la mémoire d'une seule instance. Hors d'une plateforme qui réécrit cet en-tête, un appelant change d'adresse à chaque requête. Non prouvé : sur Vercel, la plateforme réécrit x-forwarded-for. Pour trancher : vérifier ce réglage si l'application quitte Vercel, ou lire l'adresse que fournit la plateforme.\n\n**Where.** `apps/web/src/server/http.ts`.\n\n**Status.** A lead of the AI scanner: no test shows it yet, so it is sent as a note and cannot block a deploy.\n\n**Class of flaw.** A header the caller controls is trusted for a decision or a link. [CWE-348](https://cwe.mitre.org/data/definitions/348.html).",
+                "markdown": "rateLimit compte les appels par le premier élément de x-forwarded-for, vide sa table au-delà de 10 000 adresses (http.ts:22) et vit dans la mémoire d'une seule instance. Hors d'une plateforme qui réécrit cet en-tête, un appelant change d'adresse à chaque requête. Non prouvé : sur Vercel, la plateforme réécrit x-forwarded-for. Pour trancher : vérifier ce réglage si l'application quitte Vercel, ou lire l'adresse que fournit la plateforme.\n\n**Where.** `apps/web/src/server/http.ts`.\n\n**Status.** A lead of the AI scanner: no test shows it yet, so it is sent as a note and cannot block a deploy.\n\n**Class of flaw.** A header the caller controls is trusted for a decision or a link. [CWE-348](https://cwe.mitre.org/data/definitions/348.html)."
+              },
+              "help": {
+                "text": "To settle it. Write the test that shows it, or read the path that rules it out: the description ends on the one fact that is missing.\n\nUntil a test shows it, it stays a note and cannot block a deploy.",
+                "markdown": "**To settle it.** Write the test that shows it, or read the path that rules it out: the description ends on the one fact that is missing.\n\nUntil a test shows it, it stays a note and cannot block a deploy."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/348.html",
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-348"
+                ],
+                "security-severity": "3"
+              }
+            },
+            {
+              "id": "audit/unbounded-resource-use/low/apps-web-src-app-api-v1-analyses-route-ts-31020a",
+              "shortDescription": {
+                "text": "Avec l'IA active, chaque visiteur peut faire lire au modèle une facture de 4 Mo vingt fois par minute"
+              },
+              "fullDescription": {
+                "text": "La relecture Claude part à chaque analyse, avec la facture jointe (jusqu'à 4 000 000 caractères en base64) ; la seule borne est 20 analyses par minute et par adresse IP, sans plafond global. Non prouvé : l'IA n'est pas active en production. Pour trancher : avant d'activer la clé, fixer un plafond de dépense dans la console Anthropic et un plafond global d'analyses IA par heure.\n\n**Where.** `apps/web/src/app/api/v1/analyses/route.ts`.\n\n**Status.** A lead of the AI scanner: no test shows it yet, so it is sent as a note and cannot block a deploy.\n\n**Class of flaw.** A request can ask for an unbounded amount of work or data. [CWE-770](https://cwe.mitre.org/data/definitions/770.html).",
+                "markdown": "La relecture Claude part à chaque analyse, avec la facture jointe (jusqu'à 4 000 000 caractères en base64) ; la seule borne est 20 analyses par minute et par adresse IP, sans plafond global. Non prouvé : l'IA n'est pas active en production. Pour trancher : avant d'activer la clé, fixer un plafond de dépense dans la console Anthropic et un plafond global d'analyses IA par heure.\n\n**Where.** `apps/web/src/app/api/v1/analyses/route.ts`.\n\n**Status.** A lead of the AI scanner: no test shows it yet, so it is sent as a note and cannot block a deploy.\n\n**Class of flaw.** A request can ask for an unbounded amount of work or data. [CWE-770](https://cwe.mitre.org/data/definitions/770.html)."
+              },
+              "help": {
+                "text": "To settle it. Write the test that shows it, or read the path that rules it out: the description ends on the one fact that is missing.\n\nUntil a test shows it, it stays a note and cannot block a deploy.",
+                "markdown": "**To settle it.** Write the test that shows it, or read the path that rules it out: the description ends on the one fact that is missing.\n\nUntil a test shows it, it stays a note and cannot block a deploy."
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/770.html",
+              "properties": {
+                "tags": [
+                  "security",
+                  "CWE-770",
+                  "OWASP-API4:2023"
+                ],
+                "security-severity": "3"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "audit/business-logic-bypass/medium/iban-in-the-displayed-html-part-is-analysed-a334b8",
+          "level": "warning",
+          "message": {
+            "text": "Pour un email multipart, extractText rend la première partie text/plain non vide et ne lit la partie HTML qu'à défaut. Un client mail affiche au contraire la partie HTML (RFC 2046, 5.1.4) : le fraudeur écrit un texte anodin en texte brut et le changement de RIB en HTML. Rien sur la route ne regarde la structure MIME : débit, taille du corps et schéma zod laissent passer l'email original."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/core/src/parsing/raw-email.ts"
+                },
+                "region": {
+                  "startLine": 118
+                }
+              }
+            }
+          ],
+          "properties": {
+            "proven": true,
+            "title": "Un fraudeur cache le nouveau RIB à Bouclier dans la partie HTML que le client mail affiche",
+            "proofTest": "packages/core/src/parsing/raw-email.security.test.ts > test_security_iban_in_the_displayed_html_part_is_analysed",
+            "fix": "Dans extractText, pour un multipart, lire toutes les parties text/plain et text/html et rendre leurs textes réunis (sans doublon) au lieu de s'arrêter à la première partie texte brut.",
+            "score": 6.8,
+            "attack": "Le fraudeur, depuis la boîte piratée du vrai fournisseur, envoie un email multipart/alternative. Partie text/plain : « Bonjour Sophie, voici la facture F-2026-121. » Partie text/html : « nous venons de changer de banque, IBAN : FR76 1695 8000 0152 9173 6401 871 ». La comptable colle l'email original dans l'atelier (POST /api/v1/analyses, champ rawEmail). Bouclier répond « Aucun signal majeur détecté. », 0 sur 100, avec un objet neutre ; le même texte en clair donne « Stop. Ne payez pas. », 73 sur 100.",
+            "impact": "Toute PME qui colle l'email original reçoit un feu vert sur une demande de virement vers le compte du fraudeur, le cas exact que Bouclier promet d'arrêter.",
+            "guarantee": "Bouclier analyse le texte que le destinataire lit dans son client mail",
+            "entryPoint": "POST /api/v1/analyses",
+            "prevent": "Une seule fonction décide du texte analysé, et le corpus red team reçoit un cas par astuce MIME (parties alternatives, jeux de caractères, balises).",
+            "lineHash": "2e59f64ef141f489",
+            "contextHash": "2392613d84cf8dcd"
+          }
+        },
+        {
+          "ruleId": "audit/business-logic-bypass/medium/text-after-a-tag-named-like-style-is-analysed-751da8",
+          "level": "warning",
+          "message": {
+            "text": "stripBlocks cherche « <style » et « <script » comme simples préfixes : <stylebox> ou <scripted>, éléments HTML ordinaires dont un client mail affiche le texte, ouvrent un bloc à retirer. Faute de « </style> » ou « </script> » plus loin, la lecture s'arrête et tout le texte qui suit disparaît de l'analyse. Seuls les vrais éléments style et script ont un contenu invisible."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/core/src/parsing/raw-email.ts"
+                },
+                "region": {
+                  "startLine": 145
+                }
+              }
+            }
+          ],
+          "properties": {
+            "proven": true,
+            "title": "Un fraudeur cache le reste d'un email HTML à Bouclier derrière une balise nommée comme style ou script",
+            "proofTest": "packages/core/src/parsing/raw-email.security.test.ts > test_security_text_after_a_tag_named_like_style_is_analysed",
+            "fix": "Dans stripBlocks, ne reconnaître que la balise exacte : « <style » ou « <script » suivis d'une espace, de « > » ou de « / », et passer les autres occurrences.",
+            "score": 6.5,
+            "attack": "Le fraudeur envoie un email HTML dont le corps commence par <stylebox> et contient le changement de RIB. Le client mail de la comptable affiche le texte normalement. Elle colle l'email original dans l'atelier (POST /api/v1/analyses, champ rawEmail). Bouclier ne voit ni l'IBAN ni la demande : « Aucun signal majeur détecté. », 0 sur 100, avec un objet neutre.",
+            "impact": "Toute PME qui colle l'email original reçoit un feu vert sur une demande de virement vers le compte du fraudeur.",
+            "guarantee": "Bouclier analyse le texte que le destinataire lit dans son client mail",
+            "entryPoint": "POST /api/v1/analyses",
+            "prevent": "Chaque lecture d'HTML suit la règle du navigateur : seuls style et script ont un contenu invisible.",
+            "lineHash": "8fdf13d3bc79f8cb",
+            "contextHash": "cf4a2a7ae26416e2"
+          }
+        },
+        {
+          "ruleId": "audit/business-logic-bypass/low/packages-core-src-parsing-raw-email-ts-3464a5",
+          "level": "note",
+          "message": {
+            "text": "decodeBody rend le corps encodé tel quel quand TextDecoder refuse le jeu de caractères annoncé (charset=utf-8x) : l'IBAN échappe aux règles, mesuré à 0 sur 100 au lieu de 73. Non prouvé : il faut qu'un client mail affiche ce message en devinant le jeu de caractères. Pour trancher : ouvrir un tel email dans Gmail et Outlook ; s'ils l'affichent, décoder les octets en UTF-8 non strict au lieu de rendre le base64."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/core/src/parsing/raw-email.ts"
+                },
+                "region": {
+                  "startLine": 91
+                }
+              }
+            }
+          ],
+          "properties": {
+            "proven": false,
+            "title": "Un corps en base64 avec un jeu de caractères inconnu est analysé comme du base64 brut",
+            "lineHash": "9d0e54ac89d8d695",
+            "contextHash": "7a0659b2b5ff3bd6"
+          }
+        },
+        {
+          "ruleId": "audit/model-output-trusted/low/packages-core-src-engine-pipeline-ts-632b85",
+          "level": "note",
+          "message": {
+            "text": "Quand l'email ne contient aucun IBAN, celui que l'IA extrait de la facture est cru sur parole, et sa seule présence fait taire BCL-MSG-005 (facture non lue). Une facture piégée qui obtient du modèle le RIB habituel donnerait « IBAN identique au référentiel ». Non prouvé : la preuve dépend du comportement d'un vrai modèle, et l'IA n'est pas active en production. Pour trancher : avec ANTHROPIC_API_KEY, une facture PDF qui cache cette consigne en texte blanc, et le rapport rendu."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "packages/core/src/engine/pipeline.ts"
+                },
+                "region": {
+                  "startLine": 205
+                }
+              }
+            }
+          ],
+          "properties": {
+            "proven": false,
+            "title": "Une consigne cachée dans une facture pourrait faire répondre à l'IA le RIB habituel du fournisseur",
+            "lineHash": "7ff78e965b72c41e",
+            "contextHash": "7032a93941f4dd2b"
+          }
+        },
+        {
+          "ruleId": "audit/header-trusted/low/apps-web-src-server-http-ts-abc181",
+          "level": "note",
+          "message": {
+            "text": "rateLimit compte les appels par le premier élément de x-forwarded-for, vide sa table au-delà de 10 000 adresses (http.ts:22) et vit dans la mémoire d'une seule instance. Hors d'une plateforme qui réécrit cet en-tête, un appelant change d'adresse à chaque requête. Non prouvé : sur Vercel, la plateforme réécrit x-forwarded-for. Pour trancher : vérifier ce réglage si l'application quitte Vercel, ou lire l'adresse que fournit la plateforme."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "apps/web/src/server/http.ts"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "properties": {
+            "proven": false,
+            "title": "La limite de débit croit l'adresse IP que l'appelant écrit dans x-forwarded-for",
+            "lineHash": "9c1a2e87f0496f38",
+            "contextHash": "44fa9480f821d180"
+          }
+        },
+        {
+          "ruleId": "audit/unbounded-resource-use/low/apps-web-src-app-api-v1-analyses-route-ts-31020a",
+          "level": "note",
+          "message": {
+            "text": "La relecture Claude part à chaque analyse, avec la facture jointe (jusqu'à 4 000 000 caractères en base64) ; la seule borne est 20 analyses par minute et par adresse IP, sans plafond global. Non prouvé : l'IA n'est pas active en production. Pour trancher : avant d'activer la clé, fixer un plafond de dépense dans la console Anthropic et un plafond global d'analyses IA par heure."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "apps/web/src/app/api/v1/analyses/route.ts"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "properties": {
+            "proven": false,
+            "title": "Avec l'IA active, chaque visiteur peut faire lire au modèle une facture de 4 Mo vingt fois par minute",
+            "lineHash": "d31747dc10fab32b",
+            "contextHash": "bc0a843d58c400ad"
+          }
+        }
+      ]
+    }
+  ]
+}
