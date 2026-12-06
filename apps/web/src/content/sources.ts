@@ -1,7 +1,7 @@
 /**
  * Une seule source de vérité pour chaque chiffre affiché sur le site.
- * Règle : un chiffre sans source n'est pas publié. Les mêmes références alimentent
- * docs/research/market-brief.md.
+ * Règle : un chiffre sans source n'est pas publié. Les mêmes références, avec la phrase exacte de
+ * chaque document, sont dans docs/pitch/chiffres-et-sources.md.
  */
 
 export interface Source {
@@ -15,10 +15,10 @@ export interface Source {
 export const SOURCES = {
   allianz: {
     id: "allianz",
-    publisher: "Allianz Trade et Odoxa",
-    title: "Baromètre de la fraude en entreprise",
+    publisher: "Odoxa pour Allianz Trade",
+    title: "La fraude en entreprise, diapositives 6, 9 et 14",
     date: "juin 2026",
-    url: "https://presseagence.fr/paris-fraude-en-entreprise-une-menace-generalisee-et-en-forte-acceleration-selon-une-etude/",
+    url: "https://www.odoxa.fr/wp-content/uploads/2026/06/Odoxa-pour-Allianz-Trade-La-fraude-en-entreprise-16-juin-2026.pdf",
   },
   osmp: {
     id: "osmp",
@@ -80,26 +80,36 @@ export interface MarketFact {
   readonly source: SourceId;
 }
 
-/** Les indicateurs du marché, dans l'ordre du récit : la cible, le mode opératoire, la faille, le coût. */
+/**
+ * Les indicateurs du marché, dans l'ordre du récit : la cible, le mode opératoire, la faille, le coût.
+ * Chaque libellé reprend les mots de sa source ; la diapositive ou la page est citée au-dessus, et
+ * la phrase exacte dans docs/pitch/chiffres-et-sources.md (partie A).
+ */
 export const MARKET_FACTS: readonly MarketFact[] = [
+  // Odoxa, diapositive 6 : « au cours des 12 derniers mois », PME (10 à 249 salariés) : 60 %.
   {
     value: "60",
     unit: "%",
-    label: "des PME françaises ont subi au moins une tentative de fraude en un an",
+    label: "des PME ont subi au moins une tentative de fraude au cours des 12 derniers mois",
     source: "allianz",
   },
+  // Odoxa, diapositive 9 : base, les entreprises visées ; « Fraude au faux fournisseur (faux RIB) ».
   {
     value: "42",
     unit: "%",
-    label: "des fraudes externes passent par un faux fournisseur ou un changement de RIB",
+    label: "des entreprises visées ont subi une tentative de fraude au faux fournisseur (faux RIB)",
     source: "allianz",
   },
+  // Odoxa, diapositive 14 : « Rappel téléphonique du client ou du fournisseur en cas de message de
+  // modification de ses coordonnées bancaires », dispositif mis en place par 41 % des entreprises.
   {
     value: "41",
     unit: "%",
-    label: "des entreprises seulement rappellent le fournisseur quand son RIB change",
+    label: "des entreprises seulement ont mis en place le rappel du fournisseur quand son RIB change",
     source: "allianz",
   },
+  // OSMP 2025, page 24, relue le 5 décembre 2026 (#33) : « progression de 34 % sur l'année et
+  // atteint 516 millions d'euros ».
   {
     value: "516",
     unit: "M€",
