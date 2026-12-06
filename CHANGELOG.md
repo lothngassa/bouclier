@@ -4,6 +4,33 @@ Les changements notables de Bouclier, du plus récent au plus ancien. Le format 
 
 Les versions sont celles du moteur de détection (`ENGINE_VERSION` dans [`packages/core/src/engine/pipeline.ts`](packages/core/src/engine/pipeline.ts)), affichées en pied de page du site et dans chaque rapport. L'application est déployée à chaque fusion sur `main` : chaque entrée est rangée sous la version du moteur en production au moment de sa fusion, avec son ticket, sa pull request et ses commits.
 
+## [1.2.1] : 6 décembre 2026, page publique, tests de bout en bout et audit CybeDefend
+
+Moteur 1.2.1 (ticket #76) : correctif de lecture de l'email original, sans changement de règle ni de score.
+
+### Sécurité
+
+- L'email original est lu comme l'affiche le client mail : toutes les parties texte et HTML d'un message en plusieurs parties, seuls les vrais blocs `style` et `script` retirés, un jeu de caractères inconnu décodé en UTF-8. Un fraudeur ne peut plus cacher le nouveau RIB à l'analyse ; cinq tests de preuve. Ticket #72, PR #73.
+- Actions GitHub épinglées par l'empreinte de leur commit, `persist-credentials: false` sur chaque `checkout`. Ticket #70, PR #74.
+- Audit CybeDefend en deux passes : « SHIP, 14 à corriger », puis SHIP sans constat bloquant après les deux correctifs ci-dessus ([rapport](docs/security/cybedefend.md)). Ticket #29, PR #75.
+
+### Ajouté
+
+- Page publique sur « / » : vidéo de démo sous-titrée, lisible sans son (112 s), preuves vérifiables dont les chiffres sont calculés au build, équipe. Tickets #31 et #32, PR #77.
+- Accueil et page publique dans le design system : l'email réel et son verdict en héros, calculés par le moteur au build, indicateurs du marché sourcés, tableau de couverture. Ticket #13, PR #69.
+- Atelier d'analyse dans le langage de la Vue d'ensemble. Ticket #14, PR #64.
+- Test de domaine dans le design system : note de A à F et correctifs à copier. Ticket #17, PR #59.
+- Tests de bout en bout Playwright et contrôle axe-core (WCAG 2.2 AA) dans la CI, thèmes clair et sombre ; toute violation critique ou sérieuse bloque la fusion. Ticket #28, PR #66 et #71.
+- Captures de la production dans le README. Ticket #23, PR #65.
+- Pitch : libellés et gestes de la démo recalés sur l'atelier livré. Ticket #34, PR #67.
+
+### Corrigé
+
+- L'arc de l'anneau de score s'arrête au score, même sous 69. Ticket #60, PR #61.
+- Une règle ouverte depuis un rapport est mise en évidence ; sources de la page d'urgence corrigées. Ticket #18, PR #63.
+- Chiffres de l'accueil rattachés à l'étude qui les donne. Ticket #52, PR #68.
+- Bouton « Copier » de chaque correctif placé dans son `dd`. Ticket #28, PR #71.
+
 ## [1.2.0] : 5 décembre 2026, durcissement de sécurité
 
 Ticket #25, PR #48. Chaque mesure est reliée à sa preuve dans le [modèle de menaces](docs/security/threat-model.md).
@@ -95,6 +122,7 @@ Jalon M1, tickets #5 à #10.
 - Tailwind CSS 4.3.5 et plugin Prettier 0.8.1 (#38, PR #40).
 
 [Non publié]: https://github.com/lothngassa/bouclier/commits/main
+[1.2.1]: https://github.com/lothngassa/bouclier/issues/76
 [1.2.0]: https://github.com/lothngassa/bouclier/pull/48
 [1.1.0]: https://github.com/lothngassa/bouclier/pull/44
 [1.0.0]: https://github.com/lothngassa/bouclier/commit/3d162f6
