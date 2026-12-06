@@ -16,8 +16,8 @@ virements internationaux. Bouclier lit le message avant le virement : les deux s
 
 **2. Qui est visé, concrètement ?**
 Les PME : 60 % ont subi une tentative de fraude en un an, et chez les entreprises visées, le faux RIB
-est la première méthode (A1, A2). Ce sont aussi celles qui ont le moins de procédures : seules 41 % des
-entreprises rappellent le fournisseur quand son RIB change (A3).
+est la première méthode (A1, A2). Et la parade connue reste minoritaire : toutes tailles confondues,
+seules 41 % des entreprises ont mis en place le rappel du fournisseur quand son RIB change (A3).
 
 **3. Combien ça coûte aux entreprises ?**
 En France, la police judiciaire a été saisie de 640 affaires de faux ordres de virement contre des

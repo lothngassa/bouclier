@@ -5,6 +5,14 @@ phrase exacte du document. Chaque chiffre a aussi sa formulation orale, et parfo
 éviter : un chiffre juste, mal formulé, reste une erreur devant un jury.
 
 - Sources publiques relues le 5 décembre 2026 : texte extrait des PDF officiels, page par page.
+- Relues de nouveau le 6 décembre 2026 (#52), PDF téléchargés et texte extrait : l'étude Odoxa
+  (diapositives 2, 6, 9, 10, 11 et 14), le communiqué de Cybermalveillance.gouv.fr (page 3) et le
+  rapport du FBI IC3 (pages 9, 25 et 26) ; chaque chiffre de A1 à A4, A8 et A9 s'y lit tel qu'écrit
+  ici. Le rapport de l'OSMP (A5 à A7) n'a pas pu être rouvert ce jour-là : le site de la Banque de
+  France refuse les téléchargements automatisés (HTTP 403). Le rouvrir dans un navigateur.
+- Sur le site, l'accueil affiche A1, A2, A3 et A5 (`MARKET_FACTS`, `apps/web/src/content/sources.ts`).
+  Depuis #52, A1 à A3 renvoient au PDF de l'étude Odoxa : l'article de presse cité avant ne donnait
+  ni le 60 % des PME ni le 41 % du rappel.
 - Mesures du produit faites le 5 décembre 2026 entre 20 h 45 et 21 h, en production
   (`https://bouclier-jet.vercel.app`, moteur 1.2.0) et sur `main` (commit `dd56c1d`).
 - Avant le passage, remesurer la partie B avec les commandes données (voir aussi
@@ -14,14 +22,16 @@ phrase exacte du document. Chaque chiffre a aussi sa formulation orale, et parfo
 
 ### A1. 60 % des PME visées en un an
 
-- **À l'oral** : « 60 % des PME françaises ont subi au moins une tentative de fraude en un an. »
+- **À l'oral** : « 60 % des PME ont subi au moins une tentative de fraude en un an. »
 - **Source** : Odoxa pour Allianz Trade, _La fraude en entreprise_, 16 juin 2026, diapositive 6.
   [PDF de l'étude](https://www.odoxa.fr/wp-content/uploads/2026/06/Odoxa-pour-Allianz-Trade-La-fraude-en-entreprise-16-juin-2026.pdf)
-- **Texte** : « Entreprises ayant déjà subi au moins une tentative de fraude selon la taille de
-  l'entreprise » : TPE 25 %, PME 60 %, ETI-GE 85 %. « PME : de 10 à 249 salariés ».
+- **Texte** : question « Combien de tentatives de fraude votre entreprise a-t-elle subies au cours
+  des 12 derniers mois ? » ; « Entreprises ayant déjà subi au moins une tentative de fraude selon la
+  taille de l'entreprise » : TPE 25 %, PME 60 %, ETI-GE 85 %. « PME : de 10 à 249 salariés ».
 - **Portée** : 315 dirigeants et responsables financiers interrogés par internet du 22 avril au
-  4 mai 2026, échantillon pondéré par taille et secteur (diapositive 2). Toutes tailles confondues :
-  31 %. La taille du sous-échantillon PME n'est pas publiée.
+  4 mai 2026 ; « chaque entreprise est pondérée selon son nombre de salariés et son secteur
+  d'activité » (diapositive 2). Toutes tailles confondues : 31 %. La taille du sous-échantillon PME
+  n'est pas publiée.
 
 ### A2. Le faux RIB, première méthode
 
@@ -40,9 +50,14 @@ phrase exacte du document. Chaque chiffre a aussi sa formulation orale, et parfo
 - **À l'oral** : « La parade connue, rappeler le fournisseur, seules 41 % des entreprises l'ont mise
   en place. »
 - **Source** : même étude, diapositive 14.
-- **Texte** : « Rappel téléphonique du client ou du fournisseur en cas de message de modification de
-  ses coordonnées bancaires » 41 % ; « Aucun dispositif » 16 %.
-- **Portée** : toutes les entreprises de l'échantillon, plusieurs réponses possibles.
+- **Texte** : question « Parmi les dispositifs suivants, lequel/lesquels votre entreprise a-t-elle
+  mis en place pour prévenir les fraudes ? » ; « Rappel téléphonique du client ou du fournisseur en
+  cas de message de modification de ses coordonnées bancaires » 41 % ; « Aucun dispositif » 16 %.
+- **Portée** : toutes les entreprises de l'échantillon, plusieurs réponses possibles. Sur la
+  diapositive, « PME : 63 % » et « ETI-GE : 63 % » annotent la ligne du dessus (vérification des
+  coordonnées bancaires, 55 %), pas le rappel.
+- **À éviter** : « 41 % des PME » ou « 41 % des entreprises visées ». La base est l'ensemble des
+  entreprises, toutes tailles confondues.
 
 ### A4. Quand une entreprise est visée, la fraude réussit dans 40 % des cas
 
