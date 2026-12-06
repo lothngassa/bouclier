@@ -170,12 +170,6 @@ export function pitchSlides(): readonly DeckSlide[] {
               <span className={styles.demoPath}>/analyser</span>
               <ArrowRightIcon strokeWidth={2} />
             </Link>
-            <p className={styles.fallback}>
-              Si le réseau tombe :{" "}
-              <Link href="/#demo" className={styles.inlineLink}>
-                la démo filmée, sur /#demo
-              </Link>
-            </p>
           </div>
         </Slide>
       ),

@@ -2,8 +2,21 @@
  * Le pitch (/pitch) : une scène 16:9 centrée, la plus grande que l'écran permet. Toutes les tailles
  * sont en cqw, centièmes de la largeur de la scène : la diapositive garde ses proportions du
  * téléphone au vidéoprojecteur (à 1 920 px, 1cqw vaut 19,2 px). Couleurs : jetons de globals.css,
- * thème sombre forcé par le layout.
+ * thème clair forcé par le layout, sur fond blanc uni : ni dégradé, ni halo, ni ombre de carte. Le
+ * bleu ne reste que sur le logo, les chiffres et les liens (#81).
  */
+
+/* Sélecteur plus fort que [data-theme="light"] de globals.css, quel que soit l'ordre des feuilles. */
+.root[data-theme] {
+  --bg-primary: #ffffff;
+  --bg-sidebar: #ffffff;
+  --bg-card: #f5f6f8;
+  --border-primary: #dfe3ea;
+  --border-band: #dfe3ea;
+  --brand-tint: transparent;
+  --gradient-band: var(--bg-card);
+  --elevation-card: none;
+}
 
 .root {
   position: fixed;
@@ -25,9 +38,7 @@
   height: min(100dvh, calc(100vw * 9 / 16));
   overflow: hidden;
   container-type: size;
-  background:
-    radial-gradient(70cqw 40cqw at 100% 0%, var(--brand-tint), transparent 70%),
-    linear-gradient(180deg, var(--bg-sidebar), var(--bg-primary));
+  background: var(--bg-primary);
 }
 .slot {
   position: absolute;
@@ -264,11 +275,6 @@
   font-family: var(--font-mono);
   font-size: 1.8cqw;
   font-weight: 500;
-}
-.fallback {
-  margin: 3.2cqw 0 0;
-  font-size: 1.75cqw;
-  color: var(--text-secondary);
 }
 
 /* ---------------------------------------------------------------- 04 Pourquoi maintenant */
