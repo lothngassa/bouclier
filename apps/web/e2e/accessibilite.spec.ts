@@ -19,7 +19,17 @@ interface Etat {
   readonly ouvrir: (page: Page) => Promise<unknown>;
 }
 
-const PAGES = ["/", "/vue-d-ensemble", "/analyser", "/domaine", "/regles", "/urgence", "/design", "/pitch"];
+const PAGES = [
+  "/",
+  "/vue-d-ensemble",
+  "/analyser",
+  "/domaine",
+  "/regles",
+  "/urgence",
+  "/design",
+  "/pitch",
+  "/pitch/finale",
+];
 
 const ETATS: readonly Etat[] = [
   ...PAGES.map((chemin) => ({ nom: chemin, ouvrir: (page: Page) => page.goto(chemin) })),
