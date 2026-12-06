@@ -577,3 +577,64 @@
     transform: none;
   }
 }
+
+/* ---------------------------------------------------------------- Battle (#87) : slides de l'équipe */
+
+.factValueBattle {
+  font-size: 7.4cqw;
+}
+.stats,
+.verdicts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.8cqw;
+  margin: 2.4cqw 0 0;
+  padding: 0;
+  list-style: none;
+}
+.stat,
+.verdict {
+  padding: 1.4cqw 1.8cqw;
+  border: 1px solid var(--border-primary);
+  border-radius: 1cqw;
+  background: var(--bg-card);
+}
+.statValue {
+  margin: 0;
+  font-size: 3.4cqw;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--brand-ink);
+}
+.verdict {
+  padding: 2cqw 2.2cqw;
+}
+.verdictLabel {
+  display: inline-block;
+  margin: 0;
+  padding: 0.45cqw 1cqw;
+  border-radius: 0.5cqw;
+  font-family: var(--font-mono);
+  font-size: 1.35cqw;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.verdict[data-tone="stop"] .verdictLabel {
+  background: var(--verdict-stop-bg);
+  color: var(--verdict-stop-fg);
+}
+.verdict[data-tone="verify"] .verdictLabel {
+  background: var(--verdict-verify-bg);
+  color: var(--verdict-verify-fg);
+}
+.verdict[data-tone="clear"] .verdictLabel {
+  background: var(--verdict-clear-bg);
+  color: var(--verdict-clear-fg);
+}
+.verdictText {
+  margin: 1.2cqw 0 0;
+  font-size: 2.2cqw;
+  font-weight: 600;
+  line-height: 1.2;
+}

@@ -1,8 +1,8 @@
 import { TEAM } from "../src/content/team";
 import { expect, test } from "./fixtures";
 
-/** Battle : problème, solution, démo, merci. Finale : les huit parties, puis merci (#83). */
-const DIAPOSITIVES = 4;
+/** Battle : les trois slides de l'équipe (#87). Finale : les huit parties, puis merci (#83). */
+const DIAPOSITIVES = 3;
 const DIAPOSITIVES_FINALE = 9;
 
 /**
@@ -14,11 +14,11 @@ test.describe("pitch", () => {
     await page.goto("/pitch");
     await expect(page.getByRole("heading", { level: 1, name: "Bouclier, le pitch" })).toBeAttached();
     await expect(page.getByRole("heading", { level: 2 })).toHaveCount(1);
-    await expect(page.getByRole("heading", { level: 2 })).toContainText("Sophie");
+    await expect(page.getByRole("heading", { level: 2 })).toContainText("Notre RIB a changé");
     await expect(page.locator("[data-slide]")).toHaveCount(DIAPOSITIVES);
     await expect(page.getByRole("contentinfo")).toHaveCount(0);
     await expect(page.getByRole("banner")).toHaveCount(0);
-    await expect(page.getByText("01 / 04")).toBeVisible();
+    await expect(page.getByText("01 / 03")).toBeVisible();
   });
 
   test("les flèches, Début, Fin et le clic changent de diapositive ; l'URL garde le numéro", async ({
@@ -50,7 +50,9 @@ test.describe("pitch", () => {
     // Un rechargement reste sur la diapositive.
     await page.reload();
     await expect(visible).toHaveAttribute("data-slide", "3");
-    await expect(page.getByRole("heading", { level: 2 })).toHaveText("Démo en direct");
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText(
+      "Un email peut être authentique, et le paiement frauduleux.",
+    );
   });
 
   test("le logo de Bouclier est sur chaque diapositive, en battle et en finale", async ({ page }) => {
@@ -69,12 +71,22 @@ test.describe("pitch", () => {
     }
   });
 
-  test("la version battle s'arrête sur « Merci » et le QR code, sans l'équipe", async ({ page }) => {
+  test("la version battle s'arrête sur la conclusion et le QR code, sans l'équipe", async ({ page }) => {
     await page.goto(`/pitch#${DIAPOSITIVES}`);
-    const merci = page.locator(`[data-slide="${DIAPOSITIVES}"]`);
-    await expect(merci.getByRole("heading", { level: 2 })).toHaveText("Merci.");
-    await expect(merci.getByRole("img", { name: "QR code vers bouclier-jet.vercel.app" })).toBeVisible();
+    const fin = page.locator(`[data-slide="${DIAPOSITIVES}"]`);
+    await expect(fin.getByRole("heading", { level: 2 })).toHaveText(
+      "Un email peut être authentique, et le paiement frauduleux.",
+    );
+    await expect(fin.getByRole("img", { name: "QR code vers bouclier-jet.vercel.app" })).toBeVisible();
     for (const membre of TEAM) await expect(page.getByText(membre.name, { exact: true })).toHaveCount(0);
+  });
+
+  test("la solution du battle donne les trois verdicts, chacun avec son libellé", async ({ page }) => {
+    await page.goto("/pitch#2");
+    const solution = page.locator('[data-slide="2"]');
+    for (const libelle of ["STOP", "À VÉRIFIER", "AUCUN SIGNAL MAJEUR"]) {
+      await expect(solution.getByText(libelle, { exact: true })).toBeVisible();
+    }
   });
 
   test("en finale, la diapositive de l'équipe nomme les trois membres et montre le QR code", async ({
@@ -88,7 +100,7 @@ test.describe("pitch", () => {
   });
 
   test("la démo ouvre l'atelier, sans plan de secours à l'écran", async ({ page }) => {
-    await page.goto("/pitch#3");
+    await page.goto("/pitch/finale#3");
     const demo = page.locator('[data-slide="3"]');
     await expect(demo.getByRole("link", { name: /Ouvrir l'atelier/ })).toHaveAttribute("href", "/analyser");
     await expect(demo).not.toContainText("réseau");
