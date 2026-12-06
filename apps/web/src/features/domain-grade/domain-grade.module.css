@@ -612,14 +612,18 @@
   border-radius: calc(13 * var(--u));
   background: var(--bg-secondary);
 }
+/*
+ * Une ligne : l'intitulé (dt), puis la valeur et son bouton de copie, tous deux dans le dd (un div
+ * de dl ne contient que des dt et des dd). Le dd porte donc la grille valeur, bouton. La valeur
+ * reste en ligne dans un span : elle garde la hauteur de ligne de son parent, comme avant.
+ */
 .recordRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: calc(4 * var(--u)) calc(10 * var(--u));
+  gap: calc(4 * var(--u));
 }
 .recordRow dt {
-  grid-column: 1 / -1;
   font-family: var(--font-mono);
   font-size: calc(10.5 * var(--u));
   letter-spacing: 0.14em;
@@ -627,6 +631,10 @@
   color: var(--text-muted);
 }
 .recordRow dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(10 * var(--u));
   min-width: 0;
 }
 .recordRow code {
@@ -1053,13 +1061,16 @@
     border-radius: calc(14 * var(--u));
   }
   .recordRow {
-    grid-template-columns: calc(110 * var(--u)) minmax(0, 1fr) calc(130 * var(--u));
+    grid-template-columns: calc(110 * var(--u)) minmax(0, 1fr);
     gap: calc(18 * var(--u));
     min-height: calc(40 * var(--u));
   }
   .recordRow dt {
-    grid-column: auto;
     font-size: calc(13 * var(--u));
+  }
+  .recordRow dd {
+    grid-template-columns: minmax(0, 1fr) calc(130 * var(--u));
+    gap: calc(18 * var(--u));
   }
   .recordRow code {
     font-size: calc(17 * var(--u));
