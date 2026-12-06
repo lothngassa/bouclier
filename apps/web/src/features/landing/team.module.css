@@ -1,54 +1,62 @@
 /*
- * L'équipe : une carte, le monogramme dans la pastille des quatre lectures, deux liens en pilule
- * comme les compteurs de règles. Sur téléphone, les liens passent sous le nom.
+ * L'équipe : une carte par membre, photo ronde, nom et rôle ; le lien du code source en pilule,
+ * comme les compteurs de règles. Une colonne sur téléphone et tablette, trois à partir de 1 024 px.
  */
 
-.card {
+.members {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 1rem 1.1rem;
+  gap: 1rem;
+  margin: 2.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: flex;
   align-items: center;
-  margin-top: 2.6rem;
-  padding: 1.2rem 1.1rem;
+  gap: 1rem;
+  padding: 1.1rem;
   border: 1px solid var(--border-primary);
   border-radius: var(--corner-card);
   background: var(--bg-card);
   box-shadow: var(--elevation-card);
 }
-.monogram {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 3.2rem;
-  height: 3.2rem;
-  border-radius: 0.9rem;
+.photo {
+  width: 4rem;
+  height: 4rem;
+  flex: none;
+  border-radius: 999px;
   background: var(--brand-tint);
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--brand-ink);
+  box-shadow:
+    0 0 0 2px var(--bg-card),
+    0 0 0 4px var(--border-primary);
+}
+.who {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
 }
 .name {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.02em;
 }
 .role {
-  margin: 0.25rem 0 0;
-  font-size: 14px;
-  line-height: 1.5;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--text-secondary);
 }
-.links {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.who .pill {
+  margin-top: 0.35rem;
+}
+.source {
+  margin: 1.2rem 0 0;
 }
 .pill {
   display: inline-flex;
@@ -73,18 +81,17 @@
   flex: none;
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 64rem) {
+  .members {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2rem;
+  }
   .card {
-    grid-template-columns: auto 1fr auto;
-    gap: 1.4rem;
-    padding: 1.6rem;
+    gap: 1.2rem;
+    padding: 1.4rem;
   }
-  .monogram {
-    width: 3.6rem;
-    height: 3.6rem;
-  }
-  .links {
-    grid-column: auto;
-    justify-content: flex-end;
+  .photo {
+    width: 5.5rem;
+    height: 5.5rem;
   }
 }
