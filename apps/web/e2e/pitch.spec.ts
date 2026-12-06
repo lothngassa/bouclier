@@ -1,7 +1,9 @@
 import { TEAM } from "../src/content/team";
 import { expect, test } from "./fixtures";
 
-const DIAPOSITIVES = 9;
+/** Battle : problème, solution, démo, merci. Finale : les huit parties, puis merci (#83). */
+const DIAPOSITIVES = 4;
+const DIAPOSITIVES_FINALE = 9;
 
 /**
  * Le pitch (/pitch, #79), ouvert depuis l'URL sur l'ordinateur des organisateurs : une diapositive
@@ -16,7 +18,7 @@ test.describe("pitch", () => {
     await expect(page.locator("[data-slide]")).toHaveCount(DIAPOSITIVES);
     await expect(page.getByRole("contentinfo")).toHaveCount(0);
     await expect(page.getByRole("banner")).toHaveCount(0);
-    await expect(page.getByText("01 / 09")).toBeVisible();
+    await expect(page.getByText("01 / 04")).toBeVisible();
   });
 
   test("les flèches, Début, Fin et le clic changent de diapositive ; l'URL garde le numéro", async ({
@@ -51,18 +53,34 @@ test.describe("pitch", () => {
     await expect(page.getByRole("heading", { level: 2 })).toHaveText("Démo en direct");
   });
 
-  test("le logo de Bouclier est sur chaque diapositive", async ({ page }) => {
-    await page.goto("/pitch");
-    for (let n = 1; n <= DIAPOSITIVES; n++) {
-      await page.goto(`/pitch#${n}`);
-      const diapositive = page.locator(`[data-slide="${n}"]`);
-      await expect(diapositive).toBeVisible();
-      await expect(diapositive.getByRole("link", { name: "Bouclier Proof Engine, accueil" })).toBeVisible();
+  test("le logo de Bouclier est sur chaque diapositive, en battle et en finale", async ({ page }) => {
+    for (const [chemin, total] of [
+      ["/pitch", DIAPOSITIVES],
+      ["/pitch/finale", DIAPOSITIVES_FINALE],
+    ] as const) {
+      await page.goto(chemin);
+      await expect(page.locator("[data-slide]")).toHaveCount(total);
+      for (let n = 1; n <= total; n++) {
+        await page.goto(`${chemin}#${n}`);
+        const diapositive = page.locator(`[data-slide="${n}"]`);
+        await expect(diapositive).toBeVisible();
+        await expect(diapositive.getByRole("link", { name: "Bouclier Proof Engine, accueil" })).toBeVisible();
+      }
     }
   });
 
-  test("la diapositive de l'équipe nomme les trois membres et montre le QR code", async ({ page }) => {
-    await page.goto("/pitch#8");
+  test("la version battle s'arrête sur « Merci » et le QR code, sans l'équipe", async ({ page }) => {
+    await page.goto(`/pitch#${DIAPOSITIVES}`);
+    const merci = page.locator(`[data-slide="${DIAPOSITIVES}"]`);
+    await expect(merci.getByRole("heading", { level: 2 })).toHaveText("Merci.");
+    await expect(merci.getByRole("img", { name: "QR code vers bouclier-jet.vercel.app" })).toBeVisible();
+    for (const membre of TEAM) await expect(page.getByText(membre.name, { exact: true })).toHaveCount(0);
+  });
+
+  test("en finale, la diapositive de l'équipe nomme les trois membres et montre le QR code", async ({
+    page,
+  }) => {
+    await page.goto("/pitch/finale#8");
     const equipe = page.locator('[data-slide="8"]');
     await expect(equipe.getByRole("heading", { level: 2 })).toHaveText("En 32 heures, on a déjà fait ça.");
     for (const membre of TEAM) await expect(equipe.getByText(membre.name, { exact: true })).toBeVisible();
