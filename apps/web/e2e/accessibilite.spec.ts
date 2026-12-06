@@ -55,13 +55,6 @@ interface Attente {
  */
 const EN_ATTENTE: readonly Attente[] = [
   {
-    regle: "scrollable-region-focusable",
-    element: /overflow-x-auto/,
-    etats: ["/"],
-    appareils: ["telephone"],
-    correction: "session G, #13 : tableau de la page publique, défile sans accès clavier",
-  },
-  {
     regle: "definition-list",
     element: /^<dl[\s>]/,
     etats: ["note de domaine"],
