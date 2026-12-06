@@ -4,19 +4,41 @@ Quête annexe de l'arène : passer notre propre code à l'outil du partenaire. C
 Edition, commande `/cybedefend` (audit standard, pas `deep`), lancée par Claude Code dans un
 worktree du dépôt, tableau de bord local sur `127.0.0.1`.
 
-- Code audité : `main` au commit `812a5cd`, le 6 décembre 2026 entre 00 h 50 et 01 h 20
-- Durée : 1 154 s pour la première étape, dont 730 s d'installation du tableau de bord (premier
-  lancement) et 368 s de scanners ; 11 s pour l'envoi et le verdict
-- Corrections : PR [#74](https://github.com/lothngassa/bouclier/pull/74) (ferme
+Deux passes, le 6 décembre 2026 :
+
+- **Première passe** : `main` au commit `812a5cd`, entre 00 h 50 et 01 h 20. Durée : 1 154 s pour
+  la première étape, dont 730 s d'installation du tableau de bord (premier lancement) et 368 s de
+  scanners ; 11 s pour l'envoi et le verdict. Verdict : « SHIP, 14 à corriger », 12 constats
+  bloquants.
+- **Correctifs**, fusionnés : PR [#74](https://github.com/lothngassa/bouclier/pull/74) (ferme
   [#70](https://github.com/lothngassa/bouclier/issues/70), actions GitHub) et PR
   [#73](https://github.com/lothngassa/bouclier/pull/73) (ferme
-  [#72](https://github.com/lothngassa/bouclier/issues/72), lecture de l'email original)
+  [#72](https://github.com/lothngassa/bouclier/issues/72), lecture de l'email original).
+- **Deuxième passe** : `main` au commit `6335aea`, après les deux correctifs. Sept outils sur 224
+  fichiers en 42 s. Verdict : **SHIP**, aucun constat bloquant.
 
-![Première page du rapport CybeDefend : 12 constats bloquent, 10 points d'entrée revus, 2 failles prouvées par un test, 7 constats écartés](cybedefend/audit-verdict.png)
+![Première page du rapport CybeDefend de la deuxième passe : 0 constat bloque, 10 points d'entrée revus, aucune faille prouvée ouverte, 2 des 4 constats des scanners écartés par le tri](cybedefend/audit-verdict.png)
 
-Rapport complet, page entière : [cybedefend/audit-report.png](cybedefend/audit-report.png).
+Rapport complet de la deuxième passe, page entière :
+[cybedefend/audit-report.png](cybedefend/audit-report.png).
 
 ## Verdict
+
+**SHIP.** Après les deux correctifs, la politique par défaut du tableau de bord, « Block critical
+and high findings », ne bloque plus aucun constat : la commande se termine avec le code 0.
+
+| Origine (deuxième passe)                 | Constats | Critique | Élevé | Moyen | Faible |
+| ---------------------------------------- | -------: | -------: | ----: | ----: | -----: |
+| Scanners, après tri (gardés)             |        2 |        0 |     0 |     0 |      2 |
+| Scanner IA, failles prouvées ouvertes    |        0 |        0 |     0 |     0 |      0 |
+| Scanner IA, pistes non prouvées          |        3 |        0 |     0 |     0 |      3 |
+| **Total ouvert dans le tableau de bord** |    **5** |    **0** | **0** | **0** |  **5** |
+
+Les 2 constats gardés sont ceux de poutine sur `pnpm/action-setup`, jugés théoriques ; les 3
+pistes sont décrites plus bas. Le tri en écarte 2 (`dependabot-cooldown`). Aucun secret, aucune
+dépendance vulnérable (119 paquets lus).
+
+### Première passe : SHIP, 14 à corriger
 
 **SHIP, 14 à corriger.** Aucune faille critique ou élevée n'est prouvée par un test : le
 verdict n'est donc pas NOT YET. La politique par défaut du tableau de bord, « Block critical and
@@ -35,7 +57,7 @@ Aucun secret, aucune dépendance vulnérable.
 
 ## Les scanners
 
-Sept outils ont tourné sur 205 fichiers, dans des conteneurs jetables, sur une copie en lecture
+Première passe : sept outils ont tourné sur 205 fichiers, dans des conteneurs jetables, sur une copie en lecture
 seule du dépôt.
 
 | Outil        | Version | Domaine                    | Résultat                            | Durée |
@@ -48,6 +70,10 @@ seule du dépôt.
 | poutine      | 1.1.6   | CI/CD                      | 2 constats                          |   2 s |
 | OWASP Noir   | 1.5.0   | points d'entrée (contexte) | 4 points d'entrée vus               |   2 s |
 
+Deuxième passe, mêmes outils sur 224 fichiers en 42 s : Opengrep 0 constat (25 s), Trivy 0 avis
+de sécurité et 119 paquets lus (2 s), Trivy config 0 (3 s), Gitleaks 0 secret (1 s), zizmor 2
+constats (1 s), poutine 2 constats (2 s), OWASP Noir 4 points d'entrée vus (2 s).
+
 Sans objet ici : Trivy image (aucune image nommée), Bandit (pas de Python), gosec et govulncheck
 (pas de Go), Brakeman (pas de Rails), Checkov (pas d'infrastructure as code).
 
@@ -58,22 +84,22 @@ de l'entrée jusqu'au dernier appel. Les pages ne lisent rien côté serveur (ni
 cookies, ni en-têtes) : elles n'ont pas de ligne à elles. Carte complète :
 [.cybedefend/audit/map.md](../../.cybedefend/audit/map.md).
 
-| Point d'entrée                                       | Qui peut l'appeler                      | Verdict                                                                       |
-| ---------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------- |
-| `POST /api/v1/analyses`                              | tout visiteur, sans compte              | 2 failles prouvées, 3 pistes                                                  |
-| `GET /api/v1/domains/{domain}`                       | tout visiteur, sans compte              | sain : domaine validé, appels vers des résolveurs fixes uniquement            |
-| `GET /api/v1/rules`                                  | tout visiteur                           | sain : catalogue constant                                                     |
-| Rapport et test de domaine rendus dans le navigateur | tout visiteur                           | sain : échappement de React, aucun HTML injecté, liens constants              |
-| `apps/web/next.config.ts` (en-têtes)                 | quiconque charge une page               | sain ; `script-src 'unsafe-inline'` reste un durcissement possible            |
-| `.github/workflows/ci.yml`                           | toute PR, y compris d'un fork           | sain : `pull_request`, `contents: read`, aucun secret ; actions non épinglées |
-| `.github/workflows/deploy-smoke.yml`                 | statut Vercel, mainteneur               | sain : URL passée par l'environnement ; actions non épinglées                 |
-| `.github/workflows/security.yml`                     | toute PR, push, tâche hebdomadaire      | sain ; actions non épinglées                                                  |
-| `scripts/` (smoke, garde des secrets, commitlint)    | le développeur ou la CI                 | sain : outils lancés par leur propre opérateur                                |
-| `.claude/hooks/`                                     | Claude Code sur le poste du développeur | sain : ils refusent, ils ne donnent aucun droit                               |
+| Point d'entrée                                       | Qui peut l'appeler                      | Verdict                                                                         |
+| ---------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------- |
+| `POST /api/v1/analyses`                              | tout visiteur, sans compte              | 2 failles prouvées, corrigées par #73 ; 2 pistes                                |
+| `GET /api/v1/domains/{domain}`                       | tout visiteur, sans compte              | sain : domaine validé, appels vers des résolveurs fixes uniquement              |
+| `GET /api/v1/rules`                                  | tout visiteur                           | sain : catalogue constant                                                       |
+| Rapport et test de domaine rendus dans le navigateur | tout visiteur                           | sain : échappement de React, aucun HTML injecté, liens constants                |
+| `apps/web/next.config.ts` (en-têtes)                 | quiconque charge une page               | sain ; `script-src 'unsafe-inline'` reste un durcissement possible              |
+| `.github/workflows/ci.yml`                           | toute PR, y compris d'un fork           | sain : `pull_request`, `contents: read`, aucun secret ; actions épinglées (#74) |
+| `.github/workflows/deploy-smoke.yml`                 | statut Vercel, mainteneur               | sain : URL passée par l'environnement ; actions épinglées (#74)                 |
+| `.github/workflows/security.yml`                     | toute PR, push, tâche hebdomadaire      | sain ; actions épinglées (#74)                                                  |
+| `scripts/` (smoke, garde des secrets, commitlint)    | le développeur ou la CI                 | sain : outils lancés par leur propre opérateur                                  |
+| `.claude/hooks/`                                     | Claude Code sur le poste du développeur | sain : ils refusent, ils ne donnent aucun droit                                 |
 
 ## Constats retenus
 
-### Bloquants : actions GitHub non épinglées (12, élevé, zizmor)
+### Bloquants à la première passe : actions GitHub non épinglées (12, élevé, zizmor), corrigés
 
 Chaque action est appelée par une étiquette mobile (`actions/checkout@v7`, `pnpm/action-setup@v6`,
 `actions/setup-node@v7`, `github/codeql-action/*@v4`) : si une étiquette est déplacée, la CI
@@ -82,7 +108,7 @@ secret dans les workflows), mais c'est la menace « chaîne d'approvisionnement 
 [modèle de menaces](threat-model.md). Lignes : `ci.yml` 21, 22, 23 ; `deploy-smoke.yml` 44, 48 ;
 `security.yml` 18, 31, 32, 34, 48, 49, 53.
 
-Correctif : PR [#74](https://github.com/lothngassa/bouclier/pull/74) (ferme #70). Chaque action
+Correctif, fusionné : PR [#74](https://github.com/lothngassa/bouclier/pull/74) (ferme #70). Chaque action
 est épinglée sur l'empreinte de son commit, la version en commentaire, et Dependabot continue de
 la mettre à jour. Chaque `checkout` passe aussi `persist-credentials: false`. Mesuré avec les
 images de l'audit : zizmor passe de 20 constats sur `main` (13 actions non épinglées depuis
@@ -90,8 +116,10 @@ l'ajout de `upload-artifact` par #66) à 2, les deux `dependabot-cooldown` écar
 
 Les 2 constats faibles de poutine (`pnpm/action-setup`, éditeur non vérifié sur la Marketplace)
 restent ouverts : l'épinglage limite le risque, il ne change pas l'éditeur. Ils ne bloquent pas.
+À la deuxième passe, ils sont jugés théoriques, priorité très basse : l'action est figée sur un
+commit, et les jobs qui l'appellent n'ont que `contents: read`, sans secret.
 
-### Prouvés par un test, vus par aucun scanner (2, moyen)
+### Prouvés par un test, vus par aucun scanner (2, moyen), corrigés
 
 Le premier adversaire du modèle de menaces est le fraudeur, qui écrit l'email que la victime colle
 dans Bouclier. Deux façons de lui cacher le texte que le destinataire lit, prouvées sur le
@@ -106,14 +134,14 @@ Le même message en texte brut donne « Stop. Ne payez pas. », 73 sur 100 (BCL-
 changé », BCL-IBAN-004, BCL-MSG-001). Avec l'objet d'origine (« mise à jour RIB »), les deux
 variantes donnent « Vérifiez avant de payer. », 25 sur 100. Deux mesures identiques, Node 26.7.0.
 
-Correctif : PR [#73](https://github.com/lothngassa/bouclier/pull/73) (ferme #72). Toutes les
+Correctif, fusionné : PR [#73](https://github.com/lothngassa/bouclier/pull/73) (ferme #72). Toutes les
 parties texte d'un email en plusieurs parties sont lues, seuls les vrais éléments `style` et
 `script` sont retirés, et la même relecture a fermé trois variantes : `</style >` fermé avec une
 espace, une dernière partie sans frontière finale, un jeu de caractères inconnu (piste 1
 ci-dessous). Cinq tests de preuve, rouges avant le correctif et verts après, entrent dans `main`
 avec lui. Après correctif, chaque variante donne « Stop. Ne payez pas. », 73 sur 100.
 
-### Pistes non prouvées (4, faible)
+### Pistes non prouvées (4 à la première passe, 3 ouvertes, faible)
 
 Elles partent au tableau de bord comme notes qui ne bloquent pas, chacune avec le fait qui
 manquait à la preuve :
@@ -131,7 +159,11 @@ manquait à la preuve :
    part au modèle à chaque analyse, borne de 20 analyses par minute et par adresse IP. Plafond de
    dépense à fixer avant d'activer la clé.
 
-## Constats écartés (7)
+## Constats écartés (7 à la première passe, 2 à la deuxième)
+
+À la deuxième passe, les 5 `artipacked` ont disparu : chaque `checkout` passe
+`persist-credentials: false` (#74). Restent les 2 `dependabot-cooldown`, écartés pour la même
+raison qu'à la première passe.
 
 Chacun reste dans le tableau de bord avec le statut « ignored » et sa raison ; on peut le rouvrir.
 
@@ -146,8 +178,8 @@ Chacun reste dans le tableau de bord avec le statut « ignored » et sa raison ;
   les verdicts du tri), point de départ du prochain `/cybedefend`.
 - Jamais versionnés : `.cybedefend/out/` (sorties brutes des scanners) et `.cybedefend/config.json`
   (identifiant du projet dans le tableau de bord local).
-- Les deux tests de preuve (`packages/core/src/parsing/raw-email.security.test.ts`) entrent dans
-  `main` avec leur correctif.
+- Les cinq tests de preuve (`packages/core/src/parsing/raw-email.security.test.ts`) sont entrés
+  dans `main` avec leur correctif (#73).
 
 ## Refaire l'audit
 
