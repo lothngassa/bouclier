@@ -24,8 +24,9 @@ chaque essai, et couper dans le script (chaque fichier dit quoi couper) si un es
 | ------------------ | ---- | ---------- | ---------- | ------- | ------- | ------- |
 | Duel, une minute   | 132  | 53 s       | 55 s       |         |         |         |
 | Démo, deux minutes | 220  | 1 min 28 s | 1 min 55 s |         |         |         |
-| Finale             | 513  | 3 min 25 s | 4 min 50 s |         |         |         |
+| Finale             | 514  | 3 min 26 s | 4 min 50 s |         |         |         |
 
+Les mots sont comptés sur le « texte d'un seul tenant » de chaque script, nombres et « % » compris.
 Les estimations de la démo et de la finale ne comptent que la parole : les gestes et les temps de
 réponse s'y ajoutent, d'où l'écart avec la cible.
 
