@@ -55,12 +55,24 @@ export function decodeEncodedWords(value: string): string {
           encoding.toUpperCase() === "B"
             ? Uint8Array.from(atob(data), (c) => c.charCodeAt(0))
             : qpBytes(data.replace(/_/g, " "));
-        return new TextDecoder(charset.toLowerCase()).decode(bytes);
+        return decoderFor(charset).decode(bytes);
       } catch {
         return data;
       }
     },
   );
+}
+
+/**
+ * Décodeur du jeu de caractères annoncé, ou UTF-8 si TextDecoder ne le connaît pas : un client
+ * mail affiche le message quand même, et un corps gardé encodé échapperait aux règles (#72).
+ */
+function decoderFor(charset: string): TextDecoder {
+  try {
+    return new TextDecoder(charset.trim().toLowerCase());
+  } catch {
+    return new TextDecoder("utf-8");
+  }
 }
 
 function qpBytes(text: string): Uint8Array {
@@ -82,10 +94,10 @@ function decodeBody(body: string, transferEncoding: string | undefined, charset:
   try {
     if (enc === "base64") {
       const bytes = Uint8Array.from(atob(body.replace(/\s+/g, "")), (c) => c.charCodeAt(0));
-      return new TextDecoder(charset).decode(bytes);
+      return decoderFor(charset).decode(bytes);
     }
     if (enc === "quoted-printable") {
-      return new TextDecoder(charset).decode(qpBytes(body.replace(/=\r?\n/g, "")));
+      return decoderFor(charset).decode(qpBytes(body.replace(/=\r?\n/g, "")));
     }
   } catch {
     return body;
@@ -97,7 +109,22 @@ function param(headerValue: string | undefined, name: string): string | undefine
   return headerValue?.match(new RegExp(`${name}\\s*=\\s*"?([^";]+)"?`, "i"))?.[1];
 }
 
-/** Trouve la partie text/plain (ou à défaut text/html, sans balises) d'un message MIME. */
+/** En-têtes et corps d'une partie MIME, ou null sans ligne vide entre les deux. */
+function mimePart(part: string): { headers: Map<string, string[]>; body: string } | null {
+  const cleaned = part.replace(/^\r?\n/, "");
+  const split = cleaned.search(/\r?\n\r?\n/);
+  if (split < 0) return null;
+  return {
+    headers: headersOf(cleaned.slice(0, split)),
+    body: cleaned.slice(split).replace(/^\r?\n\r?\n/, ""),
+  };
+}
+
+/**
+ * Texte d'un message MIME : toutes ses parties text/plain et text/html (sans balises), sans
+ * doublon. Un client mail affiche la partie HTML, un autre le texte brut : lire une seule partie
+ * laisserait le fraudeur cacher le nouveau RIB dans l'autre (#72).
+ */
 function extractText(headers: Map<string, string[]>, body: string, depth = 0): string {
   const contentType = headers.get("content-type")?.[0] ?? "text/plain";
   const charset = param(contentType, "charset") ?? "utf-8";
@@ -106,51 +133,75 @@ function extractText(headers: Map<string, string[]>, body: string, depth = 0): s
   if (/^multipart\//i.test(contentType) && depth < 5) {
     const boundary = param(contentType, "boundary");
     if (!boundary) return body;
-    const parts = body.split(`--${boundary}`).slice(1, -1);
-    let htmlFallback = "";
+    // La partie qui suit la frontière finale (« --frontière-- ») commence par « -- » ; un
+    // message sans frontière finale garde sa dernière partie, comme dans un client mail.
+    const parts = body
+      .split(`--${boundary}`)
+      .slice(1)
+      .filter((part) => !part.startsWith("--"));
+    const texts: string[] = [];
+    const seen = new Set<string>();
     for (const part of parts) {
-      const split = part.replace(/^\r?\n/, "").search(/\r?\n\r?\n/);
-      if (split < 0) continue;
-      const cleaned = part.replace(/^\r?\n/, "");
-      const partHeaders = headersOf(cleaned.slice(0, split));
-      const partBody = cleaned.slice(split).replace(/^\r?\n\r?\n/, "");
-      const type = partHeaders.get("content-type")?.[0] ?? "text/plain";
-      if (/^text\/plain/i.test(type) || /^multipart\//i.test(type)) {
-        const text = extractText(partHeaders, partBody, depth + 1);
-        if (text.trim()) return text;
-      } else if (/^text\/html/i.test(type) && !htmlFallback) {
-        htmlFallback = extractText(partHeaders, partBody, depth + 1);
+      const mime = mimePart(part);
+      const type = mime?.headers.get("content-type")?.[0] ?? "text/plain";
+      if (!mime || !/^(text\/(plain|html)|multipart\/)/i.test(type)) continue;
+      const text = extractText(mime.headers, mime.body, depth + 1).trim();
+      // Même texte en brut et en HTML (le cas courant) : une seule fois.
+      const key = text.replace(/\s+/g, " ");
+      if (text && !seen.has(key)) {
+        seen.add(key);
+        texts.push(text);
       }
     }
-    return htmlFallback;
+    return texts.join("\n\n");
   }
 
   const text = decodeBody(body, encoding, charset);
   return /^text\/html/i.test(contentType) ? htmlToText(text) : text;
 }
 
+/** Un nom de balise s'arrête à une espace, à « / » ou à « > », comme pour un navigateur. */
+const TAG_NAME_END = /[\s/>]/;
+
+/**
+ * Position de la balise exacte `marker` (« <style », « </style ») à partir de `from`, ou -1.
+ * <stylebox> ou <scripted> sont des éléments ordinaires, dont le texte s'affiche (#72).
+ */
+function findTag(lower: string, marker: string, from: number): number {
+  let at = lower.indexOf(marker, from);
+  while (at !== -1) {
+    const next = lower.charAt(at + marker.length);
+    if (next === "" || TAG_NAME_END.test(next)) return at;
+    at = lower.indexOf(marker, at + marker.length);
+  }
+  return -1;
+}
+
 /**
  * Retire les blocs <script> et <style> en un seul passage linéaire. Une expression régulière
- * paresseuse avec référence arrière serait quadratique sur un email piégé (ReDoS).
+ * paresseuse avec référence arrière serait quadratique sur un email piégé (ReDoS). Seuls les
+ * vrais éléments comptent, fermés comme le ferme un navigateur (« </style > » compris) ; un bloc
+ * jamais refermé cache la suite, comme dans un navigateur.
  */
 export function stripBlocks(html: string, tags: readonly string[] = ["script", "style"]): string {
   let text = html;
   for (const tag of tags) {
     const lower = text.toLowerCase();
     const open = `<${tag}`;
-    const close = `</${tag}>`;
+    const close = `</${tag}`;
     let out = "";
     let cursor = 0;
     for (;;) {
-      const start = lower.indexOf(open, cursor);
+      const start = findTag(lower, open, cursor);
       if (start === -1) {
         out += text.slice(cursor);
         break;
       }
       out += text.slice(cursor, start);
-      const end = lower.indexOf(close, start);
+      const end = findTag(lower, close, start + open.length);
       if (end === -1) break;
-      cursor = end + close.length;
+      const gt = lower.indexOf(">", end);
+      cursor = gt === -1 ? text.length : gt + 1;
     }
     text = out;
   }

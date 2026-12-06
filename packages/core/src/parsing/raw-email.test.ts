@@ -87,9 +87,10 @@ describe("parseAuthenticationResults", () => {
 });
 
 describe("decodeEncodedWords", () => {
-  it("laisse intact un texte simple ou un encodage inconnu", () => {
+  it("laisse intact un texte simple et décode en UTF-8 un jeu de caractères inconnu", () => {
     expect(decodeEncodedWords("Facture 12")).toBe("Facture 12");
-    expect(decodeEncodedWords("=?x-unknown?B?QUJD?=")).toBe("QUJD");
+    // Gardé encodé, un objet échapperait aux règles du message (#72).
+    expect(decodeEncodedWords("=?x-unknown?B?QUJD?=")).toBe("ABC");
   });
 });
 
@@ -99,9 +100,21 @@ describe("stripBlocks", () => {
   });
 
   it("reste linéaire sur un email piégé (pas de ReDoS)", () => {
-    const hostile = "<script".repeat(40_000);
-    const started = performance.now();
-    expect(stripBlocks(hostile)).toBe("");
-    expect(performance.now() - started).toBeLessThan(200);
+    // « <script<script… » n'ouvre aucun bloc (le nom de balise ne s'arrête pas au « < ») ;
+    // « <script <script… » en ouvre un, jamais refermé : il cache toute la suite.
+    for (const [hostile, expected] of [
+      ["<script".repeat(40_000), null],
+      ["<script ".repeat(40_000), ""],
+    ] as const) {
+      const started = performance.now();
+      const stripped = stripBlocks(hostile);
+      expect(performance.now() - started).toBeLessThan(200);
+      if (expected !== null) expect(stripped).toBe(expected);
+    }
+  });
+
+  it("ne retire que les vrais éléments, fermés comme dans un navigateur", () => {
+    expect(stripBlocks("a<stylebox>b</stylebox>c")).toBe("a<stylebox>b</stylebox>c");
+    expect(stripBlocks("a<style>p{}</style >b<script type=x>1</script\n>c")).toBe("abc");
   });
 });
