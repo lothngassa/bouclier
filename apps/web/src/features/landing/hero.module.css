@@ -468,7 +468,9 @@
     grid-column: 2;
     grid-row: 1 / span 2;
   }
+  /* Sans placement : la boîte de référence de la flèche est la grille entière, pas une rangée. */
   .arrow {
+    grid-row: auto;
     position: absolute;
     top: 15rem;
     right: calc(16rem + 1rem - 1.5rem);
