@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { BlindSpot } from "@/features/landing/blind-spot";
+import { DemoVideo } from "@/features/landing/demo-video";
 import { Hero, Pledges } from "@/features/landing/hero";
 import { HowItReads } from "@/features/landing/how-it-reads";
 import page from "@/features/landing/landing.module.css";
 import { MarketIndicators } from "@/features/landing/market-indicators";
 
 /**
- * Accueil et page publique : le produit sur un vrai rapport du moteur, les chiffres du marché
- * sourcés, l'angle mort de la vérification du bénéficiaire, le principe « l'IA explique ».
+ * Accueil et page publique : le produit sur un vrai rapport du moteur, la démo filmée, les
+ * chiffres du marché sourcés, l'angle mort de la vérification du bénéficiaire, le principe
+ * « l'IA explique ».
  */
 export default function HomePage() {
   return (
@@ -15,6 +17,7 @@ export default function HomePage() {
       <Hero />
       <div className={page.wrap}>
         <Pledges />
+        <DemoVideo />
         <MarketIndicators />
         <BlindSpot />
         <HowItReads />
