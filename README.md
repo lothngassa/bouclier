@@ -16,7 +16,7 @@ Bouclier relit la demande de paiement qu'une PME vient de recevoir : l'expédite
 Un fraudeur se fait passer pour un fournisseur et annonce un « nouveau RIB ». L'email est crédible, la facture aussi. La comptable paie, et l'argent part sur le compte du fraudeur.
 
 - **516 millions d'euros** ont été détournés en France en 2025 par la fraude par manipulation, dont la substitution d'IBAN fait partie : **+34 %** sur l'année. ([Banque de France, rapport 2025 de l'Observatoire de la sécurité des moyens de paiement](https://www.banque-france.fr/system/files/2026-09/Rapport_2025_de_l_OSMP.pdf), p. 24)
-- La fraude au **faux fournisseur, par modification de RIB**, est la méthode de fraude externe la plus citée par les entreprises interrogées : **42 %** des cas. ([Sondage Odoxa pour Allianz Trade, juin 2026](https://presseagence.fr/paris-fraude-en-entreprise-une-menace-generalisee-et-en-forte-acceleration-selon-une-etude/))
+- La fraude au **faux fournisseur (faux RIB)** est la tentative de fraude la plus citée par les entreprises visées au cours des douze derniers mois : **42 %** d'entre elles l'ont subie. ([Odoxa pour Allianz Trade, _La fraude en entreprise_, juin 2026](https://www.odoxa.fr/wp-content/uploads/2026/06/Odoxa-pour-Allianz-Trade-La-fraude-en-entreprise-16-juin-2026.pdf), diapositive 9)
 
 Depuis octobre 2025, la banque vérifie, au moment du virement, que le nom saisi correspond au titulaire du compte (même rapport, p. 4). Ce contrôle ne lit pas l'email : il ne voit ni le domaine sosie, ni la pression sur les délais, ni que le RIB a changé. Bouclier intervient avant, sur le message lui-même.
 
