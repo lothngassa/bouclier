@@ -6,3 +6,6 @@ dist
 node_modules
 apps/web/next-env.d.ts
 docs/rules/catalog.md
+
+# Sortie de CybeDefend, réécrite à chaque audit (#29)
+.cybedefend/audit/last.sarif

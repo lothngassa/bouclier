@@ -1,8 +1,8 @@
 {
   "about": "The verdicts of the last triage of /cybedefend. The next run keeps each one while its file has not changed (assess.md).",
-  "at": "2026-12-06T00:17:54.490Z",
+  "at": "2026-12-06T06:02:22.445Z",
   "code": {
-    "commit": "812a5cdb3b28ad1274a6bb256fa4db00cf1daa19",
+    "commit": "e50942d5b0310374117a9194ee58f261447c880b",
     "changed": {}
   },
   "verdicts": [
@@ -25,188 +25,23 @@
       "rank": 2
     },
     {
-      "finding": ".github/workflows/ci.yml:21|zizmor/artipacked",
-      "what": ".github/workflows/ci.yml:21, credential persistence through GitHub Actions artifacts: does not set persist-credentials: false",
-      "on": "code",
-      "file": ".github/workflows/ci.yml",
-      "verdict": "not_exploitable",
-      "reason": "No workflow uploads an artifact (searched upload-artifact: 0 hits) and every workflow sets permissions contents: read, so the token persisted by checkout is read-only and nothing exposes the .git folder.",
-      "rank": 2
-    },
-    {
-      "finding": ".github/workflows/ci.yml:21|zizmor/unpinned-uses",
-      "what": ".github/workflows/ci.yml:21, Unpinned uses",
+      "finding": ".github/workflows/ci.yml:24|github_action_from_unverified_creator_used",
+      "what": ".github/workflows/ci.yml:24, Github Action from Unverified Creator used",
       "on": "code",
       "file": ".github/workflows/ci.yml",
       "verdict": "theoretical",
-      "reason": "actions/checkout@v7 is referenced by a movable tag in the CI workflow that runs on pull requests. Workflows are read-only (contents: read), which limits impact, but a hijacked tag would run in CI. Pin to a full commit SHA and let Dependabot (github-actions ecosystem) bump it.",
-      "priority": "low",
-      "rank": 3
-    },
-    {
-      "finding": ".github/workflows/ci.yml:22|github_action_from_unverified_creator_used",
-      "what": ".github/workflows/ci.yml:22, Github Action from Unverified Creator used",
-      "on": "code",
-      "file": ".github/workflows/ci.yml",
-      "verdict": "theoretical",
-      "reason": "pnpm/action-setup@v6 runs in ci.yml and security.yml on pull requests with contents: read only and no secrets. A compromised tag could run code in CI but reach little. Pin it to a commit SHA, same fix as the unpinned references.",
+      "reason": "pnpm/action-setup is now pinned to commit 73e46992e05b19abd31f2f3c20e0e7370d762115 (v6.1.1, #70, PR #74): a moved tag can no longer change the code that runs. The job runs on pull requests with contents: read, persist-credentials: false and no secret. What is left is trust in the pnpm maintainers' code at that commit, the official pnpm action.",
       "priority": "very_low",
-      "rank": 2
-    },
-    {
-      "finding": ".github/workflows/ci.yml:22|zizmor/unpinned-uses",
-      "what": ".github/workflows/ci.yml:22, Unpinned uses",
-      "on": "code",
-      "file": ".github/workflows/ci.yml",
-      "verdict": "theoretical",
-      "reason": "pnpm/action-setup@v6 (third-party) is referenced by a movable tag in the CI workflow. Pin to a full commit SHA; Dependabot already updates the github-actions ecosystem.",
-      "priority": "low",
       "rank": 3
     },
     {
-      "finding": ".github/workflows/ci.yml:23|zizmor/unpinned-uses",
-      "what": ".github/workflows/ci.yml:23, Unpinned uses",
-      "on": "code",
-      "file": ".github/workflows/ci.yml",
-      "verdict": "theoretical",
-      "reason": "actions/setup-node@v7 is referenced by a movable tag in the CI workflow. Token is read-only, so impact is limited. Pin to a full commit SHA.",
-      "priority": "low",
-      "rank": 3
-    },
-    {
-      "finding": ".github/workflows/deploy-smoke.yml:44|zizmor/artipacked",
-      "what": ".github/workflows/deploy-smoke.yml:44, credential persistence through GitHub Actions artifacts: does not set persist-credentials: false",
-      "on": "code",
-      "file": ".github/workflows/deploy-smoke.yml",
-      "verdict": "not_exploitable",
-      "reason": "No workflow uploads an artifact (searched upload-artifact: 0 hits) and every workflow sets permissions contents: read, so the token persisted by checkout is read-only and nothing exposes the .git folder.",
-      "rank": 2
-    },
-    {
-      "finding": ".github/workflows/deploy-smoke.yml:44|zizmor/unpinned-uses",
-      "what": ".github/workflows/deploy-smoke.yml:44, Unpinned uses",
-      "on": "code",
-      "file": ".github/workflows/deploy-smoke.yml",
-      "verdict": "theoretical",
-      "reason": "actions/checkout@v7 is referenced by a movable tag in the deploy smoke test workflow, which probes the production URL. Pin to a full commit SHA.",
-      "priority": "low",
-      "rank": 3
-    },
-    {
-      "finding": ".github/workflows/deploy-smoke.yml:48|zizmor/unpinned-uses",
-      "what": ".github/workflows/deploy-smoke.yml:48, Unpinned uses",
-      "on": "code",
-      "file": ".github/workflows/deploy-smoke.yml",
-      "verdict": "theoretical",
-      "reason": "actions/setup-node@v7 is referenced by a movable tag in the deploy smoke test workflow. Pin to a full commit SHA.",
-      "priority": "low",
-      "rank": 3
-    },
-    {
-      "finding": ".github/workflows/security.yml:18|zizmor/artipacked",
-      "what": ".github/workflows/security.yml:18, credential persistence through GitHub Actions artifacts: does not set persist-credentials: false",
-      "on": "code",
-      "file": ".github/workflows/security.yml",
-      "verdict": "not_exploitable",
-      "reason": "No workflow uploads an artifact (searched upload-artifact: 0 hits) and every workflow sets permissions contents: read, so the token persisted by checkout is read-only and nothing exposes the .git folder.",
-      "rank": 2
-    },
-    {
-      "finding": ".github/workflows/security.yml:18|zizmor/unpinned-uses",
-      "what": ".github/workflows/security.yml:18, Unpinned uses",
+      "finding": ".github/workflows/security.yml:35|github_action_from_unverified_creator_used",
+      "what": ".github/workflows/security.yml:35, Github Action from Unverified Creator used",
       "on": "code",
       "file": ".github/workflows/security.yml",
       "verdict": "theoretical",
-      "reason": "actions/checkout@v7 in the secrets scan job uses a movable tag; the job reads the full repository. Pin to a full commit SHA.",
-      "priority": "low",
-      "rank": 3
-    },
-    {
-      "finding": ".github/workflows/security.yml:31|zizmor/artipacked",
-      "what": ".github/workflows/security.yml:31, credential persistence through GitHub Actions artifacts: does not set persist-credentials: false",
-      "on": "code",
-      "file": ".github/workflows/security.yml",
-      "verdict": "not_exploitable",
-      "reason": "No workflow uploads an artifact (searched upload-artifact: 0 hits) and every workflow sets permissions contents: read, so the token persisted by checkout is read-only and nothing exposes the .git folder.",
-      "rank": 2
-    },
-    {
-      "finding": ".github/workflows/security.yml:31|zizmor/unpinned-uses",
-      "what": ".github/workflows/security.yml:31, Unpinned uses",
-      "on": "code",
-      "file": ".github/workflows/security.yml",
-      "verdict": "theoretical",
-      "reason": "actions/checkout@v7 in the dependency audit job uses a movable tag. Pin to a full commit SHA.",
-      "priority": "low",
-      "rank": 3
-    },
-    {
-      "finding": ".github/workflows/security.yml:32|github_action_from_unverified_creator_used",
-      "what": ".github/workflows/security.yml:32, Github Action from Unverified Creator used",
-      "on": "code",
-      "file": ".github/workflows/security.yml",
-      "verdict": "theoretical",
-      "reason": "pnpm/action-setup@v6 runs in ci.yml and security.yml on pull requests with contents: read only and no secrets. A compromised tag could run code in CI but reach little. Pin it to a commit SHA, same fix as the unpinned references.",
+      "reason": "Same action, same pinned commit (v6.1.1, #70, PR #74). The security job reads the lockfile only, with contents: read and persist-credentials: false. What is left is trust in the official pnpm action at that commit.",
       "priority": "very_low",
-      "rank": 2
-    },
-    {
-      "finding": ".github/workflows/security.yml:32|zizmor/unpinned-uses",
-      "what": ".github/workflows/security.yml:32, Unpinned uses",
-      "on": "code",
-      "file": ".github/workflows/security.yml",
-      "verdict": "theoretical",
-      "reason": "pnpm/action-setup@v6 (third-party) in the dependency audit job uses a movable tag. Pin to a full commit SHA.",
-      "priority": "low",
-      "rank": 3
-    },
-    {
-      "finding": ".github/workflows/security.yml:34|zizmor/unpinned-uses",
-      "what": ".github/workflows/security.yml:34, Unpinned uses",
-      "on": "code",
-      "file": ".github/workflows/security.yml",
-      "verdict": "theoretical",
-      "reason": "actions/setup-node@v7 in the dependency audit job uses a movable tag. Pin to a full commit SHA.",
-      "priority": "low",
-      "rank": 3
-    },
-    {
-      "finding": ".github/workflows/security.yml:48|zizmor/artipacked",
-      "what": ".github/workflows/security.yml:48, credential persistence through GitHub Actions artifacts: does not set persist-credentials: false",
-      "on": "code",
-      "file": ".github/workflows/security.yml",
-      "verdict": "not_exploitable",
-      "reason": "No workflow uploads an artifact (searched upload-artifact: 0 hits) and every workflow sets permissions contents: read, so the token persisted by checkout is read-only and nothing exposes the .git folder.",
-      "rank": 2
-    },
-    {
-      "finding": ".github/workflows/security.yml:48|zizmor/unpinned-uses",
-      "what": ".github/workflows/security.yml:48, Unpinned uses",
-      "on": "code",
-      "file": ".github/workflows/security.yml",
-      "verdict": "theoretical",
-      "reason": "actions/checkout@v7 in the CodeQL job uses a movable tag; this job has security-events write permission. Pin to a full commit SHA.",
-      "priority": "low",
-      "rank": 3
-    },
-    {
-      "finding": ".github/workflows/security.yml:49|zizmor/unpinned-uses",
-      "what": ".github/workflows/security.yml:49, Unpinned uses",
-      "on": "code",
-      "file": ".github/workflows/security.yml",
-      "verdict": "theoretical",
-      "reason": "github/codeql-action/init@v4 runs in a job with security-events write permission and is referenced by a movable tag. Pin to a full commit SHA.",
-      "priority": "low",
-      "rank": 3
-    },
-    {
-      "finding": ".github/workflows/security.yml:53|zizmor/unpinned-uses",
-      "what": ".github/workflows/security.yml:53, Unpinned uses",
-      "on": "code",
-      "file": ".github/workflows/security.yml",
-      "verdict": "theoretical",
-      "reason": "github/codeql-action/analyze@v4 runs in a job with security-events write permission and is referenced by a movable tag. Pin to a full commit SHA.",
-      "priority": "low",
       "rank": 3
     }
   ]
