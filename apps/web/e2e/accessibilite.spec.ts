@@ -49,18 +49,12 @@ interface Attente {
 }
 
 /**
- * Violations connues le 6 décembre 2026, en attente de correction par la session qui possède le
- * fichier. Une violation absente de cette liste fait échouer le test ; une violation listée qui a
- * disparu aussi, pour que la liste ne garde que ce qui reste à corriger. #28 se ferme liste vide.
+ * Violations connues, en attente de correction par la session qui possède le fichier. Une
+ * violation absente de cette liste fait échouer le test ; une violation listée qui a disparu aussi,
+ * pour que la liste ne garde que ce qui reste à corriger. Vide depuis le 6 décembre 2026 (#28) :
+ * toute violation critique ou sérieuse fait échouer la CI.
  */
-const EN_ATTENTE: readonly Attente[] = [
-  {
-    regle: "definition-list",
-    element: /^<dl[\s>]/,
-    etats: ["note de domaine"],
-    correction: "#17, test de domaine : bouton « Copier » posé dans le groupe dt/dd d'un correctif",
-  },
-];
+const EN_ATTENTE: readonly Attente[] = [];
 
 async function auditer(page: Page, testInfo: TestInfo, etat: string, theme: Theme) {
   const appareil = testInfo.project.name as Appareil;
