@@ -1,6 +1,6 @@
 {
   "name": "@bouclier/core",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "Moteur de détection de fraude au faux RIB : pur, déterministe, sans dépendance au framework.",
   "type": "module",
