@@ -13,8 +13,9 @@ phrase exacte du document. Chaque chiffre a aussi sa formulation orale, et parfo
 - Sur le site, l'accueil affiche A1, A2, A3 et A5 (`MARKET_FACTS`, `apps/web/src/content/sources.ts`).
   Depuis #52, A1 à A3 renvoient au PDF de l'étude Odoxa : l'article de presse cité avant ne donnait
   ni le 60 % des PME ni le 41 % du rappel.
-- Mesures du produit faites le 5 décembre 2026 entre 20 h 45 et 21 h, en production
-  (`https://bouclier-jet.vercel.app`, moteur 1.2.0) et sur `main` (commit `dd56c1d`).
+- Mesures du produit refaites le 6 décembre 2026 entre 1 h 15 et 1 h 20 (#52), en production
+  (`https://bouclier-jet.vercel.app`, moteur 1.2.0, `main` en `6c9030e`) et sur la branche de #52,
+  posée sur ce commit ; Node 26.7.0.
 - Avant le passage, remesurer la partie B avec les commandes données (voir aussi
   [README.md](README.md), liste de contrôle).
 
@@ -137,19 +138,19 @@ phrase exacte du document. Chaque chiffre a aussi sa formulation orale, et parfo
 
 Toutes ces mesures se refont en moins d'une minute ; les commandes sont données à la fin.
 
-| Chiffre                                    | Valeur mesurée                                                                    | Source                                         |
-| ------------------------------------------ | --------------------------------------------------------------------------------- | ---------------------------------------------- |
-| Règles déterministes                       | 19 : compte bancaire 4, expéditeur 7, domaine 3, message 5                        | `ruleCatalog()` de `packages/core`             |
-| Scénario 01, le faux fournisseur           | Indice 99 / 100, verdict « Stop. Ne payez pas. », 11 signaux                      | API de production                              |
-| Scénario 02, la boîte mail piratée         | Indice 73 / 100, verdict Stop, 3 signaux                                          | API de production                              |
-| Scénario 03, la vraie facture              | Indice 0 / 100, « Aucun signal majeur détecté. »                                  | API de production                              |
-| Durée d'une analyse, réseau compris        | 0,89 s puis 0,26 s (deux mesures, sans relecture IA)                              | API de production, flux complet                |
-| Durée d'un test de domaine, réseau compris | 0,17 à 0,87 s au premier appel, 0,06 à 0,08 s ensuite (cache de 5 min)            | API de production, 11 domaines                 |
-| Banc de red team                           | 10 contournements : 9 passaient sous le seuil d'arrêt, 0 aujourd'hui              | [red-team.md](../security/red-team.md)         |
-| Faux positif sur la vraie facture          | 0 / 100 avant et après les corrections de red team                                | [red-team.md](../security/red-team.md)         |
-| Tests automatisés                          | 172 tests, 19 fichiers, tous verts sur `main`                                     | `pnpm test`                                    |
-| Données conservées                         | Aucune : pas de base de données, l'analyse est rendue puis oubliée                | [threat-model.md](../security/threat-model.md) |
-| Relecture IA en production                 | Pas encore activée (ticket #21) : le rapport affiche « Revue IA non configurée. » | champ `meta.reviewerNote` du rapport de l'API  |
+| Chiffre                                    | Valeur mesurée                                                                                                                      | Source                                         |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Règles déterministes                       | 19 : compte bancaire 4, expéditeur 7, domaine 3, message 5                                                                          | `ruleCatalog()` de `packages/core`             |
+| Scénario 01, le faux fournisseur           | Indice 99 / 100, verdict « Stop. Ne payez pas. », 11 signaux                                                                        | API de production                              |
+| Scénario 02, la boîte mail piratée         | Indice 73 / 100, verdict Stop, 3 signaux                                                                                            | API de production                              |
+| Scénario 03, la vraie facture              | Indice 0 / 100, « Aucun signal majeur détecté. »                                                                                    | API de production                              |
+| Durée d'une analyse, réseau compris        | 0,13 à 0,38 s : deux passes sur les trois scénarios, sans relecture IA                                                              | `pnpm smoke`, API de production, flux complet  |
+| Durée d'un test de domaine, réseau compris | 0,10 à 0,99 s au premier appel, 0,08 à 0,10 s au second (cache de 5 min)                                                            | API de production, les 7 domaines ci-dessous   |
+| Banc de red team                           | 10 contournements : 9 passaient sous le seuil d'arrêt ; aujourd'hui les 10 ont leur verdict attendu, 9 Stop et 1 À vérifier (RT-10) | [red-team.md](../security/red-team.md)         |
+| Faux positif sur la vraie facture          | 0 / 100 avant et après les corrections de red team                                                                                  | [red-team.md](../security/red-team.md)         |
+| Tests automatisés                          | 466 tests, 28 fichiers, tous verts                                                                                                  | `pnpm test`                                    |
+| Données conservées                         | Aucune : pas de base de données, l'analyse est rendue puis oubliée                                                                  | [threat-model.md](../security/threat-model.md) |
+| Relecture IA en production                 | Pas encore activée (ticket #21) : le rapport affiche « Revue IA non configurée. »                                                   | champ `meta.reviewerNote` du rapport de l'API  |
 
 Détail du scénario 01 (les 11 signaux, dans l'ordre du flux) : le RIB a changé (critique) ; compte en
 Lituanie ; adresse sosie du fournisseur (critique) ; messagerie gratuite ; vos réponses partent
@@ -157,7 +158,8 @@ ailleurs ; domaine créé il y a quelques jours (critique) ; aucune protection a
 annonce d'un nouveau RIB ; pression sur le délai ; on vous dissuade de vérifier ; prétexte
 exceptionnel.
 
-Domaines testés en production (choix du domaine de la démo, voir [demo-2-minutes.md](demo-2-minutes.md)) :
+Domaines testés en production le 6 décembre 2026 à 1 h 16, notes inchangées depuis le 5 (choix du
+domaine de la démo, voir [demo-2-minutes.md](demo-2-minutes.md)) :
 
 | Domaine              | Note | Usurpable | SPF    | DMARC       |
 | -------------------- | ---- | --------- | ------ | ----------- |
@@ -180,6 +182,9 @@ node -e 'import("./packages/core/src/rules/registry.ts").then(m => console.log(m
 # Tests
 pnpm test
 
+# Pages, API et les trois scénarios en production, avec la durée de chaque analyse
+pnpm smoke https://bouclier-jet.vercel.app
+
 # Un test de domaine en production (note, usurpable, SPF, DMARC)
 curl -s https://bouclier-jet.vercel.app/api/v1/domains/iana.org
 
@@ -196,4 +201,5 @@ curl -s https://bouclier-jet.vercel.app/api/v1/domains/iana.org
 | « 42 % des fraudes »                         | La base est le nombre d'entreprises visées                   | « 42 % des entreprises visées »                                |
 | « La banque ne vérifie rien »                | La vérification du bénéficiaire existe depuis octobre 2025   | « La banque vérifie le nom, pas l'email »                      |
 | « Relu par Claude » en démo                  | La relecture IA n'est pas activée en production (ticket #21) | « Une relecture IA s'ajoute en option, sans pouvoir rassurer » |
+| « Dix contournements sur dix arrêtés »       | RT-10 finit, comme prévu, en « À vérifier » (red-team.md)    | « Dix sur dix repérés : neuf arrêtés, un à vérifier »          |
 | « Une IA qui détecte la fraude »             | Le verdict vient de 19 règles déterministes et explicables   | « Des règles explicables, et l'IA en second lecteur »          |

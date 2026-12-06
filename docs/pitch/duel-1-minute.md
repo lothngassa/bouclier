@@ -48,7 +48,7 @@ l'email que la banque ne lit pas, avant le virement.**
 | 41 % des entreprises rappellent le fournisseur | A3, même étude, diapositive 14 (toutes les entreprises, pas seulement les PME) |
 | Vérification du nom depuis octobre 2025        | A7, rapport de l'OSMP 2025, page 33                                            |
 | Dix-neuf règles                                | B, `ruleCatalog()` de `packages/core`                                          |
-| Verdict en moins d'une seconde                 | B, 0,26 s et 0,89 s mesurés en production, réseau compris                      |
+| Verdict en moins d'une seconde                 | B, 0,13 à 0,38 s mesurés en production, réseau compris                         |
 | Sans rien conserver                            | B, aucune base de données (modèle de menaces, D-03)                            |
 
 ## Si le temps file

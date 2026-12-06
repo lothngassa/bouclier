@@ -8,7 +8,7 @@ un fraudeur peut écrire en son nom**.
   gestes et les silences font le reste. Estimation à confirmer au chronomètre, en conditions réelles.
 - Tout se passe en production, sur `https://bouclier-jet.vercel.app`, en thème sombre.
 - Mode mesuré : règles seules (la relecture IA n'est pas activée en production, ticket #21). L'analyse
-  répond en moins d'une seconde : 0,26 s et 0,89 s, réseau compris.
+  répond en moins d'une seconde : 0,13 à 0,38 s, réseau compris (six mesures le 6 décembre 2026).
 - Les libellés entre guillemets ont été relus sur la production le 6 décembre 2026, après la fusion
   de l'atelier (#14, PR #64), en 1440 x 900 et en thème sombre. Les relire de nouveau si l'écran
   change.
@@ -111,7 +111,7 @@ Le rapport dit « 3 jours » partout, comme la donnée simulée (écart corrigé
 ## Le domaine de la démo
 
 **À choisir par Loth.** Le script est écrit pour un domaine noté C, avec un correctif DMARC. Mesures
-en production le 5 décembre 2026 :
+en production le 5 décembre 2026, relues le 6 décembre : notes inchangées.
 
 | Domaine                   | Note | Ce que dit l'écran                          | Pour                                                                | Contre                                                      |
 | ------------------------- | ---- | ------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------- |

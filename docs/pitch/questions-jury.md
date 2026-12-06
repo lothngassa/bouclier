@@ -72,8 +72,8 @@ lue ») et demande de comparer soi-même le RIB, ce qui suffit à passer en « �
 ([red-team.md](../security/red-team.md), RT-10).
 
 **12. C'est rapide ?**
-Moins d'une seconde, réseau compris : 0,26 s et 0,89 s mesurés en production. Le moteur seul tourne
-en quelques millisecondes (2 à 20 ms d'après le rapport de l'API). La relecture IA, quand elle sera
+Moins d'une seconde, réseau compris : 0,13 à 0,38 s mesurés en production. Le moteur seul tourne
+en quelques millisecondes (0 à 4 ms affichées par le rapport le 6 décembre). La relecture IA, quand elle sera
 active, ajoutera de l'attente, bornée à 45 secondes par le code.
 
 **13. Le test de domaine, c'est légal ?**
@@ -110,8 +110,9 @@ l'écrivons dans nos limites connues, et l'interface le dira.
 **18. Comment savez-vous que votre moteur résiste ?**
 Nous l'avons attaqué nous-mêmes : dix mails écrits pour passer sous les règles, avec des tirets dans
 l'IBAN, des caractères invisibles, une lettre cyrillique dans le domaine. Neuf passaient sous le seuil
-d'arrêt, six sans aucun signal. Après correction, les dix sont arrêtés et chacun a son test
-([red-team.md](../security/red-team.md)).
+d'arrêt, six sans aucun signal. Après correction, les dix sont repérés : neuf arrêtés, et le dixième
+(un RIB seulement dans la facture, sans l'IA pour la lire) part en « à vérifier », comme prévu.
+Chacun a son test ([red-team.md](../security/red-team.md)).
 
 **19. Et la sécurité du site lui-même ?**
 Un modèle de menaces STRIDE recense chaque menace, sa mesure et sa preuve : limites de taille et de
@@ -149,10 +150,10 @@ Chaque étape cite sa source officielle.
 
 ## Pièges et réponses de repli
 
-| Si le jury dit...                                   | Répondre                                                                                                                  |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| « 99 sur 100, c'est du théâtre. »                   | « Voici d'où il vient » : montrer « Ce qui fait monter le risque », signal par signal.                                    |
-| « Votre démo est truquée, les domaines sont faux. » | « Les domaines de démo sont fictifs pour n'accuser personne, et l'écran le signale. Donnez-moi un vrai domaine. »         |
-| « Et un domaine que vous ne connaissez pas ? »      | Le test de domaine lit le DNS en direct : le faire devant lui.                                                            |
-| « Quel est votre taux de détection ? »              | « Sur notre banc, dix contournements sur dix arrêtés. Sur de vrais mails, pas encore mesuré : c'est la prochaine étape. » |
-| Une question sans réponse ici                       | « Je ne sais pas encore. Voici comment nous le mesurerions : ... »                                                        |
+| Si le jury dit...                                   | Répondre                                                                                                                                |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| « 99 sur 100, c'est du théâtre. »                   | « Voici d'où il vient » : montrer « Ce qui fait monter le risque », signal par signal.                                                  |
+| « Votre démo est truquée, les domaines sont faux. » | « Les domaines de démo sont fictifs pour n'accuser personne, et l'écran le signale. Donnez-moi un vrai domaine. »                       |
+| « Et un domaine que vous ne connaissez pas ? »      | Le test de domaine lit le DNS en direct : le faire devant lui.                                                                          |
+| « Quel est votre taux de détection ? »              | « Sur notre banc, dix contournements sur dix repérés, neuf arrêtés. Sur de vrais mails, pas encore mesuré : c'est la prochaine étape. » |
+| Une question sans réponse ici                       | « Je ne sais pas encore. Voici comment nous le mesurerions : ... »                                                                      |
