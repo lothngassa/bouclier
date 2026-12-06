@@ -1,0 +1,26 @@
+/*
+ * Vidéo de démonstration : toute la largeur de la page, en 16:9 réservé avant le chargement
+ * (attributs width et height), dans le cadre arrondi des cartes de l'accueil.
+ */
+
+.player {
+  margin: 2.6rem 0 0;
+}
+.frame {
+  overflow: hidden;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--corner-card);
+  background: var(--bg-secondary);
+  box-shadow: var(--elevation-card);
+}
+.video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.note {
+  margin-top: 0.9rem;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
