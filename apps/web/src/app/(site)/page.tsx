@@ -6,11 +6,12 @@ import { HowItReads } from "@/features/landing/how-it-reads";
 import page from "@/features/landing/landing.module.css";
 import { MarketIndicators } from "@/features/landing/market-indicators";
 import { Proofs } from "@/features/landing/proofs";
+import { Team } from "@/features/landing/team";
 
 /**
  * Accueil et page publique : le produit sur un vrai rapport du moteur, la démo filmée, les
  * chiffres du marché sourcés, l'angle mort de la vérification du bénéficiaire, le principe
- * « l'IA explique », puis les preuves (code, tests, sécurité, sources).
+ * « l'IA explique », puis les preuves (code, tests, sécurité, sources) et l'équipe.
  */
 export default function HomePage() {
   return (
@@ -23,6 +24,7 @@ export default function HomePage() {
         <BlindSpot />
         <HowItReads />
         <Proofs />
+        <Team />
 
         <section className={page.final}>
           <h2 className={page.finalTitle}>
