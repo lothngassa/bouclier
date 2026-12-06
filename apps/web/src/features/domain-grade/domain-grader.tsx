@@ -323,34 +323,40 @@ function GradeReport({
                   <div className={styles.recordRow}>
                     <dt>Hôte</dt>
                     <dd>
-                      <code id={`correctif-${i + 1}-hote`}>{fix.record.host}</code>
+                      <span>
+                        <code id={`correctif-${i + 1}-hote`}>{fix.record.host}</code>
+                      </span>
+                      <CopyButton
+                        text={fix.record.host}
+                        label={`Copier l'hôte du correctif ${i + 1}`}
+                        selectId={`correctif-${i + 1}-hote`}
+                        className={styles.copy}
+                        onAnnounce={onAnnounce}
+                      />
                     </dd>
-                    <CopyButton
-                      text={fix.record.host}
-                      label={`Copier l'hôte du correctif ${i + 1}`}
-                      selectId={`correctif-${i + 1}-hote`}
-                      className={styles.copy}
-                      onAnnounce={onAnnounce}
-                    />
                   </div>
                   <div className={styles.recordRow}>
                     <dt>Type</dt>
                     <dd>
-                      <code>{fix.record.type}</code>
+                      <span>
+                        <code>{fix.record.type}</code>
+                      </span>
                     </dd>
                   </div>
                   <div className={styles.recordRow}>
                     <dt>Valeur</dt>
                     <dd>
-                      <code id={`correctif-${i + 1}-valeur`}>{fix.record.value}</code>
+                      <span>
+                        <code id={`correctif-${i + 1}-valeur`}>{fix.record.value}</code>
+                      </span>
+                      <CopyButton
+                        text={fix.record.value}
+                        label={`Copier la valeur du correctif ${i + 1}`}
+                        selectId={`correctif-${i + 1}-valeur`}
+                        className={styles.copy}
+                        onAnnounce={onAnnounce}
+                      />
                     </dd>
-                    <CopyButton
-                      text={fix.record.value}
-                      label={`Copier la valeur du correctif ${i + 1}`}
-                      selectId={`correctif-${i + 1}-valeur`}
-                      className={styles.copy}
-                      onAnnounce={onAnnounce}
-                    />
                   </div>
                 </dl>
               </li>
