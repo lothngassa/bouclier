@@ -206,6 +206,21 @@
   text-transform: uppercase;
   color: var(--verdict-stop-fg);
 }
+/* Mêmes couleurs de gravité que l'atelier : seul « Critique » est rouge. */
+.severity[data-severity="high"] {
+  background: var(--verdict-verify-bg);
+  color: var(--verdict-verify-fg);
+}
+.severity[data-severity="medium"],
+.severity[data-severity="low"] {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  color: var(--text-secondary);
+}
+.severity[data-severity="pass"] {
+  background: var(--verdict-clear-bg);
+  color: var(--verdict-clear-fg);
+}
 .note {
   grid-row: 2;
   width: 100%;

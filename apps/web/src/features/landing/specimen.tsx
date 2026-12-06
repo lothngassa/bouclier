@@ -170,7 +170,9 @@ export async function Specimen() {
           {annotations.slice(0, 4).map(({ n, finding }) => (
             <li key={n}>
               <span className={styles.findingNumber}>{n}</span>
-              <span className={styles.severity}>{SEVERITY_LABEL[finding.severity]}</span>
+              <span className={styles.severity} data-severity={finding.severity}>
+                {SEVERITY_LABEL[finding.severity]}
+              </span>
               <span>{finding.title}</span>
             </li>
           ))}
